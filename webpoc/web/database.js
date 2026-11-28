@@ -427,13 +427,14 @@
     }
     status("ok", `${db}: ${r.reactions} reactions converted to ${db.replace(/\.db$/i, ".txt")} and ${elb.replace(/\.elb$/i, ".elt")}.`);
   });
-  $("download").addEventListener("click", () => {
+  function downloadDat() {
     if (!last || !last.ok) return;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([last.dat], { type: "text/plain" }));
     a.download = (chosen.join("_").replace(/[^A-Za-z0-9_+-]+/g, "") || "system") + ".dat";
     document.body.appendChild(a); a.click(); a.remove();
-  });
+  }
+  $("download").addEventListener("click", downloadDat);
   $("toDiagram").addEventListener("click", async () => {
     if (!last || !last.ok) return;
     let name = (chosen.join("_").replace(/[^A-Za-z0-9_+-]+/g, "") || "system") + ".dat";
@@ -463,7 +464,9 @@
   // ---------------------------------------------------------------- in the app window (app-view.js)
   if (window.EqView) {
     Object.assign(EqView.commands, {
-      useDb: id => useBuiltin(id), search: "search", newSystem, dat: "download", toDiagram: "toDiagram",
+      useDb: id => useBuiltin(id), search: "search", newSystem, toDiagram: "toDiagram",
+      // (not the button "download": it is shown in advanced mode only, the menu item works in both modes)
+      dat: { can: () => !!(last && last.ok), run: downloadDat },
       messages: () => { $("logDetails").open = true; $("logDetails").scrollIntoView({ block: "nearest" }); }
     });
     EqView.loadFiles = files => loadUser(files);

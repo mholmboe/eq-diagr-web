@@ -104,6 +104,12 @@ const STEPS = [
     const db = await t.frame("database.html");
     await db.click("#search");
     await db.waitForFunction(() => !document.getElementById("toDiagram").disabled);
+    // normal mode: the button "Download .dat" is not shown, the item of the File menu downloads the file
+    assert.ok(await db.$eval("#download", b => b.offsetParent === null), "no download button in normal mode");
+    await t.menu("File");
+    const [dl] = await Promise.all([t.page.waitForEvent("download"), t.page.click('.menu:not([hidden]) button:has-text("Download data file (.dat)")')]);
+    assert.equal(dl.suggestedFilename(), "H+_Fe2+.dat");
+    assert.match(fs.readFileSync(await dl.path(), "utf8"), /Fe 2\+/, "the data file of the search");
     await db.click("#toDiagram");
     await t.page.waitForFunction(() => document.querySelector("#tabs .tab.active .t").textContent.includes("H+_Fe2+"));
     const sp = await t.spana();
@@ -358,8 +364,11 @@ const STEPS = [
   }],
   ["live mode: the diagram follows a slider, and the file is saved when the changes stop", async t => {
     const sp = await t.spana();
+    await sp.evaluate(() => { document.getElementById("sysPanel").open = false; });   // (opened by an earlier step)
     await sp.check("#live");
     await sp.waitForSelector("#concTable input[type=range]");
+    assert.ok(await sp.$eval("#sysPanel", d => d.open), "live mode opens the Chemical system section");
+    assert.ok(await sp.$$eval("#sysPanel input[type=range]", s => s.length) > 0, "with the sliders of the log K values");
     const before = await sp.$eval("#plot", p => p.innerHTML);
     const value = () => sp.$eval('#concTable tr:has(+ tr.slide) [data-low]', e => e.value);
     const v0 = await value();

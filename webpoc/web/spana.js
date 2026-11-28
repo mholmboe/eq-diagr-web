@@ -820,6 +820,7 @@
   function setLive(on, store = true) {
     $("live").checked = !!on;
     document.documentElement.classList.toggle("live", !!on);   // (the narrow layout, spana.html)
+    if (on) $("sysPanel").open = true;         // the sliders of the log K values are in this section
     if (store) { try { localStorage.setItem(LIVE_KEY, on ? "1" : "0"); } catch (e) {} }
     frameMemo = {};
     if (model) { drawSystem(); drawConcs(); updateStale(); }
