@@ -57,7 +57,7 @@ textarea { min-height: 260px; resize: vertical; white-space: pre; }
 .row { display: flex; gap: var(--space-5); align-items: center; flex-wrap: wrap; margin-top: var(--space-6); }
 button { font: inherit; font-size: var(--text-base); font-weight: 500; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 6px; padding: 5px var(--space-5); cursor: pointer; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-/* the main action of a form (Search, Make the diagram) */
+/* the main action of a form (Search reactions, Plot the diagram) */
 button.cta { font-size: var(--text-lg); font-weight: 600; padding: var(--space-4) 18px; }
 @media (pointer: coarse) {
   :root { --ctl-h: 36px; --ctl-h-sm: 32px; }

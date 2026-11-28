@@ -31,8 +31,11 @@ values for reactions.</p></li>
   This information is given in the element-file.</p></li>
 </ul>
 
-<p><b>Which databases?</b> Any number of databases may be read together. Three come with the web version
-and are chosen in the <b>Database</b> menu (see <a href="DB_0_Main.htm">the chemical system</a>).
+<p><b>Which databases?</b> Any number of databases may be read together. Three come with the web version,
+and four more in advanced mode; they are chosen in the <b>Database</b> menu (see
+<a href="DB_0_Main.htm">the chemical system</a>). A link to the app that ends in <code>?db=release</code> starts it
+with the eq-diagr database (<code>kth</code>, <code>sample</code>, <code>wateq4f</code>, <code>minteq</code>,
+<code>hydra</code> and <code>soltherm</code> name the others), unless the browser has database files of your own.
 Use <b>Database&nbsp;/ Load database files&hellip;</b> (or <b>Load&hellip;</b> in the file list, or drop the
 files on the window) for files of your own: you are asked whether to <b>add</b> them to the databases in use or to
 <b>use them instead</b>. A database read later replaces the reactions of an earlier one that have the same name. In
@@ -42,7 +45,8 @@ order.</p>
 in <code>.tdb</code>, as the CHESS versions of the MINTEQ, WATEQ4F, PHREEQC, EQ3/6 and NEA databases) is loaded in the
 same way. It is converted to a text database and its element file (for <code>minteq.tdb</code>:
 <code>minteq-chess.txt</code> and <code>minteq-chess.elt</code>), which are then used as any database of your own and
-can be downloaded in the Database tools. The message after loading gives the number of components and reactions, and
+can be downloaded in the Database tools (advanced mode: open the file under <b>Add data or edit a text database</b>
+and click <b>Download .txt and .elt</b>). The message after loading gives the number of components and reactions, and
 the list under <b>Search messages</b> names what was left out. In the conversion:</p>
 <ul>
 <li>the basis species of the file become the components, and reactions written with other species (the redox couples

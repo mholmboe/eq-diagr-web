@@ -19,7 +19,8 @@ components (metal ions or ligands) under <span class="ui">Available for &hellip;
 select it. An element with a single component, for example Na or Cl, is selected directly by the click on the
 element. The selected components are listed at the top of the right-hand side; click one there to remove it. The
 elements with a selected component are marked in the periodic table, and elements without data in the database are
-greyed out.</p>
+greyed out. The list <span class="ui">Database</span> above the periodic table changes between the databases that
+come with the program, as the <span class="ui">Database</span> menu does.</p>
 
 <ul class="plain">
 <li>Organic ligands are found under carbon, <span class="ui">C</span> (in the eq-diagr database).</li>
@@ -44,7 +45,9 @@ data file: see <a href="DB_By_Hand.htm">manual input of constants</a>.</p>
 
 <p>Click <span class="ui">Search reactions</span>. The reactions found are listed with their log&nbsp;<i>K</i> at the chosen
 temperature and their reference. Point at a species name to see its reaction, and at a reference key to see the
-full reference (the eq-diagr database has the references; the KTH database has only the keys).</p>
+full reference (the eq-diagr database has the references; the KTH database has only the keys). A species that has
+no log&nbsp;<i>K</i> in the database, for example H<sub>2</sub>SO<sub>4</sub> in the KTH database, is left out, and
+the status line names it.</p>
 
 <p id="Details">Click a species name to see the details of its reaction, as <b>show Details</b> does in the
 desktop DataBase: the reaction, log&nbsp;<i>K</i>&deg; at 25&nbsp;&deg;C and at the temperature of the search,
@@ -77,8 +80,9 @@ its activity is taken as one.</li>
 <p><span class="ui">Create a diagram</span> saves the data file in this browser and opens it in a new diagram
 tab. The file is named after the components, for example <code>H+_Fe2+.dat</code>; if a file with that name already
 exists, you are asked for another name (keeping the name replaces the old file).
-<span class="ui">File &gt; Download data file (.dat)</span> saves the data file on your computer instead (in
-advanced mode there is also a button <span class="ui">Download .dat</span>). See
+In advanced mode, <span class="ui">File &gt; Download data file (.dat)</span> or the button
+<span class="ui">Download .dat</span> saves the data file on your computer instead; in normal mode, download it
+from the diagram tab (<span class="ui">.dat</span> above the diagram). See
 <a href="S_Making_Diagrams.htm">making a diagram</a>.</p>
 
 <p>The messages of the search (the files read, the reactions found and any warnings) are under

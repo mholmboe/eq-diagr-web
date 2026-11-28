@@ -1,6 +1,6 @@
 # Eq-Diagr web app: overview for an external reviewer
 
-State after review batch 4 and the additions of 2026-11-27 (colour themes, live mode with sliders, readout on the diagram, links, drag and drop, printing; see `REVIEW.md`, last section). Paths are relative to the repository root. Screenshots are in `review/` (list in §3). This document describes; it does not evaluate the chemistry.
+State on 2026-11-28, after review batch 4 and the additions of 2026-11-27 and 28 (colour themes, live mode with sliders, readout on the diagram, links, drag and drop, printing, databases in the CHESS format, manual input of constants; see `REVIEW.md`, the sections from "Overnight pass" on). Paths are relative to the repository root. Screenshots are in `review/` (list in §3). This document describes; it does not evaluate the chemistry.
 
 ## 1. Purpose and users
 
@@ -12,7 +12,7 @@ Typical workflow (screenshots `review/01`–`05`):
 1. Open `webpoc/web/app.html`. The **Chemical system** tab shows a periodic table; the KTH course database KD1280 is loaded and H⁺ is preselected.
 2. Click an element (e.g. Fe), then a component (Fe 2+).
 3. Optionally set temperature/pressure (and, in advanced mode, solids, redox and water options).
-4. Click **Search**: the engine finds all complexes and solids of the selected components; the result table lists species, log *K*, reference.
+4. Click **Search reactions**: the engine finds all complexes and solids of the selected components; the result table lists species, log *K*, reference.
 5. Untick species to leave out (the search reruns).
 6. Click **Create a diagram**: the generated data file (`.dat`) is saved in IndexedDB and opened in a new diagram tab, with a default diagram (log concentrations vs pH).
 7. In the diagram tab, change the diagram type, axes and concentrations (pH, pe/Eh, log *P*, total concentrations), optionally exchange components or switch reactions off.
@@ -29,14 +29,14 @@ Typical workflow (screenshots `review/01`–`05`):
 | Calculation engine | Java 8 source of eq-diagr (upstream `master` c94b0d8 plus two local patches) compiled to JS with **TeaVM 0.14.1** into one file | `webpoc/web/engine.js` (3.9 MB, committed build output) |
 | Engine bridge | Java classes in `webpoc/src/webec/` (`WebEngine.java` entry point, `DatModel`, `SysEdit`, `Json`, `Fmt`, `FloatMath`, AWT/Swing stand-ins) and `webpoc/src-db/` (`DbOps`, `DbMaint`, `DbTools`) | JSON in/out via `globalThis.engineInput` / `engineReport` |
 | Worker / client | `webpoc/web/engine-worker.js` (Web Worker), `webpoc/web/engine-client.js` (`EqDiagrEngine`, promise API, serial queue, `stop()` restarts the worker) | |
-| Persistence | IndexedDB (`webpoc/web/store.js`, DB `eq-diagr-web`, stores `files`, `databases`, `settings`) and `localStorage` (mode, sidebar, colour theme, diagram style, live mode, search options) | browser only |
+| Persistence | IndexedDB (`webpoc/web/store.js`, DB `eq-diagr-web`, stores `files`, `databases`, `settings`) and `localStorage` (mode, sidebar, colour theme, diagram style, live mode, search options, saved calculation options, the way constants are shown, the manual input form) | browser only |
 | Build | `webpoc/build-web.sh` (bash, python3, perl, javac `--release 8`, TeaVM CLI) | needs JDK ≥ 11 (used: OpenJDK 11.0.24) |
 | Dev server | `webpoc/serve.py` (Python `http.server` with `Cache-Control: no-cache`) on 127.0.0.1:8765 | |
 | Tests | Node (used: v25.9); `playwright-core` 1.52.0 for the UI test (`package.json`); Java for reference runs | §8 |
 
 **Run (development):** `python3 webpoc/serve.py 8765`, then open `http://127.0.0.1:8765/app.html`. Any static file server works; the pages need HTTP (not `file://`) for the Worker and `fetch`.
 
-**Run (production):** not deployed. Production would be any static host serving `webpoc/web/` as is (no build step for the UI). Serving the bundled release databases publicly has not been cleared with the upstream author (see §9).
+**Run (production):** published on GitHub Pages at https://mholmboe.github.io/eq-diagr-web/ by `.github/workflows/pages.yml`, after the engine tests have passed (see `docs/DEVELOPMENT.md`). Any static host serving `webpoc/web/` as is would do (no build step for the UI). The place of the bundled release databases there is still to be agreed with the upstream author (see §9).
 
 **Rebuild the engine:** `webpoc/build-web.sh [path-to-eq-diagr]`. It needs (a) an eq-diagr checkout with the two patches in `patches/` applied (local branch `calc-split`: SED/Predom calculations and the database search separated from their Swing windows), and (b) the TeaVM 0.14.1 jars in `webpoc/teavm-lib/`. Both `eq-diagr/` and `webpoc/teavm-lib/` are git-ignored (`.gitignore`), so the repository alone cannot rebuild `engine.js`. The script also patches upstream sources on copy (`webpoc/patch_*.py`, perl one-liners for `String.format`, `(float)` casts, `java.awt` geometry) and regenerates `tests-data.js`, `sed-examples.js`/`predom-examples.js` and the help (`webpoc/make_help.py`).
 
@@ -46,27 +46,32 @@ Dependencies that matter: TeaVM (Java→JS; its class library lacks `%e/%g` form
 
 ```
 .
+├── README.md                      what the app is, how to run and test it
+├── LICENSE                        GPL-3, as the upstream programs
 ├── APP_OVERVIEW.md                this document
+├── docs/DEVELOPMENT.md            where the app comes from, how it was made, how it is built, tested and published
+├── .github/workflows/pages.yml    engine tests on every push to main, then GitHub Pages
 ├── eq-diagr-review.md             running engineering notes: architecture review, test results, decisions (2026-10 → 11)
 ├── eq-diagr-split-proposal.md     proposal for upstream: separate SED/Predom/DBSearch from Swing (= patches/)
 ├── patches/                       0001 SED/Predom calc split, 0002 DBSearch window split (git format-patch vs upstream c94b0d8)
-├── build-cli.sh, test-cli.sh      earlier phase: build self-contained CLI jars (jars/, ignored) and regression-test EC.jar
-├── results/, test-runs/, test-split/   earlier phase: outputs of CLI runs used in eq-diagr-review.md
-├── review/                        screenshots for this review (01–13, see list below)
+├── build-cli.sh, test-cli.sh      earlier phase: build self-contained CLI jars (jars/, git-ignored) and regression-test EC.jar
+├── results/, test-runs/, test-split/   (git-ignored) earlier phase: outputs of CLI runs used in eq-diagr-review.md
+├── review/                        screenshots for this review (01–24, see list below)
 ├── REVIEW.md                      review feedback: what was done, deviations, open questions
-├── package.json                   devDependency playwright-core; scripts serve, test:engine, test:examples, test:ui, screenshots
+├── package.json, package-lock.json   devDependency playwright-core; scripts serve, test:engine, test:examples, test:ui, screenshots
 ├── eq-diagr/                      (git-ignored) upstream checkout, branch calc-split
 └── webpoc/                        the web app and its build
     ├── build-web.sh               full engine build (see §2)
     ├── serve.py                   no-cache static dev server
     ├── make_help.py               builds web/help.html + web/help/ from upstream help, overlays help-web/
+    ├── make_overview_appendix.py  writes section 10 of this document again from the files it quotes
     ├── make_examples.py, make_testdata.py, make_webclass.py, patch_*.py   build helpers
     ├── adapters/                  SedWeb.java, PredomWeb.java: headless adapters around SedCalc/PredomCalc
     ├── src/webec/                 engine bridge (WebEngine, DedupLog for the SED/Predom log, DatModel, SysEdit, Json, Fmt, FloatMath, awt/swing stand-ins)
     ├── src-db/                    database search + maintenance bridge (DbOps, DbMaint, DbTools, WebSearchResults)
     ├── src-nodb/                  stub DbOps when the upstream has no window-free DBSearch
-    ├── help-web/                  37 help pages written/patched for the web app + 1_web.css
-    ├── tests/                     test-engine.js, test-examples.js, node-engine.js; case folders db/ sed/ predom/ plot/ mod/ maint/ sysedit/ haltafall/
+    ├── help-web/                  38 help pages written/patched for the web app (37 take the place of upstream pages, DB_By_Hand.htm is new) + 1_web.css
+    ├── tests/                     test-engine.js, test-examples.js, ui-test.js, node-engine.js; case folders db/ sed/ predom/ plot/ mod/ maint/ sysedit/ haltafall/ chess/ byhand/ chemtext/
     ├── teavm-lib/                 (git-ignored) TeaVM 0.14.1 jars
     └── web/                       everything that is served
         ├── app.html, app.js, app.css     the app window: menus, sidebar, tabs, status bar (main layout)
@@ -74,7 +79,7 @@ Dependencies that matter: TeaVM (Java→JS; its class library lacks `%e/%g` form
         ├── database.html/.js      Chemical system tab (DATABASE): periodic table, search, result, make .dat
         ├── spana.html/.js         diagram tab (SPANA): chemical system edits, diagram settings, run, export
         ├── maintenance.html/.js   Database tools tab (DataMaintenance, AddShowReferences), advanced mode
-        ├── help.html, help/       help viewer (generated) and its 239 files (pages and images)
+        ├── help.html, help/       help viewer (generated) and its 241 files (131 pages, their images and style sheets, and search.json for the search field)
         ├── diagram.js             parsePlt(), withAxes(), pltToSvg() and pltToPdf(): plot file (.plt) → SVG or PDF in the diagram style, with the axes redrawn by the page; download helpers
         ├── chemtext.js            label formatting of the desktop Spana (chemF: charges, sub- and superscripts), ported from Java
         ├── theme.css              theme tokens (colours, spacing, text, fonts) for the light, dark and original themes, and base styles
@@ -142,7 +147,7 @@ The database search follows the same path with `engine.search(opts)` → op `sea
 
 ## 5. Menu system
 
-Menus are **hard-coded** in one array, `MENUS` in `webpoc/web/app.js` (verbatim in Appendix A). Item kinds: `{label, cmd}` runs a command registered by the active tab (`EqView.commands` in each page); `{label, act}` runs a function of the app window; `adv: true` = advanced mode only; `check` = check-mark state; `can` = enabled predicate; `"-"` separator; `{group}` heading. Menu items themselves take **no inputs**: they trigger page actions, open dialogs or file pickers; the inputs live in the tab forms (below). Keyboard: arrows within/between menus, Esc closes, Ctrl/⌘+Enter = make, Ctrl/⌘+P = print the diagram. Files dropped on the window (app.js `dropFiles`; the views forward their drops through app-view.js) open as with File > Open data file (`.dat`) or Database > Load database files (the database extensions).
+Menus are **hard-coded** in one array, `MENUS` in `webpoc/web/app.js` (verbatim in Appendix A). Item kinds: `{label, cmd}` runs a command registered by the active tab (`EqView.commands` in each page); `{label, act}` runs a function of the app window; `adv: true` = advanced mode only; `check` = check-mark state; `can` = enabled predicate; `"-"` separator; `{group}` heading. Menu items themselves take **no inputs**: they trigger page actions, open dialogs or file pickers; the inputs live in the tab forms (below). Keyboard: arrows within/between menus, Esc closes, Ctrl/⌘+Enter = make, Ctrl/⌘+P = print the diagram. Files dropped on the window (app.js `dropFiles`; the views forward their drops through app-view.js) open as with File > Open data or plot file (`.dat`, `.plt`, and a `.txt` that is a data file) or Database > Load database files (the database extensions).
 
 | Menu > item | Mode | Handler (file: function) | Engine op / effect |
 |---|---|---|---|
@@ -165,12 +170,13 @@ Menus are **hard-coded** in one array, `MENUS` in `webpoc/web/app.js` (verbatim 
 | Run > Remove the kept diagrams | diagram tab with kept diagrams | spana.js `unkeep("all")` | none |
 | Run > Search the database | chem tab has components | `chem("search")` → database.js `search` | `search` (repeated if a question is accepted) |
 | Run > Create a diagram of the search result | after search | `chem("toDiagram")` → database.js `#toDiagram` | `Store.put`, opens tab |
-| Database > Load database files… | both | `<input type=file multiple accept=.db,.elb,.txt,.skv,.csv,.elt,.elm>` → database.js `load` | `write` (persist), `elements` |
+| Database > Load database files… | both | `<input type=file multiple accept=.db,.elb,.txt,.skv,.csv,.elt,.elm,.tdb>` → app.js `loadDbFiles` → database.js `loadUser` (a CHESS file is converted by chess-tdb.js; when databases of the user's own are in use, `EqDialog.choose` asks "Add … to them, or use them instead?") → `load` | `write` (persist), `elements` |
 | Database > KTH / eq-diagr / Small sample | both | `chem("useDb", id)` → `useBuiltin` (builtin-db.js `fetch`, `choose`) | `write`, `elements` |
 | Database > Wateq4F / MintEQ v4 / Medusa-Hydra / Soltherm | advanced | same | same |
 | Database > Statistics and checks / Data for a single component / Convert binary to text / Merge / Add data / Literature references | advanced | `maint(cmd)` opens the Database tools tab and the section | `dbStats`, `dbSingle*`, `dbToText`, `dbMerge`, `add*` |
+| Database tools tab: Save session… / Open session… (buttons, no menu item) | advanced | maintenance.js `#sessSave` (all database files of the list as one file, `databases.eqsession`), `#sessOpen` (the files of a session take the place of those in the list) | `write` |
 | View > Advanced mode | both | `setAdvanced(!advanced)` (`localStorage eqdiagr.advanced`) | — |
-| View > Diagram style… | diagram tab | spana.js `openStyle` → dialog `#styleDlg` (font, text size, curve colours, lines; `localStorage eqdiagr.plotStyle`, shared by all tabs) | — |
+| View > Diagram style… | diagram tab | spana.js `openStyle` → dialog `#styleDlg` (labels, curve colours, texts above the diagram, width, axes, PNG size, PDF and PostScript page; `localStorage eqdiagr.plotStyle`, shared by all tabs) | — |
 | View > File list | both | `toggleSidebar` (`localStorage eqdiagr.sidebar`) | — |
 | View > Colours: As the computer / Light / Dark / Original | both | `EqTheme.set(name)` (theme.js; `localStorage eqdiagr.theme`; sets `data-theme` on `<html>` of the window and of every view) | — |
 | View > Program messages | tab | page `messages` command (opens `<details id=logDetails>`) | — |
@@ -203,6 +209,8 @@ Diagram tab (`webpoc/web/spana.html`, handlers `spana.js` `make`, `applyForm`, `
 | Y min/max | number | per type (`Y_DEFAULT`; Eh: −1…1 V) | error unless Y min < Y max |
 | Show Eh instead of pe | checkbox | from file | converts displayed values with `fEh(T)` |
 | Title (adv) | text | from file | — |
+| Diagram name `#diagName` (adv) | text | empty → the name of the data file | the name of the exported files (SVG, PNG, PDF, table) |
+| Delete the unticked reactions… `#delOff` (Chemical system section, shown when a reaction is switched off) | button | — | removes the reactions that are switched off from the data file, after a question |
 | Concentration rows | select (total conc., total varied, log total varied, pH/pe/Eh/log P/log activity [varied]) + 1–2 numbers | from file | `checkConcs()` errors (disable Make): axis component not varied, missing or equal values, varied outside the axes (Predom), water as total conc., \|T\| > 100, log T > 2; warnings: varied outside the X-axis (SED), pH outside −2…14 (screenshot 06). A new type starts from its default (`typeDefault()`, after upstream `DefaultPlotAndConcs`); the same quantity switched between fixed and varied keeps its value (`changeType()`, limits at round numbers) |
 | Live `#live` (beside Make) | checkbox | off (`localStorage eqdiagr.live`) | `updateStale()` → `scheduleLive()` → `make(true)`: one run at a time, wait = half the time of the last run (40–1000 ms), no run while `checkConcs()` has errors; the `.dat` is saved 2 s after the last live run (`saveWhenIdle`) |
 | Sliders (live mode) | `input type=range`, one under each fixed value | from the value | `sliderSpec()`: pH/pe/Eh/log P/log activity linear between `rangeLimits`; total conc. log scale −9…1 (2 significant digits); total conc. ≤ 0 or of H⁺/e⁻ linear ±max(0.1, 2\|v\|) |
@@ -212,10 +220,23 @@ Diagram tab (`webpoc/web/spana.html`, handlers `spana.js` `make`, `applyForm`, `
 | Activity model, tolerances, units, notation (adv) | selects | default | — |
 | Text height, fraction threshold (adv) | number 0.3–10, 0.001–0.1 | empty | bounds not enforced in JS |
 | aqueous only, neutral pH (adv, Predom); allow reversed axes (adv) | checkboxes | off | — |
-| Diagram style (Style… above the plot, both modes) | 9 selects: font (sans, serif, mono, plotter lines), text size 80–150 %, colours (eq-diagr, colour-blind safe, black and white), lines; axes: tick marks (inside, outside, crossing), minor ticks (none, 2, 5 per step), grid (none, at the numbers, at all ticks), frame (as the programs, axes, box), axis lines | sans, 100 %, eq-diagr, normal; inside, none, none, as the programs, normal | axis options disabled with plotter lines |
+| Diagram style (Style… above the plot, both modes) | 15 selects and further fields. Labels: font (sans, serif, mono, plotter lines), text size 80–150 %. Curves: colours (eq-diagr, colour-blind safe, black and white, white on black, my own colours with one colour field for each of the pens 1 to 11), lines. Texts above the diagram: three check boxes (concentrations, temperature, ionic strength). Width 75–150 %. Axes: tick marks (inside, outside, crossing), minor ticks (none, 2, 5 per step), grid (none, at the numbers, at all ticks), frame (as the programs, axes, box), axis lines. PNG: long side 800–4800 pixels. PDF and PostScript: page (the diagram alone, A4, Letter), orientation, size 50–200 %, left and bottom margins in cm, PostScript file (EPS or a PS page), a header line with name and date | sans, 100 %, eq-diagr, normal; 100 %; inside, none, none, as the programs, normal; the diagram alone, EPS | axis options disabled with plotter lines |
 | Tick step, X-axis and Y-axis (adv) | number, units of the axis | empty → the program's ticks | redraws only; kept per data file in IndexedDB `settings` (`ticks:<file>`), not in the `.dat`; ignored in normal mode and above 200 ticks |
-| Table ext/separator/comment chars (adv, SED) | select/text | csv , `"` `"` | — |
+| Write the table of results `#tblOn`; table ext/separator/comment chars (adv, SED) | checkbox; select/text | on; csv , `"` `"` | unticked: no table is written and the table button is disabled |
 | Debugging (adv) | checkbox + select 0–6 | off, 1 | — |
+| Save as defaults / Program defaults `#saveDef`, `#resetDef` (adv) | buttons | — | the calculation options (steps, ionic strength, activity model, tolerances, units, notation, text height, threshold, the check boxes, table and debugging) are kept in `localStorage eqdiagr.calcDefaults` for the diagram tabs opened later; the temperature, the title, the diagram name and the tick steps are not among them |
+
+Manual input tab (`webpoc/web/byhand.html`, handlers `byhand-ui.js`, conversions `byhand.js build`):
+
+| Input | Type | Default | Validation / notes |
+|---|---|---|---|
+| + Acid or base | block: name of the fully deprotonated form, p*K*a or p*K*b, the values | — | the values are sorted; H*n*B is formed with the sum of the *n* largest p*K*a |
+| + Metal ion with a ligand | block: metal, ligand, stepwise or cumulative, the log *K* values | — | stepwise values are added up; OH⁻ as ligand becomes H2O − H⁺ with p*K*w |
+| + Solid, redox or other reaction | block: product, reactants with coefficients, kind of constant (log *K*, log *K*sp, *E*° of the reduction in V), the value | — | log *K*sp changes sign; *E*° needs e⁻ among the reactants and becomes log *K* = *n*·*E*°·*F*/(*RT* ln 10); a species formed in one entry may be a reactant in another |
+| Water `#water`, p*K*w `#pKw`, temperature `#t` (adv) | checkbox, text, text | on, 14.00, 25 | water off: no H⁺ and OH⁻ are added; a temperature other than 25 °C disables "Use as a database…" |
+| Names in the table | text | made by the program | a changed name is kept for that species |
+| Create a diagram `#create` | button | name from the components | errors of `build` (listed in `#problems`, the entry at fault marked) disable it; warnings (charges that do not add up) do not; if the name exists: `EqDialog.prompt` with a free name |
+| Download .dat `#download`; Use as a database… `#toDb` (adv); Start again `#clear` | buttons | — | `#toDb` writes a text database with its element file and hands them to the Chemical system tab, which asks whether to add them or use them instead |
 
 ## 6. UI and design
 
@@ -246,35 +267,36 @@ The model also filters the texts above the diagram (`withHeading`: `headConc`, `
 | Chosen bundled database | IndexedDB `databases/builtin` (id) | same |
 | Mode, sidebar | `localStorage` `eqdiagr.advanced`, `eqdiagr.sidebar` | same |
 | Colour theme, live mode, search options, diagram style | `localStorage` `eqdiagr.theme` (system, light, dark, original), `eqdiagr.live`, `eqdiagr.searchOptions`, `eqdiagr.plotStyle` | same |
+| Saved calculation options, constants shown as cumulative or stepwise, the entries of the manual input form | `localStorage` `eqdiagr.calcDefaults`, `eqdiagr.kMode`, `eqdiagr.byhand` | same |
 | A shared diagram | the URL fragment of a copied link (`#dat=<name>&z=<deflate, base64url>`) | as long as the link is kept; removed from the address bar when opened |
 | Bundled databases, examples, help | static files under `webpoc/web/data/`, `help/` fetched on demand | — |
 
-File I/O: user files enter through `<input type=file>`, by a drop on the window, or in the fragment of a link (`.dat`, database files) and leave as downloads (`Blob` + `<a download>`), as a link on the clipboard, or to the printer. No uploads, no accounts, no server sessions; nothing is sent anywhere. The data file is the single source of truth for a diagram: every form change is written into it through the upstream writer (`datSet`), and it is saved on each Make, two seconds after the last run of the live mode, on File > Save, and on closing a dirty tab with "Save".
+File I/O: user files enter through `<input type=file>`, by a drop on the window, or in the fragment of a link (`.dat`, database files) and leave as downloads (`Blob` + `<a download>`), as a link on the clipboard, or to the printer. No uploads, no accounts, no server sessions; nothing of the files is sent anywhere. The hosted app counts its visits with GoatCounter (`COUNTER` in `app.js`): when the app starts, the address of the page, the page the visitor came from, the title and the width of the screen are sent, without cookies; the counter is off on local addresses, and the About box says so where it is on. The data file is the single source of truth for a diagram: every form change is written into it through the upstream writer (`datSet`), and it is saved on each Make, two seconds after the last run of the live mode, on File > Save, and on closing a dirty tab with "Save".
 
 ## 8. Error handling, logging, tests
 
-**Errors.** Every engine answer has `ok`, `log` (all `System.out/err` of the Java programs) and on failure `error` (`WebEngine.main` catches `Throwable`). A worker crash resolves all pending calls with `{ok:false}` (`engine-client.js`). Pages show a one-line status (`#status`, mirrored to the app status bar, green/red) and the full log in a "Program messages"/"Search messages" `<details>`. SED/Predom report failed points (`info.failed`). Storage calls are wrapped in `try/catch`; failures show in the status line. Questions from the Java code (`WebEngine.confirm`, e.g. "two components of the same element") cannot block a worker: `engine-worker.js` answers "no" to the first new question and returns it as `result.ask`; `database.js search` asks the user with `EqDialog.confirm` and reruns with `accepted[]`. Native `confirm()/prompt()` are not used (they are suppressed in some embedded browsers). There is no telemetry or persistent log.
+**Errors.** Every engine answer has `ok`, `log` (all `System.out/err` of the Java programs) and on failure `error` (`WebEngine.main` catches `Throwable`). A worker crash resolves all pending calls with `{ok:false}` (`engine-client.js`). Pages show a one-line status (`#status`, mirrored to the app status bar, green/red) and the full log in a "Program messages"/"Search messages" `<details>`. SED/Predom report failed points (`info.failed`). Storage calls are wrapped in `try/catch`; failures show in the status line. Questions from the Java code (`WebEngine.confirm`, e.g. "two components of the same element") cannot block a worker: `engine-worker.js` answers "no" to the first new question and returns it as `result.ask`; `database.js search` asks the user with `EqDialog.confirm` and reruns with `accepted[]`. Native `confirm()/prompt()` are not used (they are suppressed in some embedded browsers). There is no persistent log; the only telemetry is the visit counter of the hosted app (§7).
 
 **Tests:**
 - `node webpoc/tests/test-engine.js` — 221 tests, ~30 s, through the real worker code in a Node `vm` (`webpoc/tests/node-engine.js`). Groups: EC 3 (vs upstream reference outputs), HaltaFall 22 (vs PHREEQC `.pqo` and Fortran EC, cases from upstream haltaFall repo), SED 11 and Predom 6 (plot files identical to desktop jars), Database 27 (search results identical to desktop DataBase; components of text databases read in the page = engine), Plot 9 (PlotPDF/PlotPS), Modify 7 (ModChemSyst/ModReaction), Model 4, Maint 16 (DataMaintenance/AddShowReferences), SysEdit 80 (data-file edits), Setup 5 (defaults, exclusion, the details of a reaction, question handling, text = binary database), Chess 6 (the conversion of `webpoc/tests/chess/small.tdb` against its reference files, what is left out, the search in the result at 25 and 60 °C, and a reactant in no element file named by the search), ByHand 21 (pKa, pKb, stepwise and cumulative constants and a log Ksp written with OH- give the accumulated log K; the data file against `webpoc/tests/byhand/system.dat`; what is wrong is told; the engine reads the file; the same reactions as a text database are found by the search; E° becomes log K and a product of one entry is a reactant in another; the redox system read by the engine and searched; and the 14 tests of `webpoc/tests/byhand/tests.js`: the names made by the program, names and charges as eq-diagr reads them, number formats, the options for water, pKw, temperature and own names, a chain of two steps against the same file written from the components, every error message, the charge warning, the element file, and six runs of SED on files of the form compared with the chemistry: equal concentrations at pH = pKa and at log [L] = −log Kn, the solubility product, Eh = E° for one, two and five electrons, a solid entered from the reduced ion), Style 4 (`chemtext.js` gives the desktop chemF result for all 178 labels of the example plot files and extra cases, `webpoc/tests/chemtext/`; labels as text and palettes in the SVG; axes with the program's ticks, a given tick step, grid and box; a valid PDF).
 - `node webpoc/tests/test-examples.js` — the 17 bundled examples; each plot made in the browser engine (after a read/write round trip and after rebuilding settings from scratch) must equal the plot made by the desktop `jars/SED.jar` / `Predom.jar` (needs Java and the git-ignored `jars/`). 17/17 pass.
 - `./test-cli.sh` — desktop `jars/EC.jar` vs upstream references (earlier phase).
 - `webpoc/web/ec-tests.html` — EC tests in the browser.
-- `npm run test:ui` (`webpoc/tests/ui-test.js`) — 39 steps of the main flow with assertions in Chromium, WebKit 18.4 and Firefox 137, each with empty storage: start state, menus, search and primary button, the details of a reaction, temperature validation, search to diagram, stale plot, blocking errors and type defaults, advanced mode, database statistics, a session file and a database file added to those in use, help and its search, examples and About, Pourbaix example, diagram style and PDF download, axis grid and a per-diagram tick step, no label cut off (17 examples × 3 fonts at 150 %, and once with ticks outside, minor ticks, grid and box), the readout and cross-hair on the diagram, kept diagrams (broken lines, legend, PDF), live mode with a slider and the idle save, a log K slider with its mark and reset, the constants shown as stepwise pKa or pKb with a step changed alone, the sliders of the ionic strength and the temperature, and the saves that leave a changed log K out, the tables of kept diagrams in the .csv file, the text editor of the data file (read error, discard question, apply), the clipboard copy with the PNG size and a plot file opened on its own, save question on close, a CHESS database (.tdb) converted on loading and searched, manual input of a chemical system (pKa values, stepwise constants, a solubility product, a wrong value, a changed name, the diagram plotted), manual input with redox (E° of Fe 3+/Fe 2+, Fe(OH)2(s) entered from Fe 2+, the predominance diagram against Eh and pH), the rest of the manual input form (pKb, pKw, water off, temperature, a warning, the download, the question on an existing file, the text database handed to the Chemical system tab, Start again, the page on its own), a KTH sulfate search, a dropped data file with the species readout and the print layout, a link to a diagram, deleting unticked reactions with the diagram name, the table switch and the saved defaults, the style options (own colours, white on black, width, the PDF and PostScript page), a data file of the user's own (in the Windows encoding, with the ending .txt, dropped, one that is no data file, and opened on the diagram page on its own), the colour themes, phone layout (file drawer, elements as large buttons, an explanation on tap, the diagram in full screen and in landscape). 39/39 pass in all three. `npm run screenshots` runs it in Chromium and saves `review/`. Not covered: the overwrite prompt, merging, maintenance editing, references, downloads.
+- `npm run test:ui` (`webpoc/tests/ui-test.js`) — 39 steps of the main flow with assertions in Chromium, WebKit 18.4 and Firefox 137, each with empty storage: start state, menus, search and primary button, the details of a reaction, temperature validation, search to diagram, stale plot, blocking errors and type defaults, advanced mode, database statistics, a session file and a database file added to those in use, help and its search, examples and About, Pourbaix example, diagram style and PDF download, axis grid and a per-diagram tick step, no label cut off (17 examples × 3 fonts at 150 %, and once with ticks outside, minor ticks, grid and box), the readout and cross-hair on the diagram, kept diagrams (broken lines, legend, PDF), live mode with a slider and the idle save, a log K slider with its mark and reset, the constants shown as stepwise pKa or pKb with a step changed alone, the sliders of the ionic strength and the temperature, and the saves that leave a changed log K out, the tables of kept diagrams in the .csv file, the text editor of the data file (read error, discard question, apply), the clipboard copy with the PNG size and a plot file opened on its own, save question on close, a CHESS database (.tdb) converted on loading and searched, manual input of a chemical system (pKa values, stepwise constants, a solubility product, a wrong value, a changed name, the diagram plotted), manual input with redox (E° of Fe 3+/Fe 2+, Fe(OH)2(s) entered from Fe 2+, the predominance diagram against Eh and pH), the rest of the manual input form (pKb, pKw, water off, temperature, a warning, the download, the question on an existing file, the text database handed to the Chemical system tab, Start again, the page on its own), a KTH sulfate search, a dropped data file with the species readout and the print layout, a link to a diagram, deleting unticked reactions with the diagram name, the table switch and the saved defaults, the style options (own colours, white on black, width, the PDF and PostScript page), a data file of the user's own (in the Windows encoding, with the ending .txt, dropped, one that is no data file, and opened on the diagram page on its own), the colour themes, phone layout (file drawer, elements as large buttons, an explanation on tap, the diagram in full screen and in landscape). 39/39 pass in all three. `npm run screenshots` runs it in Chromium and saves `review/`. Not covered: merging, the add-data editor, the references tool, and the question on an existing file name of the Chemical system tab (the same question is tested for the manual input form).
 
 ## 9. Known issues, tech debt, uncertainties
 
 Build and distribution
 - The engine cannot be rebuilt from this repository alone: `eq-diagr/` (upstream + local `calc-split` patches) and `webpoc/teavm-lib/` are git-ignored; `engine.js` (3.9 MB) is committed build output. The patches are in `patches/` but the upstream base and TeaVM jars must be fetched by hand.
 - The `calc-split` changes are not upstream; they are a proposal (`eq-diagr-split-proposal.md`).
-- Bundled data (`webpoc/web/data/release`, `examples`) are copied from a desktop installation (release 0.4.0, GPL-3); public hosting of them should be confirmed with the upstream author. Not deployed anywhere.
+- Bundled data (`webpoc/web/data/release`, `examples`) are copied from a desktop installation (release 0.4.0, GPL-3); they are public on GitHub Pages since 2026-11-27, and their place there is still to be agreed with the upstream author.
 - Each tab loads its own worker and parses the 3.9 MB engine; memory use with many tabs is untested.
 
 Validation and UX
 - Diagram tab: `min/max` of the option fields (steps, text height, fraction threshold) are not enforced; out-of-range values go to SED, which reports them in the log.
 - Ionic strength "−1 = calculated" is explained only in a tooltip.
-- The calculation options of the diagram tab are not remembered across reloads (the search options are).
-- Database tab "Load your own files" replaces the set; the Database tools tab adds to it (inconsistent). The add-data editor accepts only `.txt` databases, so the default KTH `.skv` database cannot be extended in the browser.
+- The calculation options of the diagram tab are remembered only through "Save as defaults" (advanced mode; `eqdiagr.calcDefaults`), which leaves out the temperature, the title, the diagram name and the tick steps. The search options are remembered without a button.
+- The add-data editor accepts only `.txt` databases, so the default KTH `.skv` database cannot be extended in the browser.
 - The KTH database KD1280 has no log K for H2SO4; the search leaves such species out with a note (the desktop DataBase stops instead).
 - Water is a component only with the advanced option "include H2O as a component" (asked first; the diagram tab warns when no ionic strength is given).
 - PDF export uses the 14 standard PDF fonts without embedding them (small files, same widths everywhere; a viewer may substitute a similar font). EPS (advanced) still comes from PlotPS with the plotter lettering and does not follow the diagram style.
@@ -292,15 +314,15 @@ Validation and UX
 - Mode switch is hidden below 521 px width (View menu only).
 
 Code structure
-- Standalone pages (`database.html`, `spana.html`, `maintenance.html`, `sed.html`, `predom.html`) still work outside the app; this keeps duplicate paths (e.g. the "Database tools" convert block in `database.html` is hidden in the app but duplicates the Database tools tab).
-- Page modules are single large closures (`spana.js` about 960 lines, `maintenance.js` 488, `app.js` about 520) with DOM ids as the contract between HTML, JS and `app-view.js` command names; no types, no lint config.
+- Standalone pages (`database.html`, `spana.html`, `maintenance.html`, `byhand.html`, `sed.html`, `predom.html`) still work outside the app; this keeps duplicate paths (e.g. the "Database tools" convert block in `database.html` is hidden in the app but duplicates the Database tools tab).
+- Page modules are single large closures (`spana.js` about 1,500 lines, `maintenance.js` 520, `app.js` 570) with DOM ids as the contract between HTML, JS and `app-view.js` command names; no types, no lint config.
 - The question mechanism reruns the whole search once per accepted question.
 - No TODO/FIXME markers in the web code (`grep` over `webpoc/web/*.js|html`, excluding `engine.js`).
 
 Tests and documentation
 - The UI test covers the main flow only (see §8); it needs `npm install` and `npm run install-browsers` (WebKit and Firefox, ~200 MB).
 - Browser coverage: the UI test passes in Chromium, WebKit 18.4 (Safari's engine) and Firefox 137; older Safari versions are untested (`<dialog>` needs Safari ≥ 15.4).
-- Help: 37 pages rewritten/patched for the web app (`webpoc/help-web/`); the remaining ~150 are upstream pages on chemistry and file formats; some images are desktop screenshots. Browsers may show cached old help pages after an update (dev server sends `no-cache`; a production host would need the same).
+- Help: 38 pages written or patched for the web app (`webpoc/help-web/`); the remaining 93 are upstream pages on chemistry and file formats, a few of which still refer to the desktop programs (the installation folder, Spana's ini file, command-line arguments); some images are desktop screenshots. Browsers may show cached old help pages after an update (dev server sends `no-cache`; a production host would need the same).
 
 Unsure
 - Performance on low-end classroom laptops/Chromebooks (typical SED run 50–100 ms, Predom 2,601 points ~50 ms on the development Mac).
@@ -309,7 +331,9 @@ Unsure
 
 ## 10. Appendix (verbatim)
 
-### A. Menu configuration: `webpoc/web/app.js`, lines 303–375
+Written by `webpoc/make_overview_appendix.py` from the files as they are; run it again after a change to them.
+
+### A. Menu configuration: `webpoc/web/app.js`, lines 315–393
 
 ```js
   // an item: {label, cmd} runs a command of the active view; {label, act} runs
@@ -455,7 +479,7 @@ textarea { min-height: 260px; resize: vertical; white-space: pre; }
 .row { display: flex; gap: var(--space-5); align-items: center; flex-wrap: wrap; margin-top: var(--space-6); }
 button { font: inherit; font-size: var(--text-base); font-weight: 500; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 6px; padding: 5px var(--space-5); cursor: pointer; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-/* the main action of a form (Search, Plot the diagram) */
+/* the main action of a form (Search reactions, Plot the diagram) */
 button.cta { font-size: var(--text-lg); font-weight: 600; padding: var(--space-4) 18px; }
 @media (pointer: coarse) {
   :root { --ctl-h: 36px; --ctl-h-sm: 32px; }
@@ -506,6 +530,18 @@ html.embedded details.panel > summary, html.embedded details.tool > summary { fo
   html.embedded .grid > section:first-child { border-bottom: 1px solid var(--line); }
 }
 
+/* ---- a touch screen has no hover: the explanation of a text (its title) is
+   shown in a bubble when the text is tapped (app-view.js) */
+.taptip { position: fixed; z-index: 60; max-width: min(300px, calc(100vw - 24px)); padding: var(--space-4) var(--space-5); border-radius: 8px;
+  background: var(--fg); color: var(--bg); font: var(--text-md)/1.4 var(--font-sans); white-space: pre-wrap; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); pointer-events: none; }
+/* controls shown on small or touch screens only */
+.touch-only { display: none !important; }
+@media (max-width: 700px), (pointer: coarse) { .touch-only { display: inline-block !important; } }
+/* iOS Safari zooms the page when a field with text smaller than 16 px gets the focus */
+@media (pointer: coarse) {
+  select, input[type=text], input[type=number], textarea { font-size: 16px !important; }
+}
+
 /* ---- questions in the page (dialogs.js) */
 dialog.eqdlg { max-width: min(480px, calc(100vw - 32px)); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); background: var(--bg); padding: var(--space-6) 18px; }
 dialog.eqdlg::backdrop { background: rgba(0, 0, 0, .3); }
@@ -541,7 +577,7 @@ dialog.eqdlg .btns { display: flex; flex-direction: row-reverse; gap: var(--spac
 </header>
 <div class="appbody">
   <aside id="sidebar" class="sidebar" aria-label="Files">
-    <div class="side-h"><span>Data files</span><button id="sideOpen" title="Open a data file (.dat) from this computer">Open…</button></div>
+    <div class="side-h"><span>Data files</span><button id="sideOpen" title="Open a data file (.dat) or a plot file (.plt) from this computer">Open…</button></div>
     <ul id="sideFiles" class="sidelist"></ul>
     <div class="side-h"><span>Databases</span><button id="sideLoadDb" title="Load database files from this computer">Load…</button></div>
     <ul id="sideDbs" class="sidelist"></ul>
@@ -556,9 +592,9 @@ dialog.eqdlg .btns { display: flex; flex-direction: row-reverse; gap: var(--spac
   <span id="sbStatus" class="sb-status"></span>
   <span id="sbMode" class="sb-mode"></span>
 </footer>
-<div class="dropzone" aria-hidden="true">Drop data files (.dat) or database files to open them</div>
-<input id="openDat" type="file" accept=".dat,.txt" hidden>
-<input id="openDb" type="file" multiple accept=".db,.elb,.txt,.skv,.csv,.elt,.elm" hidden>
+<div class="dropzone" aria-hidden="true">Drop data files (.dat), plot files (.plt) or database files to open them</div>
+<input id="openDat" type="file" accept=".dat,.txt,.plt" hidden>
+<input id="openDb" type="file" multiple accept=".db,.elb,.txt,.skv,.csv,.elt,.elm,.tdb" hidden>
 <dialog id="examples" class="about examples">
   <h2>Example diagrams</h2>
   <p>The example files of the desktop programs. Open one, look at the chemical system and the settings, and click "Plot the diagram". The Help tutorials explain them.</p>
@@ -569,6 +605,7 @@ dialog.eqdlg .btns { display: flex; flex-direction: row-reverse; gap: var(--spac
   <h2>Eq-Diagr</h2>
   <p>Chemical equilibrium diagrams with the programs of Ignasi Puigdomènech (DataBase, Spana, SED, Predom, HaltaFall and their tools), compiled from Java to JavaScript and run in this browser. The calculations are the same as in the desktop programs, and your files and databases stay on this computer.</p>
   <p>Normal mode shows the options needed for most diagrams. Advanced mode adds the calculation options, the table and debugging output, merging chemical systems, and the database maintenance tools, as the advanced preference of the desktop programs does.</p>
+  <p id="aboutCounter" hidden>Visits to this site are counted with GoatCounter (goatcounter.com): when the app starts, the address of the page, the page you came from and the width of the screen are reported, without cookies. Your files, databases and diagrams are not sent.</p>
   <form method="dialog"><button class="primary">Close</button></form>
 </dialog>
 <script src="store.js"></script>
@@ -582,7 +619,7 @@ dialog.eqdlg .btns { display: flex; flex-direction: row-reverse; gap: var(--spac
 
 ### D. Representative form and its handler
 
-The two sections of the Chemical system tab (database and periodic table; components, options, search and result), `webpoc/web/database.html`, lines 69–132:
+The two sections of the Chemical system tab (database and periodic table; components, options, search and result), `webpoc/web/database.html`, lines 80–144:
 
 ```html
     <section>
@@ -590,18 +627,19 @@ The two sections of the Chemical system tab (database and periodic table; compon
       <div class="row" style="margin-top:0">
         <select id="builtin" style="width:auto; flex:0 1 26em; min-width:0" title="The databases that come with the program"></select>
         <button id="pickFiles" class="adv-only">Load your own files…</button>
-        <input id="files" type="file" multiple accept=".db,.elb,.txt,.skv,.csv,.elt,.elm" hidden>
+        <input id="files" type="file" multiple accept=".db,.elb,.txt,.skv,.csv,.elt,.elm,.tdb" hidden>
       </div>
       <p id="dbstatus">Loading the database…</p>
       <div class="row adv-only" style="margin-top:4px">
         <label class="check"><input id="remember" type="checkbox" checked> remember your own database files in this browser</label>
       </div>
-      <p class="note adv-only">Three databases come with the program: the database of the KTH course KD1280 (the default; log <i>K</i> at 25 °C only), the database of the eq-diagr release (with its literature references and data for other temperatures), and a small sample. To use your own, load a <code>.db</code> file together with its <code>.elb</code> file (or a text <code>.txt</code> or <code>.skv</code> database with its <code>.elt</code> or <code>.elm</code> file), and a references file (<code>References.txt</code>) to see the literature references.</p>
+      <p class="note adv-only">Three databases come with the program: the database of the KTH course KD1280 (the default; log <i>K</i> at 25 °C only), the database of the eq-diagr release (with its literature references and data for other temperatures), and a small sample. To use your own, load a <code>.db</code> file together with its <code>.elb</code> file (or a text <code>.txt</code> or <code>.skv</code> database with its <code>.elt</code> or <code>.elm</code> file), and a references file (<code>References.txt</code>) to see the literature references. A database in the format of CHESS (<code>.tdb</code>) is converted to a text database when it is loaded.</p>
 
-      <label>Elements <span class="note">(click an element, then a component)</span></label>
+      <label>Elements <span class="note">(choose an element, then a component)</span></label>
       <div id="ptable" class="ptable"></div>
       <label id="availLabel">Available components</label>
       <div id="avail" class="chips"></div>
+      <p class="note" id="handNote" style="margin-top: var(--space-6)">Constants of your own (p<i>K</i><sub>a</sub> values, stability constants, solubility products, standard potentials)? <a href="byhand.html" id="byHand">Enter a chemical system manually</a></p>
     </section>
     <section>
       <label>Selected components <span class="note">(click to remove)</span></label>
@@ -651,18 +689,21 @@ The two sections of the Chemical system tab (database and periodic table; compon
     </section>
 ```
 
-Its handler, `webpoc/web/database.js`, lines 208–295 (`checkTP`, `clearResult`, `setPrimary`, `search`); the click is wired by `$("search").addEventListener("click", () => search(false))` further down in the same file:
+Its handler, `webpoc/web/database.js`, lines 208–300 (`checkTP`, `clearResult`, `setPrimary`, `search`); the click is wired by `$("search").addEventListener("click", () => search(false))` further down in the same file:
 
 ```js
   // the saturation pressure of water is defined from 0 °C to the critical point
   // (373.946 °C); DataBase's SetTempPressDialog asks for a pressure above it
   const T_CRIT = 373.946;
+  // the pressure is an option of advanced mode; normal mode uses pSat
+  const isAdv = () => window.EqView ? EqView.advanced : true;
+  const pressure = () => (isAdv() && $("p").value) || "pSat";
   function checkTP() {
     const t = $("t").value.trim() === "" ? 25 : Number($("t").value);
     if (!isFinite(t)) return "The temperature is not a number.";
-    if ($("p").value === "pSat" && t < 0) return "The temperature must be at least 0 °C.";
-    if ($("p").value === "pSat" && t >= T_CRIT)
-      return `Above ${T_CRIT} °C (the critical point of water) the saturation pressure is not defined: choose a pressure.`;
+    if (pressure() === "pSat" && t < 0) return "The temperature must be at least 0 °C.";
+    if (pressure() === "pSat" && t >= T_CRIT)
+      return `Above ${T_CRIT} °C (the critical point of water) the saturation pressure is not defined: choose a pressure${isAdv() ? "" : " (advanced mode)"}.`;
     return null;
   }
 
@@ -694,10 +735,12 @@ Its handler, `webpoc/web/database.js`, lines 208–295 (`checkTP`, `clearResult`
     $("search").disabled = true;
     const t0 = performance.now(), accepted = [];
     let r;
+    // the pressure is an option of advanced mode
+    const sent = { t: $("t").value || "25", p: pressure() };
     for (;;) {
       r = await engine.search({
         databases: databases.map(d => "/db/" + d), components: chosen,
-        t: $("t").value || "25", p: $("p").value || "pSat", allSolids: adv ? $("solids").value : "0",
+        t: sent.t, p: sent.p, allSolids: adv ? $("solids").value : "0",
         redoxN: !adv || $("redoxN").checked, redoxS: !adv || $("redoxS").checked, redoxP: !adv || $("redoxP").checked,
         includeH2O: adv && $("h2o").checked, exclude: [...excluded], accepted
       });
@@ -718,6 +761,7 @@ Its handler, `webpoc/web/database.js`, lines 208–295 (`checkTP`, `clearResult`
     $("search").disabled = false;
     const ms = Math.round(performance.now() - t0);
     last = r; log(r.log || r.error);
+    last.t = sent.t; last.p = sent.p;        // the temperature and pressure of this search, for the details
     const species = r.species || [], esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const all = (r.details || []).concat([...excluded].map(n => ({ name: n, off: true,
       comment: noLogK.has(n) ? "left out: no log K in the database" : "" })));
@@ -725,7 +769,7 @@ Its handler, `webpoc/web/database.js`, lines 208–295 (`checkTP`, `clearResult`
         ? `<label>Species found (${species.length}${excluded.size ? `, ${excluded.size} left out` : ""}) <span class="note">untick a species to leave it out of the data file</span></label>` +
           `<div class="spwrap"><table class="sp"><tr><th></th><th>Species</th><th>log K</th><th>Reference</th></tr>` +
           all.map(d => `<tr class="${d.off ? "off" : ""}"><td><input type="checkbox" data-sp="${esc(d.name)}"${d.off ? "" : " checked"}></td>` +
-            `<td class="n" title="${esc(d.reaction || "")}">${esc(d.name)}</td><td>${d.logK === null || d.logK === undefined ? "" : d.logK.toFixed(3)}</td>` +
+            `<td class="n" title="${esc(d.reaction || "")}">${d.equation ? `<a href="#" role="button" data-detail="${esc(d.name)}">${esc(d.name)}</a>` : esc(d.name)}</td><td>${d.logK === null || d.logK === undefined ? "" : d.logK.toFixed(3)}</td>` +
             `<td title="${esc(refText(d.reference))}">${esc(d.reference || "")}${d.comment ? ` <span class="note">${esc(d.comment)}</span>` : ""}</td></tr>`).join("") +
           `</table></div>` : "")
       + ((r.warnings || []).length ? `<label>Warnings</label><pre>${esc(r.warnings.join("\n\n"))}</pre>` : "");
@@ -741,5 +785,4 @@ Its handler, `webpoc/web/database.js`, lines 208–295 (`checkTP`, `clearResult`
       $("logDetails").open = true;
     } else { status("fail", "The search stopped; see the messages below."); $("logDetails").open = true; }
   }
-
 ```

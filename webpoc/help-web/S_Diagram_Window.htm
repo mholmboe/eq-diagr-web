@@ -19,7 +19,8 @@ indices as subscripts as in the desktop Spana; see <a href="#Style">the diagram 
 
 <p>Each diagram tab shows the diagram of its own data file, so several diagrams can be compared by switching
 between tabs. When a setting is changed, the diagram is dimmed and marked "Settings changed – Plot the diagram"
-until it is made again; the diagram style is the only setting that changes the diagram at once. In
+until it is made again; the diagram style and, in advanced mode, the step between the numbers of an axis are the
+only settings that change the drawing at once. In
 <a href="S_Making_Diagrams.htm#Live">live mode</a> the diagram is instead made again after each change.</p>
 
 <h4 id="Style">The diagram style</h4>
@@ -48,6 +49,8 @@ the ticks repeated on the top and right sides.</td></tr>
 <tr><td><b>Axis lines</b></td><td>thin, normal or thick.</td></tr>
 </table>
 <p>The axis options need labels drawn with a font. With the plotter lines, the axes are those of the programs.</p>
+<p><span class="ui">PNG image</span>, in the same dialog, sets the size of the PNG file and of the image copied
+to the clipboard: 800 to 4800 pixels on the longest side (1600 unless changed).</p>
 
 <h4 id="Keep">Comparing diagrams: what if&hellip;</h4>
 <p><span class="ui">Keep</span> above the diagram (or <span class="ui">Run &gt; Keep the diagram for
@@ -75,8 +78,6 @@ choice. The step changes the drawing at once, without a new calculation. It is k
 file, not in the data file itself, and it is not used in normal mode.</p>
 <p>The range of an axis is part of the calculation: change the range of the component in the X-axis (under
 Concentrations) or of the <span class="ui">Y-axis</span> row of the same table, and make the diagram again.</p>
-<p><span class="ui">PNG image</span>, in the same dialog, sets the size of the PNG file and of the image copied
-to the clipboard: 800 to 4800 pixels on the longest side (1600 unless changed).</p>
 <p>The style applies to the screen and to the SVG, PNG and PDF files (the PDF with the standard PDF fonts, which are
 not embedded). EPS files (advanced mode) and plot files keep the plotter lettering of the programs, whatever the
 style; EPS is in black and white when the style is black and white.</p>

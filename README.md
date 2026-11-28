@@ -6,7 +6,7 @@ The app is written for teaching. Normal mode shows what a student needs to go fr
 
 ## Use it
 
-The app is at https://mholmboe.github.io/eq-diagr-web/ and needs no installation.
+The app is at https://mholmboe.github.io/eq-diagr-web/ and needs no installation. A link that ends in `app.html?db=release` starts it with the eq-diagr database in place of the KTH course database (`sample`, `wateq4f`, `minteq`, `hydra` and `soltherm` name the others), unless the browser has database files of the user's own.
 
 ## Run it locally
 
@@ -18,20 +18,21 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 
 ## What it does
 
-- **Chemical system tab** (DataBase): choose components in a periodic table, search the database (the KTH course database KD1280 by default; the eq-diagr database and others can be chosen or loaded), leave species out, and make a data file (`.dat`).
+- **Chemical system tab** (DataBase): choose components in a periodic table, search the database (the KTH course database KD1280 by default; the eq-diagr database and others can be chosen or loaded, also databases in the CHESS format, `.tdb`), leave species out, and make a data file (`.dat`). A click on a species shows its reaction with log *K*, the enthalpy data and the references.
+- **Manual input**: p*K*a or p*K*b values, stepwise or cumulative stability constants, solubility products and standard potentials from a textbook, written as a data file or as a text database.
 - **Diagram tabs** (Spana, SED, Predom): diagram type, axes and concentrations, with pH, pe or Eh entered directly; logarithmic, fraction, solubility, predominance (Pourbaix) and titration diagrams; exchange of components and switching reactions off.
 - **Live mode**: with "Live" ticked the diagram follows every change, and each fixed concentration has a slider.
 - **Reading the diagram**: the coordinates at the pointer, and for most SED diagrams the species at that X-value.
 - **Diagram style**: font, text size, curve colours, line widths, tick marks, grid and frame; tick steps per diagram.
 - **Output**: SVG, PNG, PDF, EPS, the plot file, the table of results, printing, and a link that carries the data file in its fragment.
 - **Colours** of the program: as the computer, light, dark, or "original" after the desktop programs.
-- **What if:** up to six earlier diagrams stay in the drawing with broken lines, named by what differs; in live mode the concentrations and the log *K* values have sliders.
+- **What if:** up to six earlier diagrams stay in the drawing with broken lines, named by what differs; in live mode the concentrations, the log *K* values, the ionic strength and the temperature have sliders.
 - **pKa or log K:** the constants of the reactions are shown as the accumulated log *K* of the data file or as the stepwise pKa or pKb of each acid, and can be changed in either form.
 - **Phones:** the elements as large buttons, explanations on tap, and the diagram in full screen.
 - **Plot files and images:** a plot file (`.plt`) opens on its own; the diagram is copied to the clipboard as an image; the PNG size is chosen in the diagram style.
 - **Data file as text** (advanced mode): the open data file can be edited in a text box and is read again by the programs, with their error messages.
-- **Database tools** (advanced mode): statistics and checks, conversion, merging, adding data, references.
-- **Help**: the help system of the desktop programs, with the pages on using the programs rewritten for the browser (`webpoc/help-web/`).
+- **Database tools** (advanced mode): statistics and checks, conversion, merging, adding data, references, and all database files saved as one session file.
+- **Help**: the help system of the desktop programs with a search field, and with the pages on using the programs rewritten for the browser (`webpoc/help-web/`).
 
 ## Layout of the repository
 
@@ -53,7 +54,7 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 node webpoc/tests/test-engine.js
 ```
 
-221 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits and the diagram rendering.
+221 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
 
 ```bash
 node webpoc/tests/test-examples.js
@@ -69,7 +70,7 @@ npm install && npm run install-browsers
 npm run test:ui
 ```
 
-39 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is the installed Chrome). `npm run screenshots` retakes the pictures in `review/`.
+39 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
 
 ## Documentation
 

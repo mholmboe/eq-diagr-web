@@ -81,12 +81,12 @@ Test status after the batch:
 
 ## Open questions
 
-1. **Type defaults vs carry-over.** Resetting on every type change is what you asked for. Should switching between types of the same kind keep the value instead, for example pH 7 → "pH varied" 5 to 9?
+1. ~~**Type defaults vs carry-over.** Resetting on every type change is what you asked for. Should switching between types of the same kind keep the value instead, for example pH 7 → "pH varied" 5 to 9?~~ Settled later: a quantity switched between fixed and varied keeps its value (`changeType` in `spana.js`).
 2. **Text scale.** Is the six-step text scale acceptable, or do you want it reduced to four steps (folding 13 and 14 px together)? That would change the look slightly.
-3. **Empty plot area.** After a file is opened but before the first diagram, it still says "Open a data file, or make one with the database search". Should it say "Click Make the diagram"? This is a small change I noticed but did not make.
-4. **Where to run the UI test.** There is no CI. Should it go into a GitHub Actions workflow (that needs a remote), or stay a local `npm run test:ui`?
+3. ~~**Empty plot area.** After a file is opened but before the first diagram, it still says "Open a data file, or make one with the database search". Should it say "Click Make the diagram"? This is a small change I noticed but did not make.~~ Done later: with a file open it says "Click Plot the diagram".
+4. **Where to run the UI test.** Since 2026-11-27 a GitHub Actions workflow (`.github/workflows/pages.yml`) runs the engine tests on every push to `main`. The UI test is still a local `npm run test:ui`; whether it should run in the workflow as well is open.
 5. ~~Diagram fonts and colours (your question 10).~~ Done in batch 2, below.
-6. **Still open from earlier:** whether the bundled eq-diagr release databases may be served publicly (to be confirmed with the upstream author).
+6. **Still open from earlier:** whether the bundled eq-diagr release databases may be served publicly. They are public on GitHub Pages since 2026-11-27; the agreement with the upstream author is still to be made.
 
 ## Question 10: fonts, font size and curve colours in the diagrams
 
@@ -629,3 +629,17 @@ To see that the tests can fail, twenty faults were put into `byhand.js` one at a
 Two things found on the way. A UI step that opens a second page resets the stored mode to normal, through the init script of the test, and the steps after it that need advanced mode then fail: the new step sets advanced mode again at its end. And with `--screenshots` the UI test fails five steps in Firefox, also on the commit before these changes; the cause is not known, and the normal run and `npm run screenshots` (Chromium) are not affected.
 
 Still without a test: the layout of the form at phone width (checked by hand: no horizontal overflow at 390 px), and the automatic file name for unusual component names.
+
+## Documentation against the code (2026-11-28)
+
+All documents were read against the code: `README.md`, `APP_OVERVIEW.md`, `docs/DEVELOPMENT.md`, the small READMEs, and the 38 help pages of `webpoc/help-web/`. The generated help (`webpoc/web/help.html`, `help/`) was the same as its sources, and no link or anchor of the 38 pages was dead.
+
+`APP_OVERVIEW.md` had drifted most. It still said that the app was not deployed and that nothing is sent anywhere, although the app is on GitHub Pages with a visit counter since 2026-11-27; it described the question on loading database files as an inconsistency that has since been removed, and the saved defaults as missing. The tables of §5 lacked the session files, the diagram name, the table switch, "Save as defaults", "Delete the unticked reactions…" and the fields of the manual input form, and the diagram style was described with 9 of its 15 selects. Counts were old (lines of the page modules, help pages, files of the help, screenshots). The verbatim appendix differed from all five files it quotes; it is now written by `webpoc/make_overview_appendix.py`, which finds the parts by landmarks and has a `--check` option.
+
+`docs/DEVELOPMENT.md` had the UI test at 32 steps (39), four other bundled databases (five), and older sizes of the code and the help. `README.md` did not mention the manual input, the CHESS format, the details of a reaction, the search in the help and the session files. A link that chooses the bundled database (`app.html?db=release`) was documented nowhere; it was tried in a browser and is now in the README and in the help page on databases.
+
+In the help, 23 of the 38 pages were changed. The corrections that matter to a student: the acetic acid titration of the tutorial needs the eq-diagr database, which the page did not say (the KTH database has no acetate); the two versions of examples 05 and 06 were described wrongly; the solids named in the proton affinity tutorial are those of the eq-diagr database; and "File > Download data file (.dat)" was described as working in normal mode on the Chemical system tab, where it is greyed out because its button belongs to advanced mode. The rest are labels that have changed ("Open data or plot file…", "Edit as text…", "Show, add or edit references"), options of advanced mode missing from the table of what that mode adds, the manual input missing from three lists, Soltherm missing from the supplied databases, and two broken tags inherited from the desktop pages.
+
+Not changed: the 93 upstream pages. A scan found passages in them that fit only the desktop programs: `SIT-coefficients.dta` in the installation folder (`SP_Act_Coeff_SIT.htm`), units and notation through command-line arguments or Spana's ini file (`SP_Concentrations.htm`), 100 steps for Predom where the web version uses 50 (`SP_PREDOM_How.htm`), plot files shown and printed with Spana (`SP_Plot-Files.htm`), EC as a console program (`SP_EC.htm`), the examples "in subdirectory .\EXAMPLES" (four pages on file formats), the example files EX5.DAT and EX7.DAT (`SP_Species_Zero_Conc.htm`, `SP_Strange_Results.htm`), DatabaseMaintenance (`SP_Failures.htm`), and the file encoding of Java (`1_File_Encoding.htm`). Whether to write web versions of these pages is open.
+
+Also open: whether "File > Download data file (.dat)" should work in normal mode on the Chemical system tab. The help now describes what the app does.

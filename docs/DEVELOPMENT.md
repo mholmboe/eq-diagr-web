@@ -24,10 +24,10 @@ The alternative, a rewrite of the calculations in JavaScript, was not pursued, s
 | SED and Predom calculations | upstream, moved out of the window classes (branch `calc-split`) | `SedCalc`, `PredomCalc`; `patches/0001` |
 | Database search | upstream, moved out of the DataBase window | `DBSearch`; `patches/0002` |
 | PlotPS, PlotPDF, ModChemSyst, ModReaction, EC, database library | upstream, with the message boxes replaced by text output at build time | `webpoc/patch_*.py` |
-| Bridge between the engine and JavaScript | new, Java, about 2,500 lines | `webpoc/src/`, `webpoc/src-db/`, `webpoc/adapters/` |
-| App window, pages, drawing, storage | new, JavaScript without a framework, about 4,400 lines | `webpoc/web/*.js`, `*.html`, `*.css` |
-| Help pages on the chemistry, the calculations and the file formats | upstream, unchanged (about 150 pages) | `webpoc/web/help/` |
-| Help pages on using the programs | rewritten for the browser (37 pages) | `webpoc/help-web/` |
+| Bridge between the engine and JavaScript | new, Java, about 2,700 lines | `webpoc/src/`, `webpoc/src-db/`, `webpoc/adapters/` |
+| App window, pages, drawing, storage | new, without a framework, about 6,800 lines (5,400 of JavaScript, the rest HTML and CSS) | `webpoc/web/*.js`, `*.html`, `*.css` |
+| Help pages on the chemistry, the calculations and the file formats | upstream, unchanged (93 pages) | `webpoc/web/help/` |
+| Help pages on using the programs | rewritten for the browser (37 pages), and one new page on the manual input | `webpoc/help-web/` |
 | Databases and example files | upstream releases, copied | `webpoc/web/data/` (sources in its `README.md`) |
 
 The division matters for trust in the results: every number in a diagram comes from upstream code. The page code draws the plot file, fills in forms, and edits data files only through the upstream reader and writer, with two exceptions that are both checked by reading the result back with the upstream reader: the text editor of the data file, and the deletion of switched-off reactions.
@@ -67,17 +67,17 @@ Data files and the user's database files are kept in IndexedDB in the browser (`
 
 A diagram is drawn by the page from the plot file that SED or Predom writes (`diagram.js`). With the default style the labels are text in a font, formatted as chemical formulas by `chemtext.js`, which reproduces the rules of the desktop `chemF` routine and is tested against it on 178 labels; the axes are redrawn from the axis data of the plot file, which allows other tick marks, a grid and a frame. With the "plotter" style the strokes of the plot file are drawn as the desktop programs draw them. The PDF is written by the page from the same model as the screen; EPS and PS files come from the upstream PlotPS.
 
-`APP_OVERVIEW.md` describes all of this in detail: the menus with their handlers, the form fields, the state and where it is stored, and the known issues.
+`APP_OVERVIEW.md` describes all of this in detail: the menus with their handlers, the form fields, the state and where it is stored, and the known issues. Its last section quotes the menu configuration, the theme file, the app window and one form from the code; `python3 -I webpoc/make_overview_appendix.py` writes that section again after a change to those files, and with `--check` it only tells whether the section is as the files.
 
 ## Verification
 
 The claim that the browser version calculates as the desktop programs do rests on tests that compare files, not on inspection.
 
-| Test | What it compares | Result (2026-11-27) |
+| Test | What it compares | Result (2026-11-28) |
 |---|---|---|
 | `node webpoc/tests/test-engine.js` | EC against the reference outputs of upstream, and HaltaFall against PHREEQC and the Fortran EC (test cases of the upstream haltaFall repository); SED and Predom plot files, database searches, plot conversions and data-file changes against files written by the desktop jars; the drawing of labels against the desktop formula routine | 221 of 221 |
 | `node webpoc/tests/test-examples.js` | the plot files of the 17 example files of the release against those of the desktop jars, byte for byte | 17 of 17 |
-| `npm run test:ui` | 32 steps through the app in Chromium, WebKit and Firefox with Playwright, each with an empty profile | 32 of 32 in each |
+| `npm run test:ui` | 39 steps through the app in Chromium, WebKit and Firefox with Playwright, each with an empty profile | 39 of 39 in each |
 
 The engine tests run the worker code in Node (`tests/node-engine.js`), so they need neither a browser nor Java. The example test needs Java and the desktop jars (`build-cli.sh`). Both are fast enough (about 30 s) to run after every change of the engine or of `diagram.js`.
 
@@ -85,7 +85,7 @@ Two limits of this verification should be stated. The comparison is with eq-diag
 
 ## Differences from the desktop programs
 
-The app merges DataBase, Spana and the database tools into one window with tabs, and has a normal mode with the options that most diagrams need and an advanced mode with the rest, following the "advanced" preference of the desktop programs. The default database is that of the KTH course KD1280; the database of the eq-diagr release and four others are bundled.
+The app merges DataBase, Spana and the database tools into one window with tabs, and has a normal mode with the options that most diagrams need and an advanced mode with the rest, following the "advanced" preference of the desktop programs. The default database is that of the KTH course KD1280; the database of the eq-diagr release and five others (a small sample, Wateq4F, MintEQ v4, Medusa-Hydra and Soltherm) are bundled.
 
 Functions that the desktop programs do not have were added for teaching: a live mode in which the diagram follows the settings, with sliders for concentrations, log *K* values, the ionic strength and the temperature of the calculation; diagrams kept in the drawing with broken lines for comparison; coordinates and species read off the diagram at the pointer; a diagram style with fonts, colours, axes and page options; a link that carries a data file; colour themes; and a search in the help.
 

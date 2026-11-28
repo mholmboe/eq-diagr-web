@@ -1,6 +1,6 @@
 # Databases bundled with the web app
 
-All three are offered in the app (Database menu and the Chemical system tab).
+The three folders are offered in the app (Database menu and the Chemical system tab); the alternative databases in `release/other_databases/` are offered in advanced mode.
 
 | Folder | Files | Source |
 |---|---|---|
