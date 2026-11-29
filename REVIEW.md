@@ -672,3 +672,9 @@ A second AI agent read the repository at commit 78d052f and reported five points
 
 Tests added: 8 of the client with a stand-in for the worker (`webpoc/tests/client/tests.js`; five of them fail on the old client) and 2 of `datSet`, so the engine tests are 231.
 
+## Sharing with a class (2026-11-29)
+
+The README has a section "Sharing with a class", and the help page on files in the browser a part "Links for a class": the app with a given database (`?db=`), a chemical system with its diagram (File > Copy a link to this diagram), and both in one link (`app.html?db=release#dat=...`). The three forms were tried in Chromium with an empty profile; the links of the 17 examples are 232 to 1369 characters beyond the address.
+
+Open: a link holds the data file only. The options of the calculation (ionic strength, steps, activity coefficients), the diagram style and the mode are not in it, and a link copied in an app opened with `?db=` does not keep that choice. A teacher who shares a diagram made at I = 0.1 hands out a diagram at I = 0 unless the students set it. The link could carry these as further parts.
+

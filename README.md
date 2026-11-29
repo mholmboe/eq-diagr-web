@@ -6,7 +6,60 @@ The app is written for teaching. Normal mode shows what a student needs to go fr
 
 ## Use it
 
-The app is at https://mholmboe.github.io/eq-diagr-web/ and needs no installation. A link that ends in `app.html?db=release` starts it with the eq-diagr database in place of the KTH course database (`sample`, `wateq4f`, `minteq`, `hydra` and `soltherm` name the others), unless the browser has database files of the user's own.
+The app is at https://mholmboe.github.io/eq-diagr-web/ and needs no installation.
+
+## Sharing with a class
+
+A link can hand students the app with a given database, a chemical system with its diagram, or both. No account and no server is involved: the link itself holds what is shared.
+
+### The app with a given database
+
+Add `?db=` and a name to the address of the app:
+
+```
+https://mholmboe.github.io/eq-diagr-web/?db=release
+```
+
+| Name | Database |
+|---|---|
+| `kth` | KTH course database KD1280, 58 components, log *K* at 25 °C (the database without a link) |
+| `release` | the eq-diagr database, 169 components, with data for other temperatures and the literature references |
+| `sample` | the small sample of the eq-diagr source: H, C, N, F, Na, P, S, Cl, Ca |
+| `wateq4f`, `minteq`, `hydra`, `soltherm` | Wateq4F, MintEQ v4, Medusa-Hydra and Soltherm (in the Database menu these are shown in advanced mode) |
+
+The database of the link is used in place of the one the student used last. It is not used when the student's browser holds database files of the student's own, which then stay in use.
+
+### A chemical system with its diagram
+
+1. Make the diagram as the students should see it.
+2. Choose **File > Copy a link to this diagram**. The link is on the clipboard.
+3. Post the link, for example on the course page.
+
+Whoever opens the link gets the data file in a new diagram tab, with the diagram plotted. The link holds the data file itself, in the part after the `#`: the components, the reactions with their log *K* as shown (also the ones you changed), the diagram type, the axes, the concentrations and the title. Browsers do not send that part to the web server. The links of the 17 bundled examples are 230 to 1400 characters long.
+
+### Both in one link
+
+Put `?db=` and the name before the `#` of a diagram link, so that the students get the diagram and search in the database it was made with:
+
+```
+https://mholmboe.github.io/eq-diagr-web/app.html?db=release#dat=...
+```
+
+### What a link does not hold
+
+A link is a copy of the data file, and these are not in the data file:
+
+- the options of the calculation under **Options**: the ionic strength, a temperature other than that of the file, the number of steps, the activity coefficients;
+- the diagram style (font, colours, line width), the tick steps and held diagrams;
+- normal or advanced mode, and live mode;
+- database files of your own.
+
+Tell the students what to set, for example "set the ionic strength to 0.1 under Options". For anything larger, send files instead of a link:
+
+- **A data file**: **Export > Data file** above the diagram. The students open it with **File > Open data or plot file…** or drop it on the window. Use this also when a mail or chat program cuts a long link.
+- **Databases of your own**: in advanced mode, open the Database tools tab (any item under Maintenance in the **Database** menu). **Save session…** there writes all the database files in use to one file (`databases.eqsession`), which the students open in the same place with **Open session…**.
+
+A link is a copy: what a student changes stays in that student's browser, and a link copied earlier does not follow your later changes. The link works for as long as the app is at the same address.
 
 ## Run it locally
 
