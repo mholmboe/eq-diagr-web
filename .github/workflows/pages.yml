@@ -39,8 +39,10 @@ jobs:
   # npm run test:ui). The job does not hold back the publishing, and a failure
   # does not fail the run, until it has shown to be steady on the runner: the
   # test was written on macOS, and fonts and timing differ.
+  # (Ubuntu 24.04 by name: Playwright 1.52 has no Chromium for the newer
+  # release that "ubuntu-latest" stands for)
   ui:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7
