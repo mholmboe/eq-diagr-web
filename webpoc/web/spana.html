@@ -15,6 +15,8 @@
   .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-6); align-items: end; }
   .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--space-5); align-items: end; }
   .two > .wide { grid-column: 1 / -1; }
+  /* (in a wide panel the columns stay together, since the fields do not grow with it) */
+  .two { max-width: 32em; } .three { max-width: 36em; }
   /* (display: the class "grid" is also the two-column layout of the page, theme.css) */
   table.grid { display: table; width: 100%; border-collapse: collapse; font-size: var(--text-md); margin-top: var(--space-3); }
   table.grid th, table.grid td { text-align: left; padding: var(--space-2) var(--space-2); border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -23,7 +25,8 @@
   table.grid input, table.grid select { width: 100%; min-width: 0; font-size: var(--text-sm); }
   table.grid input:not([type=checkbox], [type=range]), table.grid select { height: var(--ctl-h-sm); padding: 0 var(--space-3); }
   /* fixed columns, so that the type list keeps room for its longest name */
-  #concTable { table-layout: fixed; }
+  /* (in a wide panel the table stops where its fields have room enough) */
+  #concTable { table-layout: fixed; max-width: 36em; }
   #concTable col:nth-child(1) { width: 24%; } #concTable col:nth-child(2) { width: 37%; } #concTable col:nth-child(3), #concTable col:nth-child(4) { width: 19.5%; }
   /* a fixed value has no second field */
   #concTable input[data-high]:disabled { visibility: hidden; }
@@ -51,7 +54,11 @@
   .kmode select { width: auto; height: var(--ctl-h-sm); font-size: var(--text-sm); padding: 0 var(--space-3); }
   #specTable tr.changed input[type=number] { border-color: var(--accent); font-weight: 600; }
   #specTable tr.slide input[type=range] { max-width: 210px; }
-  #compTable td.exch select { min-width: 12em; }
+  /* the table of components is as wide as its contents, not as the panel */
+  #compTable { width: auto; max-width: 100%; }
+  #compTable td.exch select { min-width: 12em; max-width: 18em; }
+  /* one or two characters: the comment marks of the table of results */
+  #tblCs, #tblCe { max-width: 6em; }
   #specTable tr.off td.name { color: var(--muted); text-decoration: line-through; }
   #specTable td:first-child { width: 1.5em; }
   #specTable input[type=number] { max-width: 130px; }

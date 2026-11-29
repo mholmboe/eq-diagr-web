@@ -50,6 +50,13 @@ nav a[aria-current] { color: var(--fg); font-weight: 600; text-decoration: none;
 label { display: block; font-size: var(--text-md); font-weight: 600; color: var(--muted); margin: var(--space-5) 0 var(--space-2); }
 select, input[type=text], input[type=number], textarea { width: 100%; font: var(--text-base) var(--font-sans); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: var(--space-4) var(--space-4); }
 select:not([multiple]), input[type=text], input[type=number] { height: var(--ctl-h); padding-top: 0; padding-bottom: 0; }
+/* A field is not wider than its contents need, however wide its panel is: a
+   number has room for a value such as -1.2345e-10, a list is as wide as its
+   longest choice (and short lists are equally wide), a text has room for a
+   name or a title. In a narrow place they are as wide as the place. */
+input[type=number] { max-width: 10em; }
+input[type=text] { max-width: 24em; }
+select:not([multiple]) { width: auto; min-width: min(100%, 12em); max-width: 100%; }
 textarea { font-size: var(--text-md); }
 /* formulas, file names and code keep the monospaced font */
 textarea, input.formula, input.code { font-family: var(--font-mono) !important; }

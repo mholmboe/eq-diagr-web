@@ -39,7 +39,7 @@
   .chip { font: var(--text-md) var(--font-mono); border: 1px solid var(--line); border-radius: 14px; padding: var(--space-2) var(--space-5); background: var(--panel); cursor: pointer; color: var(--fg); font-weight: 400; }
   .chip.avail::before { content: "+ "; color: var(--accent); }
   .chip.chosen::after { content: " ×"; color: var(--muted); }
-  .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-6); }
+  .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-6); max-width: 32em; }
   .opts label { margin: var(--space-3) 0 var(--space-1); }
   fieldset { border: 1px solid var(--line); border-radius: 6px; margin: var(--space-5) 0 0; padding: var(--space-2) var(--space-5) var(--space-5); }
   legend { font-size: var(--text-md); font-weight: 600; color: var(--muted); padding: 0 var(--space-2); }
