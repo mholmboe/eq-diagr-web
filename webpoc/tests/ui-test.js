@@ -387,6 +387,14 @@ const STEPS = [
     await sp.fill('#concTable [data-high="0"]', "11"); await sp.press('#concTable [data-high="0"]', "Tab");
     await sp.waitForFunction(() => !document.getElementById("plot").classList.contains("stale") && !document.getElementById("make").disabled);
     await t.shot("16-live-mode");
+    // live mode is not remembered: a diagram tab opened now starts without it
+    assert.equal(await sp.evaluate(() => localStorage.getItem("eqdiagr.live")), null, "nothing kept in the browser");
+    assert.ok(await t.page.evaluate(async () => {
+      const f = document.createElement("iframe"); f.hidden = true; f.src = "spana.html?embed"; document.body.appendChild(f);
+      await new Promise(r => f.addEventListener("load", r));
+      const off = !f.contentDocument.getElementById("live").checked && !f.contentDocument.documentElement.classList.contains("live");
+      f.remove(); return off;
+    }), "a new diagram tab starts without live mode");
     await sp.uncheck("#live");
     assert.equal(await sp.$$eval("#concTable input[type=range]", s => s.length), 0, "no sliders without live mode");
     assert.ok(!(await sp.$eval("#sysPanel", d => d.open)), "the Chemical system section is closed again");

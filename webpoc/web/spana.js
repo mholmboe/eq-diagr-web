@@ -32,7 +32,6 @@
   // log K of each reaction when the file was opened (to mark and undo changes)
   let origLogK = {};
   // live mode (see "live mode" below): the diagram follows the settings
-  const LIVE_KEY = "eqdiagr.live";
   const live = () => $("live").checked;
   let lastMs = 0, liveTimer = null, liveSaveTimer = null, stopTimer = null;
   // dirty is computed, not tracked: the data file as the form would write it,
@@ -820,7 +819,7 @@
   // Live mode opens the Chemical system section, where the sliders of the log K
   // values are; without live mode the section is again as it was before.
   let liveOn = false, sysWasOpen = false;
-  function setLive(on, store = true) {
+  function setLive(on) {
     $("live").checked = !!on;
     document.documentElement.classList.toggle("live", !!on);   // (the narrow layout, spana.html)
     if (!!on !== liveOn) {
@@ -828,15 +827,15 @@
       if (on) { sysWasOpen = $("sysPanel").open; $("sysPanel").open = true; }
       else $("sysPanel").open = sysWasOpen;
     }
-    if (store) { try { localStorage.setItem(LIVE_KEY, on ? "1" : "0"); } catch (e) {} }
     frameMemo = {};
     if (model) { drawSystem(); drawConcs(); updateStale(); }
     if (typeof syncOptSlides === "function") syncOptSlides();
     if (last && last.plt) showPlot();          // with or without the steady frame of live mode
   }
   $("live").addEventListener("change", e => { e.stopPropagation(); setLive(e.target.checked); });
-  try { setLive(localStorage.getItem(LIVE_KEY) === "1", false); } catch (e) {}
-  window.addEventListener("storage", e => { if (e.key === LIVE_KEY) setLive(e.newValue === "1", false); });
+  // Live is not remembered: every diagram tab starts without it. (Earlier
+  // versions kept the choice in the browser; that entry is removed.)
+  try { localStorage.removeItem("eqdiagr.live"); } catch (e) {}
 
   // The diagram shown belongs to the settings it was made with (lastRun): when
   // the data file, the diagram settings or the program arguments differ, the

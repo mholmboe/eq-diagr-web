@@ -29,7 +29,7 @@ Typical workflow (screenshots `review/01`–`05`):
 | Calculation engine | Java 8 source of eq-diagr (upstream `master` c94b0d8 plus two local patches) compiled to JS with **TeaVM 0.14.1** into one file | `webpoc/web/engine.js` (3.9 MB, committed build output) |
 | Engine bridge | Java classes in `webpoc/src/webec/` (`WebEngine.java` entry point, `DatModel`, `SysEdit`, `Json`, `Fmt`, `FloatMath`, AWT/Swing stand-ins) and `webpoc/src-db/` (`DbOps`, `DbMaint`, `DbTools`) | JSON in/out via `globalThis.engineInput` / `engineReport` |
 | Worker / client | `webpoc/web/engine-worker.js` (Web Worker), `webpoc/web/engine-client.js` (`EqDiagrEngine`, promise API, serial queue, `stop()` restarts the worker) | |
-| Persistence | IndexedDB (`webpoc/web/store.js`, DB `eq-diagr-web`, stores `files`, `databases`, `settings`) and `localStorage` (mode, sidebar, colour theme, diagram style, live mode, search options, saved calculation options, the way constants are shown, the manual input form) | browser only |
+| Persistence | IndexedDB (`webpoc/web/store.js`, DB `eq-diagr-web`, stores `files`, `databases`, `settings`) and `localStorage` (mode, sidebar, colour theme, diagram style, search options, saved calculation options, the way constants are shown, the manual input form) | browser only |
 | Build | `webpoc/build-web.sh` (bash, python3, perl, javac `--release 8`, TeaVM CLI) | needs JDK ≥ 11 (used: OpenJDK 11.0.24) |
 | Dev server | `webpoc/serve.py` (Python `http.server` with `Cache-Control: no-cache`) on 127.0.0.1:8765 | |
 | Tests | Node (used: v25.9); `playwright-core` 1.52.0 for the UI test (`package.json`); Java for reference runs | §8 |
@@ -212,7 +212,7 @@ Diagram tab (`webpoc/web/spana.html`, handlers `spana.js` `make`, `applyForm`, `
 | Diagram name `#diagName` (adv) | text | empty → the name of the data file | the name of the exported files (SVG, PNG, PDF, table) |
 | Delete the unticked reactions… `#delOff` (Chemical system section, shown when a reaction is switched off) | button | — | removes the reactions that are switched off from the data file, after a question |
 | Concentration rows | select (total conc., total varied, log total varied, pH/pe/Eh/log P/log activity [varied]) + 1–2 numbers | from file | `checkConcs()` errors (disable Make): axis component not varied, missing or equal values, varied outside the axes (Predom), water as total conc., \|T\| > 100, log T > 2; warnings: varied outside the X-axis (SED), pH outside −2…14 (screenshot 06). A new type starts from its default (`typeDefault()`, after upstream `DefaultPlotAndConcs`); the same quantity switched between fixed and varied keeps its value (`changeType()`, limits at round numbers) |
-| Live `#live` (beside Make) | checkbox | off (`localStorage eqdiagr.live`) | `updateStale()` → `scheduleLive()` → `make(true)`: one run at a time, wait = half the time of the last run (40–1000 ms), no run while `checkConcs()` has errors; the `.dat` is saved 2 s after the last live run (`saveWhenIdle`); ticking it opens the Chemical system section `#sysPanel`, and unticking it puts the section back as it was before (`setLive`) |
+| Live `#live` (beside Make) | checkbox | off in every new diagram tab; not remembered | `updateStale()` → `scheduleLive()` → `make(true)`: one run at a time, wait = half the time of the last run (40–1000 ms), no run while `checkConcs()` has errors; the `.dat` is saved 2 s after the last live run (`saveWhenIdle`); ticking it opens the Chemical system section `#sysPanel`, and unticking it puts the section back as it was before (`setLive`) |
 | Sliders (live mode) | `input type=range`, one under each fixed value | from the value | `sliderSpec()`: pH/pe/Eh/log P/log activity linear between `rangeLimits`; total conc. log scale −9…1 (2 significant digits); total conc. ≤ 0 or of H⁺/e⁻ linear ±max(0.1, 2\|v\|) |
 | Steps (adv) | number min 4, max 300/1000 | empty → 50 | min/max not enforced in JS |
 | Temperature (adv) | number | empty → file T | — |
@@ -266,7 +266,7 @@ The model also filters the texts above the diagram (`withHeading`: `headConc`, `
 | User's own database files | IndexedDB `databases/current` (array of `{name, buffer}`) if "remember" ticked | same |
 | Chosen bundled database | IndexedDB `databases/builtin` (id) | same |
 | Mode, sidebar | `localStorage` `eqdiagr.advanced`, `eqdiagr.sidebar` | same |
-| Colour theme, live mode, search options, diagram style | `localStorage` `eqdiagr.theme` (system, light, dark, original), `eqdiagr.live`, `eqdiagr.searchOptions`, `eqdiagr.plotStyle` | same |
+| Colour theme, search options, diagram style | `localStorage` `eqdiagr.theme` (system, light, dark, original), `eqdiagr.searchOptions`, `eqdiagr.plotStyle` | same |
 | Saved calculation options, constants shown as cumulative or stepwise, the entries of the manual input form | `localStorage` `eqdiagr.calcDefaults`, `eqdiagr.kMode`, `eqdiagr.byhand` | same |
 | A shared diagram | the URL fragment of a copied link (`#dat=<name>&z=<deflate, base64url>`) | as long as the link is kept; removed from the address bar when opened |
 | Bundled databases, examples, help | static files under `webpoc/web/data/`, `help/` fetched on demand | — |
