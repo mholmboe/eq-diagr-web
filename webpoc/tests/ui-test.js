@@ -167,6 +167,8 @@ const STEPS = [
     sp = await t.spana();
     await sp.waitForFunction(() => getComputedStyle(document.getElementById("dlEps")).display !== "none");
     assert.ok(await sp.$eval("#nsteps", e => e.offsetParent !== null || getComputedStyle(e.closest(".adv-only")).display !== "none"));
+    // the note at the temperature says what it changes, with the temperature of the data file
+    assert.match(await sp.$eval("#tempNote", n => getComputedStyle(n).display === "none" ? "" : n.textContent), /does not change the log K values, which are those of the data file \(25 °C\)/);
     assert.ok(await sp.$eval("#staleBadge", b => b.hidden), "switching to advanced mode does not make the plot stale");
     await sp.evaluate(() => document.querySelectorAll("details").forEach(d => { d.open = true; }));
     await t.shot("07-diagram-advanced-mode");

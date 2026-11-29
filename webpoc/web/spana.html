@@ -77,6 +77,7 @@
   .ax { font-size: var(--text-xs); color: var(--accent); font-weight: 600; }
   #fileName { font-weight: 600; }
   #linkNote { margin: var(--space-3) 0 0; }
+  #tempNote { margin: var(--space-4) 0 0; }
   #linkNote button { font-size: var(--text-sm); font-weight: 400; padding: 1px var(--space-4); margin-left: var(--space-2); }
   .row.tight { margin-top: var(--space-4); gap: var(--space-4); }
   .hidden { display: none !important; }
@@ -290,6 +291,8 @@
           <div><label for="ionic">Ionic strength</label><input id="ionic" type="number" step="any" placeholder="0" title="-1: calculated at each point">
             <input type="range" class="optslide" data-for="ionic" min="0" max="1" step="0.01" aria-label="Ionic strength"></div>
         </div>
+        <!-- (always there in advanced mode, so that nothing moves: what the temperature does and does not change) -->
+        <p class="note adv-only" id="tempNote">The temperature changes the activity coefficients (when an ionic strength is given) and the Eh scale. It does not change the log <i>K</i> values, which are those of the data file<span id="tempFile"></span>: for another temperature, search the database at that temperature in the Chemical system tab.</p>
         <div class="two adv-only">
           <div><label for="model">Activity coefficients</label>
             <select id="model"><option value="">default (HKF)</option><option value="0">Davies</option><option value="1">SIT</option><option value="2">simplified HKF</option></select></div>

@@ -96,7 +96,12 @@ range in the order you give it, see <a href="SP_Data_File_Concs.htm">concentrati
 <tr><td><b>Steps</b></td><td>the number of calculation steps in each axis (default 50). More steps give smoother
 curves and sharper borders in predominance diagrams, and take longer.</td></tr>
 <tr><td><b>Temperature</b></td><td>for activity coefficients and Eh; the default is the temperature of the data file.
-The log&nbsp;<i>K</i> values are not changed. See <a href="DB_Temperature.htm">temperature</a>.</td></tr>
+The log&nbsp;<i>K</i> values are not changed: they are those of the data file, for the temperature of the database
+search. Without an ionic strength, and without Eh on an axis, this temperature therefore changes nothing in the
+diagram but the text above it. (The programs write concentrations as molar, for example mM, between 0 and
+45&nbsp;&deg;C, and as molal otherwise.) For a diagram at another temperature, search the database at that
+temperature, which needs a database with enthalpy data such as the eq-diagr database; see
+<a href="DB_Temperature.htm">temperature</a>.</td></tr>
 <tr><td><b>Activity coefficients</b></td><td>the model: Davies, SIT or simplified HKF (the default). See
 <a href="SP_Act_Coeff_Models.htm">activity coefficient models</a>. With the SIT model the ionic strength must be
 calculated (&minus;1): a fixed one is refused. The SIT coefficients are those of the file

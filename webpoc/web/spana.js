@@ -148,6 +148,7 @@
       concs: model.concs.map(c => ({ hur: c.hur, cLow: c.cLow, cHigh: c.cHigh }))
     };
     if (!$("temp").value) $("temp").placeholder = `${model.temperature} (file)`;
+    $("tempFile").textContent = isFinite(model.temperature) ? ` (${model.temperature} °C)` : "";
     syncOptSlides();
     drawSystem(); drawDiagramForm(); drawConcs();
     $("datText").textContent = dat;
