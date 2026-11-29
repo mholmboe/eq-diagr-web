@@ -345,12 +345,17 @@ const STEPS = [
     assert.ok(await sp.$eval("#zoomOut", b => b.disabled), "nothing to zoom out of");
     const digits = async () => { await t.page.mouse.move(px + 1, py); await t.page.mouse.move(px, py); await wait(120); return ((await sp.textContent("#readout")).match(/pH = \d+\.(\d+)/) || [0, ""])[1].length; };
     const d0 = await digits();
+    // (the heights of the labels on the screen, and where the first one is)
+    const labels = () => sp.$$eval("#plot svg text", ts => ts.map(x => +x.getBoundingClientRect().height.toFixed(1)));
+    const h0 = await labels(), n0 = await sp.$$eval("#plot svg text", ts => ts.length);
     for (let i = 0; i < 5; i++) await sp.click("#zoomIn");
     assert.equal(await sp.textContent("#zoomPct"), "759 %");
     const z = await vb();
     assert.ok(Math.abs(z[2] - whole[2] / 7.59) < 2 && Math.abs(z[3] - whole[3] / 7.59) < 2, "a part of the drawing fills the diagram");
     assert.deepEqual(await sp.$eval("#plot svg", s => { const r = s.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }), [Math.round(box.w), Math.round(box.h)], "the diagram keeps its size");
     assert.ok(await sp.$eval("#plot svg path[stroke-width]", q => Math.abs(+q.getAttribute("stroke-width") * 7.59 - +q.dataset.w) < 0.05), "the lines keep their width on the screen");
+    const h1 = await labels();
+    assert.ok(n0 > 5 && h1.length === n0 && h1.every((h, i) => Math.abs(h - h0[i]) <= 1), "the labels keep their size on the screen");
     assert.equal(await digits(), d0 + 1, "the readout has one more decimal");
     // a drag moves the part shown
     await t.page.mouse.move(px, py); await t.page.mouse.down(); await t.page.mouse.move(px - 60, py - 30, { steps: 4 }); await t.page.mouse.up();
@@ -363,6 +368,8 @@ const STEPS = [
     assert.equal(await sp.textContent("#zoomPct"), "100 %");
     assert.deepEqual(await vb(), whole);
     assert.ok(await sp.$eval("#plot svg path[stroke-width]", q => q.getAttribute("stroke-width") === q.dataset.w));
+    assert.ok(await sp.$$eval("#plot svg text", ts => ts.every(x => (x.getAttribute("transform") || "") === x.dataset.tf)), "the labels as they were");
+    assert.deepEqual(await labels(), h0);
   }],
   ["Hold: held diagrams stay in the drawing with broken lines, named by what differs, until Hold is clicked again", async t => {
     const sp = await t.spana();

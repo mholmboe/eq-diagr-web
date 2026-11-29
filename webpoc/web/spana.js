@@ -985,8 +985,8 @@
   // exactly: the buttons − and + above it, Ctrl or ⌘ with the mouse wheel (or
   // a pinch on a trackpad) at the pointer, a drag to move the zoomed diagram,
   // and a click on the percentage or a double click for the whole diagram.
-  // The lines keep their width on the screen. The exported files are made
-  // from the plot file and always show the whole diagram.
+  // The lines keep their width, and the labels their size, on the screen. The
+  // exported files are made from the plot file and always show the whole diagram.
   function applyZoom() {
     const svg = $("plot").querySelector("svg");
     for (const id of ["zoomOut", "zoomPct", "zoomIn"]) $(id).disabled = !svg;
@@ -1000,12 +1000,22 @@
     zoom.x = Math.min(Math.max(zoom.x, 0), 1 - 1 / zoom.k); zoom.y = Math.min(Math.max(zoom.y, 0), 1 - 1 / zoom.k);
     svg.setAttribute("viewBox", zoom.k === 1 ? zoom.base : `${bx + zoom.x * bw} ${by + zoom.y * bh} ${bw / zoom.k} ${bh / zoom.k}`);
     svg.classList.toggle("zoomed", zoom.k > 1);
-    // the lines as wide on the screen as in the whole diagram
+    // the lines as wide, and the labels as large, on the screen as in the whole diagram
     if (zoom.k > 1 || svg.dataset.thin) {
       svg.dataset.thin = "1";
       svg.querySelectorAll("path[stroke-width]").forEach(q => {
         if (!q.dataset.w) q.dataset.w = q.getAttribute("stroke-width");
         q.setAttribute("stroke-width", +(q.dataset.w / zoom.k).toFixed(3));
+      });
+      // a label is made smaller about its own point in the drawing (the point
+      // its transform moves it to, or its x and y), so that it stays where it
+      // belongs: at its curve, under its tick mark
+      const s = +(1 / zoom.k).toFixed(5);
+      svg.querySelectorAll("text").forEach(t => {
+        if (t.dataset.tf === undefined) t.dataset.tf = t.getAttribute("transform") || "";
+        if (zoom.k === 1) { if (t.dataset.tf) t.setAttribute("transform", t.dataset.tf); else t.removeAttribute("transform"); }
+        else if (t.dataset.tf) t.setAttribute("transform", `${t.dataset.tf} scale(${s})`);
+        else { const x = +t.getAttribute("x") || 0, y = +t.getAttribute("y") || 0; t.setAttribute("transform", `translate(${x} ${y}) scale(${s}) translate(${-x} ${-y})`); }
       });
     }
     $("zoomPct").textContent = Math.round(zoom.k * 100) + " %";
