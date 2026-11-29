@@ -1,0 +1,48 @@
+From 5973e08577a81471be26637d287bcf04f2b1e274 Mon Sep 17 00:00:00 2001
+From: Michael Holmboe <michael.holmboe@umu.se>
+Date: Sun, 29 Nov 2026 19:36:19 +0100
+Subject: [PATCH] A fixed ionic strength is applied again with the Davies and
+ HKF models
+
+Since the update of 2025-11-10, HaltaFall.haltaInit calls
+Factor.factorStart, which calculates the activity coefficients for a
+fixed ionic strength, and then sets its array lnG to zero (or to the
+values of the previous calculation, which are zero too). Factor.factor
+returned at once for a fixed ionic strength with the Davies or HKF model,
+since the values were calculated in factorStart, so they were never
+calculated again: every activity coefficient stayed 1, and a diagram
+made with for example -i=0.5 was that of I = 0.
+
+Factor.factor now calculates them at every call, as the versions up to
+2020 did. Example, H+ and PO4 3- (0.01 M) at I = 0.5 and 25 C: the
+species H2PO4- and HPO4 2- cross at pH 6.63 (HKF) and 6.80 (Davies), as
+in the versions of 2018 and 2020, where 0.4.0 gave 7.21.
+---
+ LibChemDiagr/src/lib/kemi/haltaFall/Factor.java | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/LibChemDiagr/src/lib/kemi/haltaFall/Factor.java b/LibChemDiagr/src/lib/kemi/haltaFall/Factor.java
+index 9f61bc5..28f28d5 100644
+--- a/LibChemDiagr/src/lib/kemi/haltaFall/Factor.java
++++ b/LibChemDiagr/src/lib/kemi/haltaFall/Factor.java
+@@ -495,8 +495,15 @@ public void getH2Oparameters() {
+ 
+   // --- If the ionic strength is fixed, the activity coefficients for models
+   // that only depend on the ionic strength and on temperature-pressure
+-  // (that is: Davies and HKF) have already been calculated in "factorStart"
+-  if(!calculateIonicStr && (concs.activityCoeffsModel == 0 || concs.activityCoeffsModel == 2)) return;
++  // (that is: Davies and HKF) do not change during the iterations. They are
++  // calculated here at every call, and not only in "factorStart": HaltaFall
++  // sets its array of activity coefficients to zero (or to the values of the
++  // previous calculation) after it has called "factorStart", so that values
++  // calculated only there are lost and a fixed ionic strength has no effect.
++  if(!calculateIonicStr && (concs.activityCoeffsModel == 0 || concs.activityCoeffsModel == 2)) {
++      if(concs.activityCoeffsModel == 0) {calcDavies(C, lnf, namn.z);} else {calcHKF(C, lnf, namn.z);}
++      return;
++  }
+ 
+   // --- At this point, either
+   //  - ionicStr > 0 (calculateIonicStr = false) and activityCoeffsModel = 1 (SIT model)
+-- 
+2.50.0
+

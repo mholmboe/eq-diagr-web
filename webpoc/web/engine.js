@@ -61387,8 +61387,13 @@ var main;
         if (var$0.$firstTime)
             var$0.$factorStart(var$1, var$2);
         if (!var$0.$dataNotSupplied && var$0.$concs.$ionicStr !== 0.0 && var$0.$concs.$activityCoeffsModel >= 0 && var$0.$concs.$activityCoeffsModel <= 2) {
-            if (!var$0.$calculateIonicStr && !(var$0.$concs.$activityCoeffsModel && var$0.$concs.$activityCoeffsModel != 2))
+            if (!var$0.$calculateIonicStr && !(var$0.$concs.$activityCoeffsModel && var$0.$concs.$activityCoeffsModel != 2)) {
+                if (var$0.$concs.$activityCoeffsModel)
+                    lkh_Factor_calcHKF(var$0, var$1, var$2, var$0.$namn0.$z);
+                else
+                    lkh_Factor_calcDavies(var$0, var$1, var$2, var$0.$namn0.$z);
                 return;
+            }
             if (var$0.$calculateIonicStr)
                 var$0.$concs.$ionicStrCalc = lkh_Factor_calcIonicStr(var$0, var$1, var$0.$namn0.$z);
             var$0.$rootI = 0.0;

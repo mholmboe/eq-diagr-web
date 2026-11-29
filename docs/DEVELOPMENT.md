@@ -20,7 +20,7 @@ The alternative, a rewrite of the calculations in JavaScript, was not pursued, s
 
 | Part | Origin | Where |
 |---|---|---|
-| HaltaFall, activity coefficients, water properties, data-file reader and writer, plot library | upstream, unchanged | `LibChemDiagr` (compiled into `webpoc/web/engine.js`) |
+| HaltaFall, activity coefficients, water properties, data-file reader and writer, plot library | upstream, with one correction: a fixed ionic strength is applied (`patches/0003`, see below) | `LibChemDiagr` (compiled into `webpoc/web/engine.js`) |
 | SED and Predom calculations | upstream, moved out of the window classes (branch `calc-split`) | `SedCalc`, `PredomCalc`; `patches/0001` |
 | Database search | upstream, moved out of the DataBase window | `DBSearch`; `patches/0002` |
 | PlotPS, PlotPDF, ModChemSyst, ModReaction, EC, database library | upstream, with the message boxes replaced by text output at build time | `webpoc/patch_*.py` |
@@ -55,6 +55,8 @@ The browser-specific changes exist because TeaVM's Java library is not the JVM's
 
 One change at build time corrects a fault of the upstream code and is not specific to the browser: in `DBSearch`, a reactant of a text database that is in no element file should be reported by name, but the test of the message reads a variable that is null when the reaction is otherwise in order, so the search ended with a null pointer. `build-web.sh` adds the null test. It should be reported upstream.
 
+A second correction changes results, and is the one place where the web version does not calculate as the desktop release 0.4.0. Since the cumulative update of 2025-11-10, `HaltaFall.haltaInit` calls `Factor.factorStart`, which calculates the activity coefficients for a fixed ionic strength, and then sets its array to zero; `Factor.factor` returned at once in that case for the Davies and HKF models, so the coefficients were never calculated again. A diagram made at a fixed ionic strength was that of I = 0, in SED and in Predom, and the same in the KTH package 0.4.0, whose jars are identical. The versions of 2018 and 2020 and the KTH package 0.1.1 apply the ionic strength. `patches/0003` makes `Factor.factor` calculate the coefficients at every call again. For H⁺ and PO₄³⁻ (0.01 M) at I = 0.5 and 25 °C the species H₂PO₄⁻ and HPO₄²⁻ then cross at pH 6.63 (HKF) and 6.80 (Davies), as in 2018 and 2020, where 0.4.0 gives 7.21; H₃PO₄ and H₂PO₄⁻ cross 0.05 lower than in 2018, since 0.4.0 gives neutral species log f = 0.1·I. An ionic strength of 0 and a calculated one (−1) are not affected. The references of the two test cases with a fixed ionic strength (`CO3_fract_HKF50`, `Fe_Eh-pH_Davies`) were made again with desktop jars built from the corrected source, and two tests compare with the Davies equation itself.
+
 A rebuild needs the eq-diagr sources (with the patches) in `eq-diagr/` and the TeaVM 0.14.1 jars in `webpoc/teavm-lib/`; both are git-ignored. The build also regenerates the test data, the example list and the help.
 
 ## Architecture of the app
@@ -75,13 +77,13 @@ The claim that the browser version calculates as the desktop programs do rests o
 
 | Test | What it compares | Result (2026-11-29) |
 |---|---|---|
-| `node webpoc/tests/test-engine.js` | EC against the reference outputs of upstream, and HaltaFall against PHREEQC and the Fortran EC (test cases of the upstream haltaFall repository); SED and Predom plot files, database searches, plot conversions and data-file changes against files written by the desktop jars; the drawing of labels against the desktop formula routine | 231 of 231 |
+| `node webpoc/tests/test-engine.js` | EC against the reference outputs of upstream, and HaltaFall against PHREEQC and the Fortran EC (test cases of the upstream haltaFall repository); SED and Predom plot files, database searches, plot conversions and data-file changes against files written by the desktop jars; the drawing of labels against the desktop formula routine | 233 of 233 |
 | `node webpoc/tests/test-examples.js` | the plot files of the 17 example files of the release against those of the desktop jars, byte for byte | 17 of 17 |
 | `npm run test:ui` | 42 steps through the app in Chromium, WebKit and Firefox with Playwright, each with an empty profile | 42 of 42 in each |
 
 The engine tests run the worker code in Node (`tests/node-engine.js`), so they need neither a browser nor Java. They include tests of `engine-client.js` alone with a stand-in for the worker (`tests/client/tests.js`): a failed write, a worker that fails, a worker that does not start. The example test uses the desktop jars (`build-cli.sh`) and Java where they are present, and checks that the plots kept in `tests/examples-ref/` are still what the jars make; elsewhere, as in the workflow on GitHub, the kept plots are the reference (`--save` writes them again). Both are fast enough (about 30 s) to run after every change of the engine or of `diagram.js`.
 
-Two limits of this verification should be stated. The comparison is with eq-diagr itself, so an error in eq-diagr would be reproduced faithfully. And the features that exist only in the browser version (see below) have no desktop counterpart to compare with; they are covered by the UI test and by checks of their own, for example that a held diagram is redrawn from its unchanged plot file.
+Two limits of this verification should be stated. The comparison is with eq-diagr itself, so an error in eq-diagr would be reproduced faithfully; the fixed ionic strength above was found by a user and not by the tests, whose references carried the fault. And the features that exist only in the browser version (see below) have no desktop counterpart to compare with; they are covered by the UI test and by checks of their own, for example that a held diagram is redrawn from its unchanged plot file.
 
 ## Differences from the desktop programs
 
@@ -103,7 +105,7 @@ To run the app, serve `webpoc/web/` with any static file server (`python3 webpoc
 
 To rebuild the engine after a change of the bridge or of upstream:
 
-1. Clone eq-diagr into `eq-diagr/` and apply `patches/0001` and `patches/0002` (or check out a branch that has them).
+1. Clone eq-diagr into `eq-diagr/` and apply `patches/0001`, `patches/0002` and `patches/0003` (or check out a branch that has them).
 2. Put the TeaVM 0.14.1 jars (`teavm-cli` with its dependencies, and the `classlib`, `jso`, `jso-apis`, `jso-impl`, `interop`, `platform`, `core` and `metaprogramming-api` jars) from Maven Central into `webpoc/teavm-lib/`.
 3. Run `webpoc/build-web.sh`. It needs a JDK (11 was used) and Python 3.
 4. Run the engine tests and the example test. A difference in a plot file after an upstream update is either a change of upstream, in which case the reference files in `webpoc/tests/` are regenerated with the desktop jars, or a new difference between TeaVM and the JVM, which needs a remedy of the kind listed above.

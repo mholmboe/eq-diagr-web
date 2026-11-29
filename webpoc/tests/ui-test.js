@@ -561,10 +561,14 @@ const STEPS = [
     const frame0 = await frame();
     const headPos = start => sp.$$eval("#plot svg text", (x, st) => { const e = x.find(y => y.textContent.startsWith(st)); const r = e.getBoundingClientRect(); return { x: r.x, y: r.y }; }, start);
     const tPos0 = await headPos("t=");
+    // (the curves themselves: the ionic strength must change the calculation, not only the text above the diagram)
+    const curves = () => sp.$$eval("#plot svg path", ps => ps.map(q => q.getAttribute("d")).join("|"));
+    const curves0 = await curves();
     await sp.focus('.optslide[data-for="ionic"]');
     for (let i = 0; i < 10; i++) await t.page.keyboard.press("ArrowRight");
     assert.equal(await sp.$eval("#ionic", e => e.value), "0.1");
     await sp.waitForFunction(() => document.getElementById("staleBadge").hidden && !document.getElementById("plot").classList.contains("stale") && /I= ?0\.1/.test(document.querySelector("#plot svg").textContent));
+    assert.notEqual(await curves(), curves0, "the curves of the diagram move with the ionic strength");
     assert.equal(await frame(), frame0, "the drawing keeps its frame when the heading gets the ionic strength (live mode)");
     // the temperature keeps its place; the ionic strength is on a new line above it
     assert.ok(Math.abs((await headPos("t=")).x - tPos0.x) < 1 && Math.abs((await headPos("t=")).y - tPos0.y) < 1, "the temperature stays where it was");

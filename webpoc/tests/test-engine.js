@@ -90,6 +90,37 @@ function csvProblems(ref, cur) {
            /Debug printout level in HaltaFall = 3/.test(dbg.log) && dbg.log.length > 5 * plain.log.length,
            `log ${plain.log.length} -> ${dbg.log.length} characters`);
   }
+  {
+    // A fixed ionic strength changes the activity coefficients. eq-diagr 0.4.0
+    // lost them (patches/0003), so this is checked against the Davies equation
+    // itself and not only against the desktop programs:
+    //   log f = -A z^2 (sqrt(I)/(1 + sqrt(I)) - 0.3 I),  A = 0.51 at 25 C
+    const dat = { "/sed/ion.dat": read(path.join(T, "sed/in", "H3PO4_log.dat")) };
+    const table = async args => {
+      const r = await engine.run("sed", ["-d=/sed/ion.dat", "-n=440", "-tbl", "-t=25", ...args], { files: dat, outputs: ["/sed/ion.csv"] });
+      const ls = (r.files["/sed/ion.csv"] || "").split(/\r?\n/), hi = ls.findIndex(l => /^"H\+"/.test(l) && /PO4/.test(l));
+      if (hi < 0) return null;
+      const names = ls[hi].split(/[;,]/).map(x => x.replace(/"/g, "").trim());
+      const rows = ls.slice(hi + 1).map(l => l.split(/[;,]/).map(parseFloat)).filter(x => x.length > 5 && isFinite(x[0]));
+      const col = n => names.indexOf(n, 1), mid = rows[Math.floor(rows.length / 2)];
+      // the pH where two species have the same concentration
+      const cross = (a, b) => { for (let i = 1; i < rows.length; i++) { const d0 = rows[i - 1][col(a)] - rows[i - 1][col(b)], d1 = rows[i][col(a)] - rows[i][col(b)]; if (d0 * d1 <= 0 && d0 !== d1) return rows[i - 1][0] + (rows[i][0] - rows[i - 1][0]) * d0 / (d0 - d1); } return NaN; };
+      return { logf: n => { const i = names.indexOf(`logf(${n})`); return i < 0 ? 0 : mid[i]; }, cross };
+    };
+    const davies = (z, I) => -0.51 * z * z * (Math.sqrt(I) / (1 + Math.sqrt(I)) - 0.3 * I);
+    const t0 = await table([]), tD = await table(["-i=0.5", "-m=0"]), tH = await table(["-i=0.5", "-m=2"]), tC = await table(["-i=-1", "-m=0"]);
+    const ok = t0 && tD && tH && tC, near = (a, b, tol) => Math.abs(a - b) <= tol;
+    const got = ok ? ["H+", "HPO4 2-", "PO4 3-"].map(n => tD.logf(n)) : [];
+    record("SED", "a fixed ionic strength: the activity coefficients of the Davies equation",
+           ok && near(got[0], davies(1, 0.5), 0.002) && near(got[1], davies(2, 0.5), 0.006) && near(got[2], davies(3, 0.5), 0.012) && near(tD.logf("H2PO4-"), got[0], 1e-9),
+           `log f = ${got.join(", ")}; Davies ${[1, 2, 3].map(z => davies(z, 0.5).toFixed(4)).join(", ")}`);
+    // the species H2PO4- and HPO4 2- cross where pH = pKa + log f(HPO4 2-) - log f(H2PO4-)
+    const shiftD = ok ? tD.cross("H2PO4-", "HPO4 2-") - t0.cross("H2PO4-", "HPO4 2-") : NaN, shiftH = ok ? tH.cross("H2PO4-", "HPO4 2-") - t0.cross("H2PO4-", "HPO4 2-") : NaN;
+    record("SED", "a fixed ionic strength moves the curves: pH of [H2PO4-] = [HPO4 2-], as eq-diagr of 2018 and 2020",
+           ok && near(shiftD, tD.logf("HPO4 2-") - tD.logf("H2PO4-"), 0.01) && near(shiftD, -0.41, 0.015) && near(shiftH, -0.58, 0.015) &&
+           near(tC.cross("H2PO4-", "HPO4 2-") - t0.cross("H2PO4-", "HPO4 2-"), shiftD, 0.4) && tC.logf("H+") < 0,
+           `shift ${shiftD.toFixed(3)} (Davies), ${shiftH.toFixed(3)} (HKF)`);
+  }
   // ---- Predom
   for (const line of lines(path.join(T, "predom/cases.txt"))) {
     const [name, ...args] = line.trim().split(/\s+/);

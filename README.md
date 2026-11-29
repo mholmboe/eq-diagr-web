@@ -56,6 +56,10 @@ For these, tell the students what to set, or send files instead of a link:
 
 A link is a copy: what a student changes stays in that student's browser, and a link copied earlier does not follow your later changes. The link works for as long as the app is at the same address.
 
+## Where the results differ from the desktop release 0.4.0
+
+In one case, on purpose. The desktop release 0.4.0 (and the KTH package 0.4.0) does not apply a fixed ionic strength with the Davies and HKF models: the diagram is labelled with the ionic strength but calculated at I = 0. The web version applies it, as the desktop versions before 0.4.0 did (`patches/0003`; the account is in `docs/DEVELOPMENT.md`). Without an ionic strength, and with a calculated one (−1), the results are those of the desktop.
+
 ## Reporting problems
 
 Report a problem with the web version at https://github.com/mholmboe/eq-diagr-web/issues (a GitHub account is needed, and the report is public), or with **Help > Report a problem…** in the app, which opens the same form with the version of the app and the browser filled in. A link to the diagram (**File > Copy a link to this diagram**) pasted in the report lets anyone open it as you had it.
@@ -97,7 +101,7 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 | `webpoc/build-web.sh` | rebuilds `engine.js`; needs the eq-diagr sources with the patches in `patches/` and the TeaVM 0.14.1 jars (both git-ignored) |
 | `webpoc/help-web/`, `webpoc/make_help.py` | help pages for the web app, and the script that overlays them on the upstream help |
 | `webpoc/tests/` | engine tests, example tests and the UI test |
-| `patches/` | the changes to upstream eq-diagr that separate the calculations from the Swing windows |
+| `patches/` | the changes to upstream eq-diagr: two that separate the calculations from the Swing windows, and one that applies a fixed ionic strength again |
 | `APP_OVERVIEW.md` | a detailed description of the app for a reviewer: architecture, menus, state, tests, known issues |
 | `REVIEW.md` | review feedback: what was done in each batch, deviations and open questions |
 | `eq-diagr-review.md`, `eq-diagr-split-proposal.md` | engineering notes and the proposal for upstream |
@@ -108,7 +112,7 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 node webpoc/tests/test-engine.js
 ```
 
-231 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
+233 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
 
 ```bash
 node webpoc/tests/test-examples.js
