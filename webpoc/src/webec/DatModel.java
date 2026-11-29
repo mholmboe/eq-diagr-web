@@ -95,18 +95,19 @@ final class DatModel {
       String text = v.isEmpty() ? null : v;
       java.util.regex.Matcher mt = java.util.regex.Pattern
               .compile("(components|species|concs)\\[(\\d+)\\]\\.(\\w+)(?:\\[(\\d+)\\])?").matcher(key);
-      if (key.equals("temperature")) {cs.chemConcs.temperature = Double.parseDouble(v);}
-      else if (key.equals("pressure")) {cs.chemConcs.pressure = Double.parseDouble(v);}
+      if (key.equals("temperature")) {cs.chemConcs.temperature = number(v, key);}
+      else if (key.equals("pressure")) {cs.chemConcs.pressure = number(v, key);}
       else if (key.startsWith("diagram.")) {
         Chem.Diagr d = ch.diag;
         switch (key.substring(8)) {
-          case "plotType": d.plotType = Integer.parseInt(v.trim()); break;
-          case "compX": d.compX = Integer.parseInt(v.trim()); break;
-          case "compY": d.compY = Integer.parseInt(v.trim()); break;
-          case "compMain": d.compMain = Integer.parseInt(v.trim()); break;
-          case "oneArea": d.oneArea = Integer.parseInt(v.trim()); break;
-          case "yLow": d.yLow = Double.parseDouble(v); break;
-          case "yHigh": d.yHigh = Double.parseDouble(v); break;
+          // (-1: not given, as in a file without a diagram; the plot types are those of Chem.Diagr)
+          case "plotType": d.plotType = whole(v, -1, 8, key); break;
+          case "compX": d.compX = whole(v, 0, cs.Na - 1, key); break;
+          case "compY": d.compY = whole(v, -1, cs.Na - 1, key); break;
+          case "compMain": d.compMain = whole(v, -1, cs.Na - 1, key); break;
+          case "oneArea": d.oneArea = whole(v, -1, Integer.MAX_VALUE, key); break;
+          case "yLow": d.yLow = number(v, key); break;
+          case "yHigh": d.yHigh = number(v, key); break;
           case "Eh": d.Eh = Boolean.parseBoolean(v.trim()); break;
           case "inputYMinMax": d.inputYMinMax = Boolean.parseBoolean(v.trim()); break;
           case "title": d.title = text; break;
@@ -126,19 +127,21 @@ final class DatModel {
           case "species":
             check(i, cs.nx + cs.mSol - cs.solidC, key);
             if (f.equals("name")) {cs.namn.ident[cs.Na + i] = v;}
-            else if (f.equals("logK")) {cs.lBeta[i] = Double.parseDouble(v);}
+            else if (f.equals("logK")) {cs.lBeta[i] = number(v, key);}
             else if (f.equals("comment")) {cs.namn.comment[cs.Na + i] = text;}
             else if (f.equals("a") && mt.group(4) != null) {
               int j = Integer.parseInt(mt.group(4));
               check(j, cs.Na, key);
-              cs.a[i][j] = Double.parseDouble(v);
+              cs.a[i][j] = number(v, key);
             } else {throw new IllegalArgumentException("unknown key: " + key);}
             break;
           default: // concs
             check(i, cs.Na, key);
-            if (f.equals("hur")) {ch.diagrConcs.hur[i] = Integer.parseInt(v.trim());}
-            else if (f.equals("cLow")) {ch.diagrConcs.cLow[i] = Double.parseDouble(v);}
-            else if (f.equals("cHigh")) {ch.diagrConcs.cHigh[i] = Double.parseDouble(v);}
+            // (1 to 5: T, TV, LTV, LA, LAV of Chem.DiagrConcs; 0: not given, with which
+            // the file is written without its diagram, as tests/test-examples.js does)
+            if (f.equals("hur")) {ch.diagrConcs.hur[i] = whole(v, 0, 5, key);}
+            else if (f.equals("cLow")) {ch.diagrConcs.cLow[i] = number(v, key);}
+            else if (f.equals("cHigh")) {ch.diagrConcs.cHigh[i] = number(v, key);}
             else {throw new IllegalArgumentException("unknown key: " + key);}
         }
       } else {throw new IllegalArgumentException("unknown key: " + key);}
@@ -167,5 +170,27 @@ final class DatModel {
 
   private static void check(int i, int n, String key) {
     if (i < 0 || i >= n) {throw new IllegalArgumentException("index out of range (0 to " + (n - 1) + "): " + key);}
+  }
+
+  // The values of the assignments are checked before the file is written: a
+  // value outside its range, or one that is not a number, would give a data
+  // file without its diagram, or one that cannot be read again.
+  /** A number that is not NaN or infinite. */
+  private static double number(String v, String key) {
+    double x;
+    try {x = Double.parseDouble(v.trim());}
+    catch (NumberFormatException e) {throw new IllegalArgumentException("not a number: " + key + "=" + v);}
+    if (Double.isNaN(x) || Double.isInfinite(x)) {throw new IllegalArgumentException("not a finite number: " + key + "=" + v);}
+    return x;
+  }
+  /** A whole number from lo to hi. */
+  private static int whole(String v, int lo, int hi, String key) {
+    int x;
+    try {x = Integer.parseInt(v.trim());}
+    catch (NumberFormatException e) {throw new IllegalArgumentException("not a whole number: " + key + "=" + v);}
+    if (x < lo || x > hi) {
+      throw new IllegalArgumentException("out of range (" + lo + (hi == Integer.MAX_VALUE ? " or more" : " to " + hi) + "): " + key + "=" + v);
+    }
+    return x;
   }
 }

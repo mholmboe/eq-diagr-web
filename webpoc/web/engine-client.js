@@ -8,6 +8,14 @@
 //
 // stop() ends a long calculation by restarting the worker; files written with
 // {persist: true} (databases, for example) are written again to the new worker.
+//
+// Failures: every method resolves (never rejects) to an answer with ok: false
+// and an error text. An operation that needs an input file is not started when
+// the file could not be written. When the worker itself fails (an error that
+// is not an answer of the engine), the operations waiting for an answer are
+// answered with the error and the worker is replaced by a new one, with the
+// persistent files; if the new one fails at once as well, the engine is given
+// up and every later operation is answered with the error, without waiting.
 (function (global) {
   function toBase64(data) {
     const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
@@ -25,26 +33,41 @@
     }
 
     _start() {
-      this.worker = new Worker(this.workerUrl);
+      const worker = this.worker = new Worker(this.workerUrl);
       this.pending = new Map();
       this.nextId = 1;
-      this.worker.onmessage = e => {
+      worker.onmessage = e => {
+        if (worker !== this.worker) return;                    // (an answer of a worker that was replaced)
         const p = this.pending.get(e.data.id);
         if (p) { this.pending.delete(e.data.id); p.resolve(e.data.result); }
+        this.answered = true;
       };
-      this.worker.onerror = e => {
-        const msg = e.message || "worker error";
-        for (const p of this.pending.values()) p.resolve({ ok: false, error: msg, log: "" });
-        this.pending.clear();
-      };
+      worker.onerror = e => { if (worker === this.worker) this._failed((e && e.message) || "worker error"); };
+      worker.onmessageerror = () => { if (worker === this.worker) this._failed("an answer of the engine could not be read"); };
+    }
+
+    // The worker failed: the waiting operations are answered with the error
+    // and the worker is replaced. A worker that fails before it has answered
+    // anything (engine.js does not load, for example) is not replaced again.
+    _failed(msg) {
+      const error = "The calculation engine failed: " + msg;
+      for (const p of this.pending.values()) p.resolve({ ok: false, error, log: "", engineFailed: true });
+      this.pending.clear();
+      try { this.worker.terminate(); } catch (e) {}
+      if (!this.answered) { this.dead = error + " (it could not be started again; reload the page)"; return; }
+      this.answered = false;
+      this._start();
+      if (this.persistent.size) this._writeMap(this.persistent);
     }
 
     /** One engine operation (see WebEngine.java); resolves to the engine's answer. */
     call(op, args) {
+      if (this.dead) return Promise.resolve({ ok: false, error: this.dead, log: "", engineFailed: true });
       const id = this.nextId++;
       return new Promise(resolve => {
         this.pending.set(id, { resolve });
-        this.worker.postMessage({ id, op, args: args || {} });
+        try { this.worker.postMessage({ id, op, args: args || {} }); }
+        catch (e) { this.pending.delete(id); resolve({ ok: false, error: "The operation could not be sent to the engine: " + (e && e.message || e), log: "" }); }
       });
     }
 
@@ -53,6 +76,7 @@
     async stop() {
       this.worker.terminate();
       for (const p of this.pending.values()) p.resolve({ ok: false, stopped: true, error: "stopped", log: "" });
+      this.dead = null;
       this._start();
       if (this.persistent.size) await this._writeMap(this.persistent);
     }
@@ -67,12 +91,20 @@
       return this._writeMap(m);
     }
 
+    // (both writes are sent at once, so that no other operation comes between
+    // them; the answer is the first failure, or the last answer)
     async _writeMap(m) {
       const text = [...m].filter(([, v]) => "text" in v), bin = [...m].filter(([, v]) => "base64" in v);
-      let r = { ok: true };
-      if (text.length) r = await this.call("write", { paths: text.map(x => x[0]), texts: text.map(x => x[1].text) });
-      if (r.ok && bin.length) r = await this.call("write", { paths: bin.map(x => x[0]), base64: bin.map(x => x[1].base64) });
-      return r;
+      const a = text.length ? this.call("write", { paths: text.map(x => x[0]), texts: text.map(x => x[1].text) }) : null;
+      const b = bin.length ? this.call("write", { paths: bin.map(x => x[0]), base64: bin.map(x => x[1].base64) }) : null;
+      const ra = a ? await a : { ok: true }, rb = b ? await b : ra;
+      return ra.ok ? rb : ra;
+    }
+
+    // The answer for an operation that was not started because its input
+    // files could not be written (w: the answer of the write).
+    _notWritten(w) {
+      return Object.assign({}, w, { ok: false, log: w.log || "", error: "The input files could not be written to the engine: " + (w.error || "unknown error") });
     }
 
     /** Resolves to {path: text (or base64 if binary) or null if missing}. */
@@ -91,8 +123,15 @@
     async run(program, args, opts) {
       opts = opts || {};
       const outs = (opts.outputs || []).concat(opts.binaryOutputs || []);
-      if (opts.files) await this.writeFiles(opts.files);
-      if (outs.length) await this.remove(outs);
+      if (opts.files) {
+        const w = await this.writeFiles(opts.files);
+        if (!w.ok) return Object.assign(this._notWritten(w), { files: {} });
+      }
+      // (an old result that could not be removed must not be returned as the new one)
+      if (outs.length) {
+        const d = await this.remove(outs);
+        if (!d.ok) return Object.assign({}, d, { ok: false, log: d.log || "", files: {}, error: "The earlier results could not be removed in the engine: " + (d.error || "unknown error") });
+      }
       const r = await this.call("run", { program, args });
       r.files = {};
       if (opts.outputs && opts.outputs.length) Object.assign(r.files, await this.readFiles(opts.outputs));
@@ -122,14 +161,18 @@
     /** The chemical system and diagram of a data file (path in the engine, or {text}). */
     async datRead(src) {
       const path = typeof src === "string" ? src : "/work/_model.dat";
-      if (typeof src !== "string") await this.writeFiles({ [path]: src.text });
+      if (typeof src !== "string") {
+        const w = await this.writeFiles({ [path]: src.text });
+        if (!w.ok) return this._notWritten(w);
+      }
       return this.call("datRead", { path });
     }
 
     /** A default diagram and concentrations for a data file without them (as Spana);
      * resolves to {ok, dat, defaulted, log}. */
     async datDefaults(text) {
-      await this.writeFiles({ "/work/_in.dat": text });
+      const w = await this.writeFiles({ "/work/_in.dat": text });
+      if (!w.ok) return this._notWritten(w);
       const r = await this.call("datDefaults", { path: "/work/_in.dat", out: "/work/_out.dat" });
       if (r.ok) r.dat = (await this.readFiles(["/work/_out.dat"]))["/work/_out.dat"];
       return r;
@@ -137,7 +180,8 @@
 
     /** Changes a data file with "key=value" assignments; resolves to {ok, dat, log}. */
     async datSet(text, assignments) {
-      await this.writeFiles({ "/work/_in.dat": text });
+      const w = await this.writeFiles({ "/work/_in.dat": text });
+      if (!w.ok) return this._notWritten(w);
       const r = await this.call("datSet", { path: "/work/_in.dat", out: "/work/_out.dat", set: assignments });
       if (r.ok) r.dat = (await this.readFiles(["/work/_out.dat"]))["/work/_out.dat"];
       return r;
@@ -154,7 +198,8 @@
     /** Moves component number comp (from 0) one place up or down, as Spana's
      * "Modify chemical system"; resolves to {ok, dat, log}. */
     async datMove(text, comp, up) {
-      await this.writeFiles({ "/work/_in.dat": text });
+      const w = await this.writeFiles({ "/work/_in.dat": text });
+      if (!w.ok) return this._notWritten(w);
       const r = await this.call("datMove", { path: "/work/_in.dat", out: "/work/_out.dat", comp, up: !!up });
       if (r.ok) r.dat = (await this.readFiles(["/work/_out.dat"]))["/work/_out.dat"];
       return r;
@@ -163,7 +208,8 @@
     /** Merges the chemical system of text2 into that of text, as Spana's
      * "Modify chemical system"; resolves to {ok, dat, warnings, log}. */
     async datMerge(text, text2) {
-      await this.writeFiles({ "/work/_in.dat": text, "/work/_in2.dat": text2 });
+      const w = await this.writeFiles({ "/work/_in.dat": text, "/work/_in2.dat": text2 });
+      if (!w.ok) return this._notWritten(w);
       const r = await this.call("datMerge", { path: "/work/_in.dat", path2: "/work/_in2.dat", out: "/work/_out.dat" });
       if (r.ok) r.dat = (await this.readFiles(["/work/_out.dat"]))["/work/_out.dat"];
       return r;

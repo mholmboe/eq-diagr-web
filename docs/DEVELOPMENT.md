@@ -73,13 +73,13 @@ A diagram is drawn by the page from the plot file that SED or Predom writes (`di
 
 The claim that the browser version calculates as the desktop programs do rests on tests that compare files, not on inspection.
 
-| Test | What it compares | Result (2026-11-28) |
+| Test | What it compares | Result (2026-11-29) |
 |---|---|---|
-| `node webpoc/tests/test-engine.js` | EC against the reference outputs of upstream, and HaltaFall against PHREEQC and the Fortran EC (test cases of the upstream haltaFall repository); SED and Predom plot files, database searches, plot conversions and data-file changes against files written by the desktop jars; the drawing of labels against the desktop formula routine | 221 of 221 |
+| `node webpoc/tests/test-engine.js` | EC against the reference outputs of upstream, and HaltaFall against PHREEQC and the Fortran EC (test cases of the upstream haltaFall repository); SED and Predom plot files, database searches, plot conversions and data-file changes against files written by the desktop jars; the drawing of labels against the desktop formula routine | 231 of 231 |
 | `node webpoc/tests/test-examples.js` | the plot files of the 17 example files of the release against those of the desktop jars, byte for byte | 17 of 17 |
 | `npm run test:ui` | 41 steps through the app in Chromium, WebKit and Firefox with Playwright, each with an empty profile | 41 of 41 in each |
 
-The engine tests run the worker code in Node (`tests/node-engine.js`), so they need neither a browser nor Java. The example test needs Java and the desktop jars (`build-cli.sh`). Both are fast enough (about 30 s) to run after every change of the engine or of `diagram.js`.
+The engine tests run the worker code in Node (`tests/node-engine.js`), so they need neither a browser nor Java. They include tests of `engine-client.js` alone with a stand-in for the worker (`tests/client/tests.js`): a failed write, a worker that fails, a worker that does not start. The example test uses the desktop jars (`build-cli.sh`) and Java where they are present, and checks that the plots kept in `tests/examples-ref/` are still what the jars make; elsewhere, as in the workflow on GitHub, the kept plots are the reference (`--save` writes them again). Both are fast enough (about 30 s) to run after every change of the engine or of `diagram.js`.
 
 Two limits of this verification should be stated. The comparison is with eq-diagr itself, so an error in eq-diagr would be reproduced faithfully. And the features that exist only in the browser version (see below) have no desktop counterpart to compare with; they are covered by the UI test and by checks of their own, for example that a held diagram is redrawn from its unchanged plot file.
 
@@ -114,7 +114,7 @@ To publish the app, the content of `webpoc/web/` is all that a web host needs; `
 
 ## Publishing on GitHub Pages
 
-The workflow `.github/workflows/pages.yml` runs the engine tests on every push to `main`. It publishes `webpoc/web/` as a GitHub Pages site after the tests only when publishing has been switched on, so a push to a repository that is not meant to be public yet publishes nothing. Nothing else is needed on the server side, since the app is a set of static files.
+The workflow `.github/workflows/pages.yml` runs the engine tests and the example test on every push to `main` (job `test`), and the UI test in Chromium (job `ui`). The job `ui` does not hold back the publishing and does not fail the run, until it has shown to be steady on the Linux runner. It publishes `webpoc/web/` as a GitHub Pages site after the tests only when publishing has been switched on, so a push to a repository that is not meant to be public yet publishes nothing. Nothing else is needed on the server side, since the app is a set of static files.
 
 1. In the repository, open Settings > Pages and set "Source" to "GitHub Actions".
 2. Under Settings > Secrets and variables > Actions > Variables, add the repository variable `PUBLISH_PAGES` with the value `true`.

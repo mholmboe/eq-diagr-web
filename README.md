@@ -54,13 +54,13 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 node webpoc/tests/test-engine.js
 ```
 
-221 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
+231 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
 
 ```bash
 node webpoc/tests/test-examples.js
 ```
 
-The 17 bundled examples against the desktop jars (needs Java and the git-ignored `jars/`).
+The 17 bundled examples against the plots of the desktop programs. With Java and the git-ignored `jars/` the desktop programs make the plots; without them the plots kept in `webpoc/tests/examples-ref/` are used.
 
 ```bash
 npm install && npm run install-browsers

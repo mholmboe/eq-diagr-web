@@ -1,5 +1,7 @@
-# Runs the engine tests on every push to main. The app (the static files in
-# webpoc/web) is published on GitHub Pages after the tests only when the
+# Runs the tests on every push to main: the engine tests and the example
+# files (job "test"), and the app itself in Chromium (job "ui"). The app (the
+# static files in webpoc/web) is published on GitHub Pages after the job "test"
+# only when the
 # repository variable PUBLISH_PAGES is "true" (Settings > Secrets and variables
 # > Actions > Variables), and Settings > Pages > Source is "GitHub Actions".
 # Until then nothing is published.
@@ -29,6 +31,25 @@ jobs:
           node-version: 22
       # the engine through the worker code in Node: no browser and no Java needed
       - run: node webpoc/tests/test-engine.js
+      # the 17 example files, read, written back and plotted, against the plots
+      # of the desktop programs kept in webpoc/tests/examples-ref
+      - run: node webpoc/tests/test-examples.js
+
+  # The steps of the UI test in Chromium (WebKit and Firefox are run by hand:
+  # npm run test:ui). The job does not hold back the publishing, and a failure
+  # does not fail the run, until it has shown to be steady on the runner: the
+  # test was written on macOS, and fonts and timing differ.
+  ui:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: node webpoc/tests/ui-test.js --browsers=chromium
 
   publish:
     needs: test

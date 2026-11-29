@@ -8,10 +8,19 @@
 //                 (datDefaults), the example's settings are entered (datSet), and
 //                 the diagram is made.
 // Both must give the reference plot file.
-// Usage: node tests/test-examples.js [examples folder]
+// The reference plots are also kept in tests/examples-ref/, so that the test
+// runs where there is no Java or no jars (the workflow on GitHub): there the
+// kept plots are the reference. With the jars the desktop programs make the
+// reference, and it must be the kept one; --save writes the kept plots again.
+// Usage: node tests/test-examples.js [examples folder] [--save]
 const fs = require("fs"), path = require("path"), os = require("os"), { execFileSync } = require("child_process");
-const EX = process.argv[2] || path.join(__dirname, "..", "web", "data", "examples");
+const ARGS = process.argv.slice(2), SAVE = ARGS.includes("--save");
+const EX = ARGS.find(a => !a.startsWith("--")) || path.join(__dirname, "..", "web", "data", "examples");
 const JARS = path.join(__dirname, "..", "..", "jars");
+const KEPT = path.join(__dirname, "examples-ref");
+// the desktop programs, when they are here and Java runs
+const DESKTOP = fs.existsSync(path.join(JARS, "SED.jar")) && fs.existsSync(path.join(JARS, "Predom.jar")) &&
+  (() => { try { execFileSync("java", ["-version"], { stdio: "ignore" }); return true; } catch (e) { return false; } })();
 const engine = require("./node-engine.js")();
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "eqd-examples-"));
 
@@ -42,11 +51,18 @@ async function plot(dat, program, base) {
     const m = await engine.datRead({ text });
     if (!m.ok) { console.log(`FAIL ${f}: not read (${m.error})`); continue; }
     const program = m.model.diagram.plotType === 0 ? "predom" : "sed";
-    // reference: the desktop program on the original file
-    const nat = path.join(tmp, base + ".dat");
-    fs.writeFileSync(nat, text);
-    try { execFileSync("java", ["-jar", path.join(JARS, program === "sed" ? "SED.jar" : "Predom.jar"), `-d=${nat}`, "-nostop"], { stdio: "ignore" }); } catch (e) {}
-    const ref = fs.existsSync(nat.replace(/\.dat$/, ".plt")) ? fs.readFileSync(nat.replace(/\.dat$/, ".plt"), "utf8") : null;
+    // reference: the desktop program on the original file, or the kept plot
+    const keptFile = path.join(KEPT, f.replace(/\.dat$/, ".plt"));
+    const kept = fs.existsSync(keptFile) ? fs.readFileSync(keptFile, "utf8") : null;
+    let ref = kept, stale = false;
+    if (DESKTOP) {
+      const nat = path.join(tmp, base + ".dat");
+      fs.writeFileSync(nat, text);
+      try { execFileSync("java", ["-jar", path.join(JARS, program === "sed" ? "SED.jar" : "Predom.jar"), `-d=${nat}`, "-nostop"], { stdio: "ignore" }); } catch (e) {}
+      ref = fs.existsSync(nat.replace(/\.dat$/, ".plt")) ? fs.readFileSync(nat.replace(/\.dat$/, ".plt"), "utf8") : null;
+      if (SAVE && ref !== null) { fs.mkdirSync(KEPT, { recursive: true }); fs.writeFileSync(keptFile, ref); }
+      else stale = ref !== kept;        // the kept plot is no longer what the desktop program makes
+    }
     // rewritten
     const w = await engine.datSet(text, assignments(m.model));
     const p1 = w.ok ? await plot(w.dat, program, base) : null;
@@ -56,12 +72,13 @@ async function plot(dat, program, base) {
     const d = plain ? await engine.datDefaults(stripped.dat) : { ok: false };
     const s = d.ok ? await engine.datSet(d.dat, assignments(m.model)) : { ok: false };
     const p2 = s.ok ? await plot(s.dat, program, base) : null;
-    const ok = ref !== null && p1 === ref && p2 === ref;
+    const ok = ref !== null && p1 === ref && p2 === ref && !stale;
     if (ok) pass++;
     console.log(`${ok ? "ok  " : "FAIL"} ${f} (${program}, plotType ${m.model.diagram.plotType})` +
-      (ok ? "" : `: reference ${ref ? "made" : "missing"}, rewritten ${p1 === ref}, from scratch ${p2 === ref}${plain ? "" : " (diagram section not removed)"}`));
+      (ok ? "" : `: reference ${ref ? (DESKTOP ? "made" : "kept") : "missing"}, rewritten ${p1 === ref}, from scratch ${p2 === ref}${plain ? "" : " (diagram section not removed)"}` +
+        (stale ? "; the plot kept in tests/examples-ref differs from the desktop program's (run with --save)" : "")));
   }
-  console.log(`${pass} of ${files.length} examples give the desktop plot`);
+  console.log(`${pass} of ${files.length} examples give the desktop plot (${DESKTOP ? "made now by the desktop programs" : "as kept in tests/examples-ref"})`);
   fs.rmSync(tmp, { recursive: true, force: true });
   process.exit(pass === files.length ? 0 : 1);
 })();

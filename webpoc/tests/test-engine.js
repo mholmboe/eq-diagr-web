@@ -268,6 +268,25 @@ function csvProblems(ref, cur) {
   const dsed = dd.ok ? await engine.run("sed", ["-d=/work/_out.dat"], { outputs: ["/work/_out.plt"] }) : { files: {} };
   record("Setup", "datDefaults gives a SED diagram", dd.ok && dd.defaulted && dm.ok && dm.model.diagram.plotType === 3 &&
          dm.model.concs[dm.model.diagram.compX].hur === 5 && !!dsed.files["/work/_out.plt"]);
+  // datSet refuses a value outside its range or that is no finite number, with
+  // the assignment in the message, and writes nothing; the values the diagram
+  // page sends are taken as before
+  if (dd.ok) {
+    const na = dm.model.na, bad = [];
+    for (const a of [`diagram.compX=${na}`, "diagram.compX=-1", `diagram.compY=${na}`, `diagram.compMain=${na + 5}`, "diagram.plotType=9", "diagram.plotType=-2", "diagram.plotType=x",
+                     "concs[0].hur=-1", "concs[0].hur=6", "concs[0].cLow=NaN", "concs[0].cLow=Infinity", "concs[0].cHigh=-Infinity", "concs[0].cLow=abc",
+                     "species[0].logK=NaN", "species[0].a[0]=Infinity", "diagram.yLow=NaN", "diagram.yHigh=Infinity", "temperature=NaN", "pressure=Infinity"]) {
+      const r = await engine.datSet(dd.dat, [a]);
+      if (r.ok || r.dat !== undefined || !String(r.error).includes(a) || /JavaScript|TypeError/.test(r.error)) bad.push(a + " -> " + (r.ok ? "accepted" : r.error));
+    }
+    record("Setup", "datSet refuses values out of range and values that are no finite numbers", !bad.length, bad.join("; "));
+    const good = await engine.datSet(dd.dat, ["diagram.plotType=1", "diagram.compX=0", "diagram.compY=1", "diagram.compMain=-1", "diagram.yLow=0", "diagram.yHigh=1",
+                                               "concs[0].hur=5", "concs[0].cLow=-12", "concs[0].cHigh=-2", "concs[1].hur=1", "concs[1].cLow=1e-5", "temperature=25", "species[0].logK=-3.25"]);
+    const gm = good.ok ? await engine.datRead({ text: good.dat }) : { ok: false };
+    record("Setup", "datSet takes the values of a diagram as before", good.ok && gm.ok && gm.model.diagram.plotType === 1 && gm.model.diagram.compY === 1 &&
+           gm.model.concs[0].hur === 5 && gm.model.concs[0].cLow === -12 && gm.model.concs[0].cHigh === -2 && gm.model.concs[1].cLow === 1e-5 && gm.model.species[0].logK === -3.25,
+           good.ok ? JSON.stringify(gm.model && gm.model.diagram) : good.error);
+  }
   const full = await engine.search({ databases: ["/db/Reactions.db"], components: ["H+", "CO3 2-", "Ca 2+"] });
   const less = await engine.search({ databases: ["/db/Reactions.db"], components: ["H+", "CO3 2-", "Ca 2+"], exclude: ["CaCO3(am)"] });
   record("Setup", "species left out", full.ok && less.ok && less.removed.join() === "CaCO3(am)" && !/^CaCO3\(am\)/m.test(less.dat) &&
@@ -449,6 +468,9 @@ function csvProblems(ref, cur) {
   const xrefAt = +pdfText.match(/startxref\n(\d+)/)[1];
   record("Style", "PDF with the diagram and its labels", pdfText.startsWith("%PDF-1.4") && pdfText.substr(xrefAt, 4) === "xref" &&
          /\/BaseFont \/Times-Roman/.test(pdfText) && (pdfText.match(/ Tj/g) || []).length >= model1.labels.length);
+
+  // ---- the client alone: failed writes, a worker that fails (client/tests.js)
+  await require(path.join(T, "client", "tests.js"))(record);
 
   // ---- summary
   let all = 0, passed = 0;
