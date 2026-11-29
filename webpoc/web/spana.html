@@ -76,11 +76,34 @@
   html.embedded #plotPane { display: flex; flex-direction: column; }
   html.embedded #exportBar { order: -1; margin: 0 0 var(--space-4); gap: var(--space-3); }
   html.embedded #exportBar button { padding: var(--space-2) 9px; font-size: var(--text-md); font-weight: 400; }
-  html.embedded #exportBar .lbl { font-size: var(--text-sm); color: var(--muted); margin-right: var(--space-1); }
+  /* the Export menu */
+  .expwrap { position: relative; }
+  .expmenu { display: none; position: absolute; z-index: 6; top: 100%; left: 0; min-width: 230px; margin-top: var(--space-1); padding: var(--space-2);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
+  .expwrap.open .expmenu { display: block; }
+  /* (below the diagram when the page is opened on its own: the menu opens upwards) */
+  html:not(.embedded) .expmenu { top: auto; bottom: 100%; margin: 0 0 var(--space-1); }
+  #exportBar .expmenu button { display: flex; width: 100%; gap: var(--space-5); align-items: center; text-align: left; white-space: nowrap; border: 0; background: none;
+    padding: var(--space-3) var(--space-5); border-radius: 5px; color: var(--fg); font-size: var(--text-md); font-weight: 400; }
+  #exportBar .expmenu button:hover:not(:disabled), #exportBar .expmenu button:focus-visible { background: var(--accent); color: var(--on-accent); outline: none; }
+  #exportBar .expmenu button:disabled { opacity: .4; }
+  .expmenu .ext { margin-left: auto; color: var(--muted); font: var(--text-sm) var(--font-mono); }
+  .expmenu button:hover:not(:disabled) .ext, .expmenu button:focus-visible .ext { color: var(--on-accent); }
+  .expmenu .grp { font-size: var(--text-xs); color: var(--muted); padding: var(--space-3) var(--space-5) var(--space-1); }
+  #exportBtn[aria-expanded="true"] { background: var(--line); }
+  /* zoom of the diagram on the screen: − 100 % + as one control */
+  .zoomgrp { display: inline-flex; }
+  #exportBar .zoomgrp button { border-radius: 0; margin-left: -1px; min-width: 30px; font-variant-numeric: tabular-nums; }
+  #exportBar .zoomgrp button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+  #exportBar .zoomgrp button:last-child { border-radius: 0 6px 6px 0; }
+  #exportBar #zoomPct { min-width: 58px; }
+  #plot svg.zoomed { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #plot.panning svg { cursor: grabbing; }
+  /* Hold: coloured while diagrams are held */
+  #keepBtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
   /* the plot keeps its own proportions and is as large as the pane allows */
   #plot svg { height: auto; max-height: calc(100vh - 140px); }
   @media (min-width: 701px) { html.embedded #plot .empty { padding-top: 30vh; } }
-  #exportBar .lbl { display: none; } html.embedded #exportBar .lbl { display: inline; }
   /* the diagram shown was made with other settings than those in the form */
   #plot.stale svg { opacity: .35; filter: grayscale(.7); transition: opacity .15s; }
   /* in the toolbar row, at its right, so that it never covers the plot */
@@ -98,6 +121,8 @@
   #kept .k button.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
   #kept .k button.rm { color: var(--muted); }
   #kept > button { font-size: var(--text-sm); padding: 1px var(--space-4); font-weight: 400; }
+  /* the tables of components and reactions: the height can be changed by dragging the corner */
+  .scroll { resize: vertical; }
   @media print { #kept { display: none !important; } }
   #readout .at { display: block; min-height: 1.5em; }
   #readout .sp { display: inline-block; margin-left: var(--space-5); white-space: nowrap; }
@@ -142,13 +167,12 @@
   html.plotfull, html.plotfull body, html.plotfull main, html.plotfull .grid { height: 100%; overflow: hidden; }
   html.plotfull .grid { display: block; }
   html.plotfull #plotPane { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--bg); padding: var(--space-4); overflow: auto; max-height: none; border: 0; }
-  html.plotfull #exportBar > :not(#fullBtn):not(.lbl) { display: none !important; }
-  html.plotfull #exportBar .lbl { display: none; }
+  html.plotfull #exportBar > :not(#fullBtn):not(.zoomgrp) { display: none !important; }
   html.plotfull #fullBtn { display: inline-block !important; }   /* the way out, whatever the width */
   html.plotfull #plot { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; }
   html.plotfull #plot svg { width: auto; max-width: 100%; height: auto; max-height: calc(100vh - 96px); }
   /* a plot file opened on its own: the drawing without the settings */
-  html.plotonly #settings, html.plotonly #dlCsv, html.plotonly #dlDat, html.plotonly #editDat { display: none; }
+  html.plotonly #settings, html.plotonly #exportBar #dlCsv, html.plotonly #exportBar #dlDat, html.plotonly .expmenu .grp:nth-of-type(2) { display: none; }
   html.plotonly .grid { grid-template-columns: minmax(0, 1fr) !important; }
   dialog.styledlg form { max-height: calc(100vh - 90px); overflow: auto; padding-right: var(--space-2); }
   dialog.styledlg .pens { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-2) 0 var(--space-4); }
@@ -202,7 +226,7 @@
         <div class="scroll"><table class="grid" id="specTable"></table></div>
         <div class="row tight adv-only">
           <button id="mergeBtn" type="button">Merge with another data file…</button>
-          <button id="editDat2" type="button" title="Edit the text of the data file">Edit as text…</button>
+          <button id="editDat2" type="button" disabled title="Edit the text of the data file">Edit .dat file…</button>
           <button id="delOff" type="button" hidden title="Remove the reactions that are switched off from the data file">Delete the unticked reactions…</button>
           <input id="mergeFile" type="file" accept=".dat,.txt" hidden>
         </div>
@@ -297,20 +321,31 @@
       <p id="readout" class="note" hidden aria-live="off"></p>
       <div id="kept" class="note" hidden></div>
       <div class="row" id="exportBar">
-        <span class="lbl">Export</span>
-        <button id="dlSvg" disabled>SVG</button>
-        <button id="dlPng" disabled>PNG</button>
-        <button id="dlPdf" disabled>PDF</button>
-        <button id="dlEps" class="adv-only" disabled>EPS</button>
-        <button id="dlPlt" class="adv-only" disabled>.plt</button>
-        <button id="dlCsv" disabled>.csv</button>
-        <button id="dlDat" disabled>.dat</button>
-        <button id="editDat" class="adv-only" disabled title="Edit the text of the data file">Edit .dat…</button>
+        <!-- (closed with a class, not "hidden": the items are also the commands of the File menu, app-view.js) -->
+        <div class="expwrap" id="expWrap">
+          <button id="exportBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="expMenu" title="Save the diagram as a figure, or its data, on this computer">Export <span aria-hidden="true">▾</span></button>
+          <div class="expmenu" id="expMenu" role="menu" aria-label="Export">
+            <div class="grp" role="presentation">Figure</div>
+            <button id="copyImg" type="button" role="menuitem" disabled title="Copy the diagram to the clipboard as an image, to paste it in a document">Copy as an image</button>
+            <button id="dlSvg" type="button" role="menuitem" disabled>SVG image <span class="ext">.svg</span></button>
+            <button id="dlPng" type="button" role="menuitem" disabled>PNG image <span class="ext">.png</span></button>
+            <button id="dlPdf" type="button" role="menuitem" disabled>PDF document <span class="ext">.pdf</span></button>
+            <button id="dlEps" type="button" role="menuitem" class="adv-only" disabled>PostScript <span class="ext" id="dlEpsExt">.eps</span></button>
+            <button id="dlPlt" type="button" role="menuitem" class="adv-only" disabled>Plot file <span class="ext">.plt</span></button>
+            <div class="grp" role="presentation">Data</div>
+            <button id="dlCsv" type="button" role="menuitem" disabled title="The table of results of the diagram (SED)">Table of results <span class="ext" id="dlCsvExt">.csv</span></button>
+            <button id="dlDat" type="button" role="menuitem" disabled title="The chemical system and the settings of the diagram">Data file <span class="ext">.dat</span></button>
+          </div>
+        </div>
         <span class="spacer"></span>
         <button id="staleBadge" class="stale-badge" hidden title="The settings differ from those of the diagram shown">Settings changed – Plot the diagram</button>
         <button id="fullBtn" class="touch-only" disabled title="Show the diagram alone, as large as the screen; turn the phone for a wider diagram">Full screen</button>
-        <button id="keepBtn" disabled title="Keep this diagram in the drawing, with broken lines, to compare it with the next ones (what if…)">Keep</button>
-        <button id="copyImg" disabled title="Copy the diagram to the clipboard as an image, to paste it in a document">Copy</button>
+        <span class="zoomgrp" role="group" aria-label="Zoom of the diagram">
+          <button id="zoomOut" type="button" disabled title="Zoom out" aria-label="Zoom out">−</button>
+          <button id="zoomPct" type="button" disabled title="The magnification of the diagram on the screen; click to see the whole diagram again (also a double click on the diagram)">100 %</button>
+          <button id="zoomIn" type="button" disabled title="Zoom in, to read values off the diagram more exactly. Also Ctrl or ⌘ with the mouse wheel, at the pointer; drag the zoomed diagram to move it." aria-label="Zoom in">+</button>
+        </span>
+        <button id="keepBtn" type="button" aria-pressed="false" disabled title="Hold this diagram in the drawing, with broken lines, while the next ones are plotted over it (what if…); click again to let the held diagrams go">Hold</button>
         <button id="styleBtn" title="Font, text size, colours and lines of the diagrams">Style…</button>
       </div>
       <details id="logDetails"><summary>Program messages</summary><pre id="log"></pre></details>

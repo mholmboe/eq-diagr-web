@@ -14,7 +14,8 @@
 
 <p>When SED or PREDOM has finished, the diagram is drawn on the right of the diagram tab (below the settings on a
 narrow screen). It is drawn from the plot file that the program wrote, the same file the desktop Spana displays,
-and it is scaled to the space available. The labels are drawn as text, with charges as superscripts and
+and it is scaled to the space available; to give it more or less room, drag the border between the settings and
+the diagram (see <a href="S_Working_with.htm#Panels">the size of the panels</a>). The labels are drawn as text, with charges as superscripts and
 indices as subscripts as in the desktop Spana; see <a href="#Style">the diagram style</a>.</p>
 
 <p>Each diagram tab shows the diagram of its own data file, so several diagrams can be compared by switching
@@ -53,21 +54,25 @@ the ticks repeated on the top and right sides.</td></tr>
 to the clipboard: 800 to 4800 pixels on the longest side (1600 unless changed).</p>
 
 <h4 id="Keep">Comparing diagrams: what if&hellip;</h4>
-<p><span class="ui">Keep</span> above the diagram (or <span class="ui">Run &gt; Keep the diagram for
-comparison</span>) keeps the diagram shown. Change a setting, for example a total concentration, the ionic strength
-or a log&nbsp;<i>K</i>, or untick a reaction, and make the diagram again: the kept diagram stays in the drawing with
-broken lines, in lighter colours and without its labels, under the new one. Up to six diagrams can be kept, each
-with its own line pattern, and <a href="S_Making_Diagrams.htm#Live">live mode</a> shows the new diagram move over
-the kept ones while you drag a slider.</p>
-<p>A legend under the diagram says what differs: the present diagram first, then each kept one, for example
+<p><span class="ui">Hold</span> above the diagram (or <span class="ui">Run &gt; Hold the diagram for
+comparison</span>) holds the diagram shown, and the button stays coloured for as long as Hold is on. Change a
+setting, for example a total concentration, the ionic strength or a log&nbsp;<i>K</i>, or untick a reaction, and
+make the diagram again: the held diagram stays in the drawing with broken lines, in lighter colours and without its
+labels, under the new one. While Hold is on, each further click on <span class="ui">Plot the diagram</span> holds
+the diagram that was shown, each with its own line pattern. Up to six diagrams are held; a seventh takes the place
+of the oldest. Click <span class="ui">Hold</span> again to let the held diagrams go.</p>
+<p>In <a href="S_Making_Diagrams.htm#Live">live mode</a> the diagram moves over the held ones while you drag a
+slider, and nothing more is held by itself. <span class="ui">Hold this one too</span>, under the diagram, adds the
+diagram shown to the held ones.</p>
+<p>A legend under the diagram says what differs: the present diagram first, then each held one, for example
 &ldquo;Fe 2+ total 1e-5&rdquo; against &ldquo;Fe 2+ total 0.001&rdquo;. The same names are listed under the
 drawing, where a click on a name lets you type one of your own and &times; removes that diagram.
-The kept diagrams and the legend are part of the SVG, PNG and PDF files, of the copied image and of the print.
-The <span class="ui">.csv</span> file of a SED diagram then has the table of the diagram shown followed by the
-tables of the kept diagrams, each under a line with its name. The <span class="ui">.dat</span> file is always the
-data file as it is now; the data files of the kept diagrams are not exported.</p>
-<p>A kept diagram is drawn in the axes of the present one, also when the ranges of the axes have changed. A diagram
-of another kind (other quantities on the axes) cannot be drawn in it and is only named in the legend. The kept
+The held diagrams and the legend are part of the SVG, PNG and PDF files, of the copied image and of the print.
+The table of results of a SED diagram (<span class="ui">Export &gt; Table of results</span>) then has the table of
+the diagram shown followed by the tables of the held diagrams, each under a line with its name. The data file is
+always the data file as it is now; the data files of the held diagrams are not exported.</p>
+<p>A held diagram is drawn in the axes of the present one, also when the ranges of the axes have changed. A diagram
+of another kind (other quantities on the axes) cannot be drawn in it and is only named in the legend. The held
 diagrams belong to the tab and are gone when it is closed.</p>
 
 <h4 id="Ticks">The step between the numbers of an axis</h4>
@@ -105,8 +110,17 @@ those inside the range of the Y-axis). The values are interpolated between the p
 bend of a curve, for instance where a solid starts to form. The line is not shown when the table is not in the units
 of the axis (for example total concentrations drawn in mM), or when the table format was changed in the Options.</p>
 
-<p>For exact values, download the table of results (<span class="ui">.csv</span> above the diagram, SED diagrams)
-and open it in a spreadsheet.</p>
+<p id="Zoom">To read a point more exactly, zoom in on the diagram: <span class="ui">+</span> and
+<span class="ui">&minus;</span> above the diagram, or the mouse wheel with <kbd>Ctrl</kbd> (<kbd>&#8984;</kbd> on a
+Mac) held down, which zooms at the pointer; a pinch on a trackpad does the same. The percentage between the two
+buttons is the magnification, up to 3200&nbsp;%. Drag the zoomed diagram to move it. A click on the percentage, or
+a double click on the diagram, shows the whole diagram again. The lines keep their width when the diagram is
+zoomed, while the labels grow with it, and the readout under the diagram gains decimals, since a step of the
+pointer is then a smaller step along the axes. The zoom is on the screen only: the exported files and the print
+always show the whole diagram.</p>
+
+<p>For exact values, download the table of results (<span class="ui">Export &gt; Table of results</span> above the
+diagram, SED diagrams) and open it in a spreadsheet.</p>
 
 <p>To keep the diagram, see <a href="S_Printing.htm">exporting and printing</a>.</p>
 <p>&nbsp;</p>

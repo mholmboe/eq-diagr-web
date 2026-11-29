@@ -22,11 +22,11 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 - **Manual input**: p*K*a or p*K*b values, stepwise or cumulative stability constants, solubility products and standard potentials from a textbook, written as a data file or as a text database.
 - **Diagram tabs** (Spana, SED, Predom): diagram type, axes and concentrations, with pH, pe or Eh entered directly; logarithmic, fraction, solubility, predominance (Pourbaix) and titration diagrams; exchange of components and switching reactions off.
 - **Live mode**: with "Live" ticked the diagram follows every change, and each fixed concentration has a slider.
-- **Reading the diagram**: the coordinates at the pointer, and for most SED diagrams the species at that X-value.
+- **Reading the diagram**: the coordinates at the pointer, and for most SED diagrams the species at that X-value; the diagram can be zoomed up to 3200 % to read a point more exactly.
 - **Diagram style**: font, text size, curve colours, line widths, tick marks, grid and frame; tick steps per diagram.
-- **Output**: SVG, PNG, PDF, EPS, the plot file, the table of results, printing, and a link that carries the data file in its fragment.
-- **Colours** of the program: as the computer, light, dark, or "original" after the desktop programs.
-- **What if:** up to six earlier diagrams stay in the drawing with broken lines, named by what differs; in live mode the concentrations, the log *K* values, the ionic strength and the temperature have sliders.
+- **Output**: one Export menu with SVG, PNG, PDF, EPS, the plot file, the table of results and the data file; printing; and a link that carries the data file in its fragment.
+- **Colours** of the program: as the computer, light, dark, or "original" after the desktop programs. The borders between the panels can be dragged.
+- **What if:** with Hold on, up to six earlier diagrams stay in the drawing with broken lines, named by what differs; in live mode the concentrations, the log *K* values, the ionic strength and the temperature have sliders.
 - **pKa or log K:** the constants of the reactions are shown as the accumulated log *K* of the data file or as the stepwise pKa or pKb of each acid, and can be changed in either form.
 - **Phones:** the elements as large buttons, explanations on tap, and the diagram in full screen.
 - **Plot files and images:** a plot file (`.plt`) opens on its own; the diagram is copied to the clipboard as an image; the PNG size is chosen in the diagram style.
@@ -70,7 +70,7 @@ npm install && npm run install-browsers
 npm run test:ui
 ```
 
-39 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
+41 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
 
 ## Documentation
 

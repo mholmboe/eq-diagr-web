@@ -33,8 +33,15 @@ body.app button { font-weight: 400; }
 
 /* ---- sidebar, tabs and views */
 .appbody { flex: 1; display: flex; min-height: 0; position: relative; }
-.sidebar { width: 210px; flex: none; overflow: auto; border-right: 1px solid var(--line); background: var(--panel); padding: var(--space-3) 0 var(--space-5); }
+.sidebar { width: var(--side-w, 210px); flex: none; overflow: auto; border-right: 1px solid var(--line); background: var(--panel); padding: var(--space-3) 0 var(--space-5); }
 body.noside .sidebar { display: none; }
+/* the border of the file list can be dragged (app.js) */
+.sidesplit { flex: none; width: 9px; margin: 0 -4px 0 -5px; position: relative; z-index: 11; cursor: col-resize; touch-action: none; }
+.sidesplit::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3.5px; width: 2px; background: transparent; transition: background .12s; }
+.sidesplit:hover::after, .sidesplit:focus-visible::after, body.sidesplitting .sidesplit::after { background: var(--accent); }
+.sidesplit:focus-visible { outline: none; }
+body.noside .sidesplit, body.viewfull .sidesplit { display: none; }
+body.sidesplitting, body.sidesplitting * { cursor: col-resize !important; user-select: none !important; -webkit-user-select: none !important; }
 .side-h { display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) var(--space-5) var(--space-2) var(--space-5);
   font-size: var(--text-sm); font-weight: 600; color: var(--muted); }
 .side-h button { font-size: var(--text-sm); padding: var(--space-2) var(--space-4); }
@@ -86,6 +93,7 @@ body.noside .sidebar { display: none; }
   .menu { min-width: 220px; }
 }
 @media (min-width: 761px) { .sidetoggle { display: none; } }
+@media (max-width: 760px) { .sidesplit { display: none; } }
 @media (max-width: 520px) { .mode { display: none; } .menus > div > button { padding: var(--space-3) var(--space-4); } }
 
 /* ---- a view alone on the screen (EqApp.fullView) */

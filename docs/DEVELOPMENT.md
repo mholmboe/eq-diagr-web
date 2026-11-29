@@ -77,17 +77,17 @@ The claim that the browser version calculates as the desktop programs do rests o
 |---|---|---|
 | `node webpoc/tests/test-engine.js` | EC against the reference outputs of upstream, and HaltaFall against PHREEQC and the Fortran EC (test cases of the upstream haltaFall repository); SED and Predom plot files, database searches, plot conversions and data-file changes against files written by the desktop jars; the drawing of labels against the desktop formula routine | 221 of 221 |
 | `node webpoc/tests/test-examples.js` | the plot files of the 17 example files of the release against those of the desktop jars, byte for byte | 17 of 17 |
-| `npm run test:ui` | 39 steps through the app in Chromium, WebKit and Firefox with Playwright, each with an empty profile | 39 of 39 in each |
+| `npm run test:ui` | 41 steps through the app in Chromium, WebKit and Firefox with Playwright, each with an empty profile | 41 of 41 in each |
 
 The engine tests run the worker code in Node (`tests/node-engine.js`), so they need neither a browser nor Java. The example test needs Java and the desktop jars (`build-cli.sh`). Both are fast enough (about 30 s) to run after every change of the engine or of `diagram.js`.
 
-Two limits of this verification should be stated. The comparison is with eq-diagr itself, so an error in eq-diagr would be reproduced faithfully. And the features that exist only in the browser version (see below) have no desktop counterpart to compare with; they are covered by the UI test and by checks of their own, for example that a kept diagram is redrawn from its unchanged plot file.
+Two limits of this verification should be stated. The comparison is with eq-diagr itself, so an error in eq-diagr would be reproduced faithfully. And the features that exist only in the browser version (see below) have no desktop counterpart to compare with; they are covered by the UI test and by checks of their own, for example that a held diagram is redrawn from its unchanged plot file.
 
 ## Differences from the desktop programs
 
 The app merges DataBase, Spana and the database tools into one window with tabs, and has a normal mode with the options that most diagrams need and an advanced mode with the rest, following the "advanced" preference of the desktop programs. The default database is that of the KTH course KD1280; the database of the eq-diagr release and five others (a small sample, Wateq4F, MintEQ v4, Medusa-Hydra and Soltherm) are bundled.
 
-Functions that the desktop programs do not have were added for teaching: a live mode in which the diagram follows the settings, with sliders for concentrations, log *K* values, the ionic strength and the temperature of the calculation; diagrams kept in the drawing with broken lines for comparison; coordinates and species read off the diagram at the pointer; a diagram style with fonts, colours, axes and page options; a link that carries a data file; colour themes; and a search in the help.
+Functions that the desktop programs do not have were added for teaching: a live mode in which the diagram follows the settings, with sliders for concentrations, log *K* values, the ionic strength and the temperature of the calculation; diagrams held in the drawing with broken lines for comparison; coordinates and species read off the diagram at the pointer, with a zoom of the diagram on the screen; panels whose borders can be dragged; a diagram style with fonts, colours, axes and page options; a link that carries a data file; colour themes; and a search in the help.
 
 Databases in the format of CHESS (`.tdb`) can be loaded: `chess-tdb.js` converts them in the page to a text database and element file of eq-diagr (help page "Databases"). The CHESS files themselves are not part of the repository.
 

@@ -12,30 +12,30 @@
 
 <h3>Exporting and printing diagrams, and figures for reports</h3>
 
-<p>The buttons above the diagram, and the same items in the <span class="ui">File</span> menu, download the diagram
-or its data to your computer:</p>
+<p><span class="ui">Export</span> above the diagram opens a menu with the figure formats and the data. Its items,
+which are also in the <span class="ui">File</span> menu, download the diagram or its data to your computer:</p>
 
 <table class="opts">
-<tr><td><span class="ui">SVG</span></td><td>a vector image, as drawn on the screen. It keeps its quality at any size,
+<tr><td><span class="ui">SVG image</span></td><td>a vector image, as drawn on the screen. It keeps its quality at any size,
 and can be inserted in documents (Word, LibreOffice and others) and edited in drawing programs such as
 Inkscape.</td></tr>
-<tr><td><span class="ui">PNG</span></td><td>a bitmap image for slides and web pages, 1600 pixels on the longest
+<tr><td><span class="ui">PNG image</span></td><td>a bitmap image for slides and web pages, 1600 pixels on the longest
 side unless you choose another size (800 to 4800 pixels) under <span class="ui">PNG image</span> in the
 <a href="S_Diagram_Window.htm#Style">diagram style</a>.</td></tr>
-<tr><td><span class="ui">PDF</span></td><td>the diagram as on the screen, with the fonts and colours of the
+<tr><td><span class="ui">PDF document</span></td><td>the diagram as on the screen, with the fonts and colours of the
 <a href="S_Diagram_Window.htm#Style">diagram style</a>. The labels use the standard PDF fonts (Helvetica, Times or
 Courier). These fonts are not embedded in the file: every PDF viewer has them (or a font with the same widths), so
 the file is small and shows the same layout everywhere, but a viewer may draw them with a similar font of its own.</td></tr>
-<tr><td><span class="ui">EPS</span> <span class="adv">(advanced)</span></td><td>encapsulated PostScript, made by
+<tr><td><span class="ui">PostScript</span> <span class="adv">(advanced)</span></td><td>encapsulated PostScript (EPS), made by
 PlotPS, the converter of the desktop programs: always with the plotter lettering of the plot file, whatever the diagram
 style, in colour or in black and white. See <a href="SP_PostScript.htm">PostScript</a>.</td></tr>
-<tr><td><span class="ui">.plt</span> <span class="adv">(advanced)</span></td><td>the plot file, which can be edited
+<tr><td><span class="ui">Plot file</span> <span class="adv">(advanced)</span></td><td>the plot file, which can be edited
 with a text editor (see <a href="SP_Plot-File_Format.htm#Make_Changes">making it pretty</a>) and displayed again
 here (<span class="ui">File &gt; Open data or plot file&hellip;</span>) or with the desktop Spana.</td></tr>
-<tr><td><span class="ui">.csv</span></td><td>SED diagrams: the values of the curves as a table, for a spreadsheet or
+<tr><td><span class="ui">Table of results</span></td><td>SED diagrams: the values of the curves as a table, for a spreadsheet or
 another plotting program. See <a href="SP_Table_Output.htm">table output</a>; the file name extension and the
 separator can be changed in the Options (advanced mode).</td></tr>
-<tr><td><span class="ui">.dat</span></td><td>the data file, with the current settings. It can be opened again here,
+<tr><td><span class="ui">Data file</span></td><td>the data file (<code>.dat</code>), with the current settings. It can be opened again here,
 or in the desktop programs.</td></tr>
 </table>
 
@@ -53,11 +53,13 @@ the distance in cm from the left and bottom edges of the page to the diagram.</t
 <tr><td><b>Size</b></td><td>50 to 200 % of the size of the diagram.</td></tr>
 <tr><td><b>header line</b></td><td>the name of the diagram and the date, at the top of the page.</td></tr>
 <tr><td><b>PostScript file</b> <span class="adv">(advanced)</span></td><td>EPS, the diagram alone for insertion
-in a document, or PS, a page for a printer. The button above the diagram is named after the choice.</td></tr>
+in a document, or PS, a page for a printer. The Export menu shows the ending of the file, <code>.eps</code> or
+<code>.ps</code>.</td></tr>
 </table>
 
 <h4 id="Copy">Copying the diagram</h4>
-<p><span class="ui">Copy</span> above the diagram (or <span class="ui">File &gt; Copy the diagram as an image</span>)
+<p><span class="ui">Export &gt; Copy as an image</span> above the diagram (or <span class="ui">File &gt; Copy the
+diagram as an image</span>)
 puts the diagram on the clipboard as a PNG image, as drawn on the screen and with the size chosen for PNG files.
 Paste it in a document, a slide or a message. A browser that cannot copy images says so; use the PNG file
 instead.</p>
@@ -77,7 +79,7 @@ the page. Choose landscape in the dialog for a larger diagram. You can also expo
 <li>Change the <b>title</b> (in the Diagram section) and the <b>text height</b>, the concentration <b>units</b>
 and <b>notation</b> (in the Options), all in advanced mode, and make the diagram again.</li>
 <li>Edit an exported SVG in a drawing program, for example to move labels, change colours or fonts.</li>
-<li>Edit the plot file (<span class="ui">.plt</span>, advanced mode) with a text editor, see the
+<li>Edit the plot file (<span class="ui">Export &gt; Plot file</span>, advanced mode) with a text editor, see the
 <a href="SP_Plot-File_Format.htm">plot file format</a>.</li>
 </ul>
 <p>&nbsp;</p>

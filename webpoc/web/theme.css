@@ -104,6 +104,18 @@ html.embedded details.panel > summary, html.embedded details.tool > summary { fo
   html.embedded .grid > section:first-child select, html.embedded .grid > section:first-child input,
   html.embedded .grid > section:first-child textarea { background: var(--bg); }
 }
+/* the border between the two columns of a view can be dragged (app-view.js) */
+.splitter { position: fixed; z-index: 4; width: 9px; margin-left: -4.5px; cursor: col-resize; touch-action: none; }
+.splitter[hidden] { display: none; }
+.splitter::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3.5px; width: 2px; background: transparent; transition: background .12s; }
+.splitter:hover::after, .splitter:focus-visible::after, html.splitting .splitter::after { background: var(--accent); }
+.splitter:focus-visible { outline: none; }
+html.splitting, html.splitting * { cursor: col-resize !important; user-select: none !important; -webkit-user-select: none !important; }
+@media (min-width: 701px) {
+  html.embedded.split-set div.grid, html.embedded.split-set div.help {
+    grid-template-columns: minmax(0, min(var(--split-w), calc(100% - 260px))) minmax(0, 1fr); }
+}
+@media print { .splitter { display: none; } }
 @media (max-width: 700px) {
   html.embedded .grid > section:first-child { border-bottom: 1px solid var(--line); }
 }

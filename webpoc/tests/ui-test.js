@@ -20,6 +20,8 @@ const BROWSERS = String(arg("browsers", "chromium,webkit,firefox")).split(",");
 const SHOTS = arg("screenshots", null), HEADED = !!arg("headed", false);
 const ROOT = path.join(__dirname, "..", "..");
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// an item of the Export menu of a diagram tab
+const exportItem = async (frame, sel) => { await frame.click("#exportBtn"); await frame.click(sel); };
 
 async function freePort() {
   return new Promise(res => { const s = net.createServer(); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => res(p)); }); });
@@ -274,7 +276,7 @@ const STEPS = [
     assert.ok(after.length > before.length && ["3", "5", "7"].every(v => after.includes(v)), `tick step 1 on the pH axis: ${after.join(" ")}`);
     assert.ok(await sp.$eval("#staleBadge", b => b.hidden), "a tick step only redraws");
     await sp.fill("#tickX", ""); await sp.dispatchEvent("#tickX", "change");
-    const [dl] = await Promise.all([t.page.waitForEvent("download"), sp.click("#dlPdf")]);
+    const [dl] = await Promise.all([t.page.waitForEvent("download"), exportItem(sp, "#dlPdf")]);
     const file = await dl.path();
     assert.equal(fs.readFileSync(file).subarray(0, 8).toString("latin1"), "%PDF-1.4");
     assert.match(dl.suggestedFilename(), /\.pdf$/);
@@ -332,31 +334,65 @@ const STEPS = [
     await wait(150);
     assert.equal(await sp.$eval("#plot svg .cross", g => g.getAttribute("visibility")), "hidden");
   }],
-  ["a kept diagram stays in the drawing with broken lines, named by what differs", async t => {
+  ["the diagram is zoomed with the buttons and the wheel, dragged, and shown whole again; the readout is finer", async t => {
+    const sp = await t.spana();
+    const vb = () => sp.$eval("#plot svg", s => s.getAttribute("viewBox").split(/\s+/).map(v => Math.round(+v)));
+    const box = await sp.$eval("#plot svg", s => { const r = s.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+    const fb = await (await sp.frameElement()).boundingBox();
+    const px = fb.x + box.x + box.w * 0.55, py = fb.y + box.y + box.h * 0.5;
+    const whole = await vb();
+    assert.equal(await sp.textContent("#zoomPct"), "100 %");
+    assert.ok(await sp.$eval("#zoomOut", b => b.disabled), "nothing to zoom out of");
+    const digits = async () => { await t.page.mouse.move(px + 1, py); await t.page.mouse.move(px, py); await wait(120); return ((await sp.textContent("#readout")).match(/pH = \d+\.(\d+)/) || [0, ""])[1].length; };
+    const d0 = await digits();
+    for (let i = 0; i < 5; i++) await sp.click("#zoomIn");
+    assert.equal(await sp.textContent("#zoomPct"), "759 %");
+    const z = await vb();
+    assert.ok(Math.abs(z[2] - whole[2] / 7.59) < 2 && Math.abs(z[3] - whole[3] / 7.59) < 2, "a part of the drawing fills the diagram");
+    assert.deepEqual(await sp.$eval("#plot svg", s => { const r = s.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }), [Math.round(box.w), Math.round(box.h)], "the diagram keeps its size");
+    assert.ok(await sp.$eval("#plot svg path[stroke-width]", q => Math.abs(+q.getAttribute("stroke-width") * 7.59 - +q.dataset.w) < 0.05), "the lines keep their width on the screen");
+    assert.equal(await digits(), d0 + 1, "the readout has one more decimal");
+    // a drag moves the part shown
+    await t.page.mouse.move(px, py); await t.page.mouse.down(); await t.page.mouse.move(px - 60, py - 30, { steps: 4 }); await t.page.mouse.up();
+    const moved = await vb();
+    assert.ok(moved[0] > z[0] && moved[1] > z[1], "dragged to the left and upwards: the part shown lies further right and down");
+    // Ctrl + wheel zooms at the pointer; a double click shows the whole diagram
+    await t.page.keyboard.down("Control"); await t.page.mouse.wheel(0, 100); await t.page.keyboard.up("Control");
+    await sp.waitForFunction(() => parseInt(document.getElementById("zoomPct").textContent) < 759);
+    await t.page.mouse.dblclick(px, py);
+    assert.equal(await sp.textContent("#zoomPct"), "100 %");
+    assert.deepEqual(await vb(), whole);
+    assert.ok(await sp.$eval("#plot svg path[stroke-width]", q => q.getAttribute("stroke-width") === q.dataset.w));
+  }],
+  ["Hold: held diagrams stay in the drawing with broken lines, named by what differs, until Hold is clicked again", async t => {
     const sp = await t.spana();
     const made = () => sp.waitForFunction(() => document.getElementById("staleBadge").hidden && !document.getElementById("make").disabled && !document.getElementById("plot").classList.contains("stale"));
     assert.equal(await sp.$$eval("#plot svg path[stroke-dasharray]", p => p.length), 0);
+    assert.equal(await sp.textContent("#keepBtn"), "Hold");
     await sp.click("#keepBtn");
     await sp.waitForSelector("#kept .k");
+    assert.equal(await sp.getAttribute("#keepBtn", "aria-pressed"), "true", "the button stays on");
+    assert.equal(await sp.$("#kept [data-holdadd]"), null, "the diagram shown is held already");
     const cu = '#concTable [data-low="2"]', before = await sp.$eval(cu, e => e.value);
     await sp.fill(cu, "1e-3"); await sp.press(cu, "Tab");
     await sp.click("#make"); await made();
-    assert.ok(await sp.$$eval("#plot svg path[stroke-dasharray]", p => p.length) > 0, "the kept diagram is drawn with broken lines");
+    assert.ok(await sp.$$eval("#plot svg path[stroke-dasharray]", p => p.length) > 0, "the held diagram is drawn with broken lines");
     assert.ok(await sp.$eval("#plot svg clipPath rect", r => +r.getAttribute("width") > 100), "inside the axes");
     const legend = await sp.$$eval("#plot svg .legend text", x => x.map(e => e.textContent));
     assert.deepEqual(legend, ["Cu 2+ total 0.001", "Cu 2+ total " + before]);
     assert.equal(await sp.textContent("#kept .k .nm"), "Cu 2+ total " + before);
-    // a second one, and the PDF has them too
-    await sp.click("#keepBtn");
+    assert.ok(await sp.$("#kept [data-holdadd]"), "the diagram shown can be held too (for live mode)");
+    // while Hold is on, the next "Plot the diagram" holds the diagram that was shown; the PDF has them too
     await sp.fill(cu, "1e-9"); await sp.press(cu, "Tab");
     await sp.click("#make"); await made();
     assert.equal(await sp.$$eval("#plot svg .legend text", x => x.length), 3);
-    const [dl] = await Promise.all([t.page.waitForEvent("download"), sp.click("#dlPdf")]);
+    const [dl] = await Promise.all([t.page.waitForEvent("download"), exportItem(sp, "#dlPdf")]);
     const pdf = require("fs").readFileSync(await dl.path(), "latin1");
     assert.ok(/\] 0 d/.test(pdf) && /re W n/.test(pdf) && pdf.includes("(Cu 2+ total 0.001) Tj"), "broken lines, clipped, with the legend in the PDF");
     await t.shot("21-kept-diagrams");
-    // removed again; the concentration as it was
-    await sp.click('#kept button[data-unkeep="all"]');
+    // Hold clicked again: the held diagrams go; the concentration as it was
+    await sp.click("#keepBtn");
+    assert.equal(await sp.getAttribute("#keepBtn", "aria-pressed"), "false");
     assert.equal(await sp.$$eval("#plot svg path[stroke-dasharray]", p => p.length), 0);
     assert.ok(await sp.$eval("#kept", k => k.hidden));
     await sp.fill(cu, before); await sp.press(cu, "Tab");
@@ -406,7 +442,8 @@ const STEPS = [
   }],
   ["advanced mode: the data file is edited as text, with the errors of the programs", async t => {
     const sp = await t.spana();
-    await sp.click("#editDat");
+    assert.equal(await sp.$("#editDat"), null, "no Edit .dat button above the diagram");
+    await t.menu("File", "Edit the data file as text");
     await sp.waitForFunction(() => document.getElementById("editDlg").open);
     const text = await sp.$eval("#editText", e => e.value);
     assert.match(text, /^Cu\(OH\)2 +, -16\.24 /m);
@@ -434,13 +471,14 @@ const STEPS = [
     await sp.waitForFunction(() => document.getElementById("staleBadge").hidden && !document.getElementById("make").disabled);
     // the same editor from the Chemical system section; unchanged text closes without a question
     await sp.evaluate(() => { document.getElementById("sysPanel").open = true; });
+    assert.equal(await sp.textContent("#editDat2"), "Edit .dat file…");
     await sp.click("#editDat2");
     await sp.waitForFunction(() => document.getElementById("editDlg").open);
     await sp.click("#editCancel");
     await sp.waitForFunction(() => !document.getElementById("editDlg").open);
     // normal mode has no editor
     await t.page.click("#modeNormal");
-    await sp.waitForFunction(() => getComputedStyle(document.getElementById("editDat")).display === "none");
+    await sp.waitForFunction(() => getComputedStyle(document.getElementById("editDat2").closest(".adv-only")).display === "none");
     await t.page.click("#modeAdv");
   }],
   ["the diagram is copied as an image of the chosen size; its plot file opens on its own", async t => {
@@ -449,7 +487,7 @@ const STEPS = [
     const spy = () => { window.copied = []; navigator.clipboard.write = async items => { for (const it of items) { const b = await it.getType("image/png"); const bm = await createImageBitmap(b); window.copied.push([it.types.join(), bm.width, bm.height]); } }; };
     await sp.evaluate(spy); await t.page.evaluate(spy);
     const copied = async () => (await sp.evaluate(() => window.copied)).concat(await t.page.evaluate(() => window.copied));
-    await sp.click("#copyImg");
+    await exportItem(sp, "#copyImg");
     await t.page.waitForFunction(() => /on the clipboard/.test(document.getElementById("sbStatus").textContent));
     let c = await copied();
     assert.equal(c.length, 1); assert.equal(c[0][0], "image/png"); assert.equal(Math.max(c[0][1], c[0][2]), 1600, "1600 pixels by default");
@@ -464,7 +502,7 @@ const STEPS = [
     assert.ok(c.some(x => Math.max(x[1], x[2]) === 800), "the image has the size chosen");
     await sp.click("#styleBtn"); await sp.selectOption("#stPng", "1600"); await sp.click('#styleDlg button[value="close"]');
     // the plot file of the diagram, opened as a file from this computer
-    const [dl] = await Promise.all([t.page.waitForEvent("download"), sp.click("#dlPlt")]);
+    const [dl] = await Promise.all([t.page.waitForEvent("download"), exportItem(sp, "#dlPlt")]);
     const plt = require("fs").readFileSync(await dl.path());
     await t.page.setInputFiles("#openDat", { name: "copper.plt", mimeType: "text/plain", buffer: plt });
     await t.page.waitForFunction(() => document.querySelector("#tabs .tab.active .t").textContent === "copper");
@@ -887,21 +925,26 @@ const STEPS = [
     assert.deepEqual(await sp.evaluate(() => ["settings", "exportBar", "plot"].map(id => getComputedStyle(document.getElementById(id)).display)), ["none", "none", "block"]);
     await t.page.emulateMedia({ media: "screen" });
   }],
-  ["the .csv file has the tables of the kept diagrams after the one of the diagram shown", async t => {
+  ["the .csv file has the tables of the held diagrams after the one of the diagram shown", async t => {
     const sp = await t.spana();
     assert.equal(await t.page.textContent("#tabs .tab.active .t"), "dropped");
     const made = () => sp.waitForFunction(() => document.getElementById("staleBadge").hidden && !document.getElementById("make").disabled && !document.getElementById("plot").classList.contains("stale"));
     await sp.click("#keepBtn");
     await sp.fill('#concTable [data-low="1"]', "1e-4"); await sp.press('#concTable [data-low="1"]', "Tab");
     await sp.click("#make"); await made();
-    const [dl] = await Promise.all([t.page.waitForEvent("download"), sp.click("#dlCsv")]);
+    const [dl] = await Promise.all([t.page.waitForEvent("download"), exportItem(sp, "#dlCsv")]);
     const csv = require("fs").readFileSync(await dl.path(), "utf8");
     assert.ok(csv.startsWith('"===== Diagram shown: Fe 2+ total 1e-4 ====="\n'), csv.slice(0, 80));
-    assert.ok(csv.includes('\n"===== Kept diagram 1: Fe 2+ total 1e-5 ====="\n'));
+    assert.ok(csv.includes('\n"===== Held diagram 1: Fe 2+ total 1e-5 ====="\n'));
     assert.equal(csv.split("TABLE output from program SED").length - 1, 2, "two tables");
     await sp.click('#kept button[data-unkeep="0"]');
-    const [dl2] = await Promise.all([t.page.waitForEvent("download"), sp.click("#dlCsv")]);
-    assert.ok(!/=====/.test(require("fs").readFileSync(await dl2.path(), "utf8")), "the table alone without kept diagrams");
+    const [dl2] = await Promise.all([t.page.waitForEvent("download"), exportItem(sp, "#dlCsv")]);
+    assert.ok(!/=====/.test(require("fs").readFileSync(await dl2.path(), "utf8")), "the table alone without held diagrams");
+    // Hold is still on: the diagram shown is held with the button of the row; Hold off lets it go
+    await sp.click("#kept [data-holdadd]");
+    assert.equal(await sp.$$eval("#kept .k", k => k.length), 1);
+    await sp.click("#keepBtn");
+    assert.ok(await sp.$eval("#kept", k => k.hidden) && (await sp.getAttribute("#keepBtn", "aria-pressed")) === "false");
   }],
   ["a link to a diagram carries the data file and makes the diagram", async t => {
     await t.menu("File");
@@ -946,7 +989,7 @@ const STEPS = [
     await sp.click("#make");
     await sp.waitForFunction(() => !!document.querySelector("#plot svg") && document.getElementById("staleBadge").hidden && !document.getElementById("make").disabled);
     assert.ok(await sp.$eval("#dlCsv", b => b.disabled), "no table of results");
-    const [dl] = await Promise.all([t.page.waitForEvent("download"), sp.click("#dlSvg")]);
+    const [dl] = await Promise.all([t.page.waitForEvent("download"), exportItem(sp, "#dlSvg")]);
     assert.equal(dl.suggestedFilename(), "aluminium what-if.svg");
     // the saved defaults are those of a new tab; "Program defaults" takes them back
     await t.menu("File", "Open an example");
@@ -986,13 +1029,13 @@ const STEPS = [
     await sp.check("#stHeader"); await sp.selectOption("#stPs", "ps");
     await sp.click('#styleDlg button[value="close"]');
     const fs = require("fs");
-    const [d1] = await Promise.all([t.page.waitForEvent("download"), sp.click("#dlPdf")]);
+    const [d1] = await Promise.all([t.page.waitForEvent("download"), exportItem(sp, "#dlPdf")]);
     const pdf = fs.readFileSync(await d1.path(), "latin1");
     assert.ok(pdf.includes("/MediaBox [0 0 841.89 595.28]"), "A4, landscape");
     assert.ok(/q 0\.7500 0 0 0\.7500 28\.35 28\.35 cm/.test(pdf), "75 %, 1 cm from the left and from the bottom");
     assert.match(pdf, /\(02-Fraction diagram {4}\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\) Tj/);
-    assert.equal(await sp.textContent("#dlEps"), "PS");
-    const [d2] = await Promise.all([t.page.waitForEvent("download"), sp.click("#dlEps")]);
+    assert.equal(await sp.textContent("#dlEpsExt"), ".ps");
+    const [d2] = await Promise.all([t.page.waitForEvent("download"), exportItem(sp, "#dlEps")]);
     assert.equal(d2.suggestedFilename(), "02-Fraction diagram.ps");
     assert.match(fs.readFileSync(await d2.path(), "latin1"), /^%!PS-Adobe/);
     await sp.click("#styleBtn");
@@ -1004,7 +1047,7 @@ const STEPS = [
     await sp.click("#styleBtn");
     await sp.click("#stDefault");
     assert.deepEqual(await sp.evaluate(() => ["stPalette", "stWidth", "stPage", "stScale", "stPs"].map(i => document.getElementById(i).value)), ["eqdiagr", "1", "fit", "100", "eps"]);
-    assert.equal(await sp.textContent("#dlEps"), "EPS");
+    assert.equal(await sp.textContent("#dlEpsExt"), ".eps");
     await sp.click('#styleDlg button[value="close"]');
   }],
   ["a data file of one's own: the Windows encoding, a .txt ending, a file that is no data file", async t => {
@@ -1068,6 +1111,30 @@ const STEPS = [
     assert.equal(await bg(db), "rgb(255, 255, 255)");
     await pick("As the computer (light or dark)");
     assert.equal(await db.evaluate(() => document.documentElement.hasAttribute("data-theme")), false);
+  }],
+  ["the borders between the panels are dragged; the widths are remembered, a double click takes them back", async t => {
+    const sp = await t.frame("database.html");       // the Chemical system tab: elements | search
+    const width = () => sp.$eval("div.grid > section", e => Math.round(e.getBoundingClientRect().width));
+    const frameBox = async () => (await t.page.$("#views iframe:not([hidden])")).boundingBox();
+    const w0 = await width(), fr = await frameBox();
+    const h = await sp.$eval(".splitter", e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + 200]; });
+    await t.page.mouse.move(fr.x + h[0], fr.y + h[1]); await t.page.mouse.down();
+    await t.page.mouse.move(fr.x + h[0] + 140, fr.y + h[1], { steps: 4 }); await t.page.mouse.up();
+    assert.equal(await width(), w0 + 140, "the left panel is wider");
+    assert.equal(await sp.evaluate(() => localStorage.getItem("eqdiagr.split.database")), String(w0 + 140));
+    assert.ok(await sp.$eval("div.grid > section:last-child", e => e.getBoundingClientRect().width >= 260), "room is left for the other panel");
+    await sp.dblclick(".splitter");
+    assert.equal(await width(), w0);
+    assert.equal(await sp.evaluate(() => localStorage.getItem("eqdiagr.split.database")), null);
+    // the file list of the app window
+    const side = () => t.page.$eval("#sidebar", e => Math.round(e.getBoundingClientRect().width));
+    const s0 = await side(), sb = await t.page.$eval("#sideSplit", e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + 300]; });
+    await t.page.mouse.move(sb[0], sb[1]); await t.page.mouse.down();
+    await t.page.mouse.move(sb[0] + 80, sb[1], { steps: 4 }); await t.page.mouse.up();
+    assert.equal(await side(), s0 + 80, "the file list is wider");
+    assert.equal(await t.page.evaluate(() => localStorage.getItem("eqdiagr.sideWidth")), String(s0 + 80));
+    await t.page.dblclick("#sideSplit");
+    assert.equal(await side(), s0);
   }],
   ["at phone width the file list is a drawer", async t => {
     await t.page.setViewportSize({ width: 390, height: 844 });

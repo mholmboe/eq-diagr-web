@@ -27,6 +27,12 @@
   let stored = null, dirty = false;
   // the diagrams kept for comparison (see "kept diagrams" below): {plt, snap, name}
   let overlays = [];
+  // the zoom of the diagram on the screen (see "zoom" below). k: the
+  // magnification; x, y: the upper left corner of the part shown, as fractions
+  // of the whole drawing; base: the viewBox of the whole drawing
+  const zoom = { k: 1, x: 0, y: 0, base: "" }, ZOOM_MAX = 32;
+  // "Hold" is on: the diagram shown is held when the next one is plotted
+  let holding = false;
   // live mode: the frame of the drawings of this file so far (diagram.js plotModel)
   let frameMemo = {};
   // log K of each reaction when the file was opened (to mark and undo changes)
@@ -64,7 +70,7 @@
       return false;
     }
     document.documentElement.classList.remove("plotonly");
-    overlays = []; frameMemo = {};
+    overlays = []; holding = false; frameMemo = {};
     fileName = name.replace(/\.(dat|txt)$/i, "") || "diagram";
     $("fileName").textContent = fileName + ".dat";
     if (window.EqView) EqView.setTitle(fileName);
@@ -81,9 +87,10 @@
     last = null; lastRun = null; $("readout").hidden = true; drawKept();
     ["dlSvg", "dlPng", "dlPdf", "dlEps", "dlPlt", "dlCsv", "copyImg", "fullBtn"].forEach(id => $(id).disabled = true);
     $("plot").innerHTML = `<div class="empty">Click <b>Plot the diagram</b> to draw the diagram of this file.</div>`;
+    zoom.base = ""; applyZoom();                 // (the diagram of another file starts whole)
     updateStale();
     status("", "Choose the diagram and the concentrations, then click \"Plot the diagram\".");
-    ["saveMy", "dlDat", "editDat"].forEach(id => $(id).disabled = false);
+    ["saveMy", "dlDat", "editDat2"].forEach(id => $(id).disabled = false);
     checkConcs();
     return true;
   }
@@ -107,11 +114,11 @@
     $("fileName").textContent = name; $("fileNote").textContent = "";
     if (window.EqView) EqView.setTitle(fileName);
     document.documentElement.classList.add("plotonly");
-    overlays = [];
+    overlays = []; holding = false;
     last = { name: fileName, plt: text, csv: "", ext: "csv" }; lastRun = null;
     $("csv").textContent = ""; showLog("");
     ["dlSvg", "dlPng", "dlPdf", "dlEps", "dlPlt", "copyImg", "fullBtn"].forEach(id => $(id).disabled = false);
-    ["dlCsv", "dlDat", "editDat", "saveMy"].forEach(id => $(id).disabled = true);
+    ["dlCsv", "dlDat", "editDat2", "saveMy"].forEach(id => $(id).disabled = true);
     showPlot(); updateStale(); updateMake();
     status("ok", `Plot file ${name}: the drawing only, without its data file.`);
     return true;
@@ -772,12 +779,15 @@
     const ext = tableExt(), outputs = [`${base}.plt`].concat(t === 0 ? [] : [`${base}.${ext}`]);
     lastRun = runSignature();
     const snap = snapshot();
+    // Hold: the diagram shown stays in the drawing under the new one (not for
+    // the runs of live mode, which would fill the drawing while a slider moves)
+    const dropped = holding && !quiet && holdShown() === "dropped";
     const r = await engine.run(program, [`-d=${base}.dat`, ...args()], { files: { [`${base}.dat`]: dat }, outputs });
     setBusy(false);
     const ms = Math.round(performance.now() - t0), info = r.info || {};
     lastMs = ms;
     last = { name: outName(), plt: r.files[`${base}.plt`] || "", csv: r.files[`${base}.${ext}`] || "", ext, snap };
-    $("dlCsv").textContent = "." + ext;
+    $("dlCsvExt").textContent = "." + ext;
     showLog(r.log || r.error);
     $("csv").textContent = last.csv;
     ["dlSvg", "dlPng", "dlPdf", "dlEps", "dlPlt", "copyImg", "fullBtn"].forEach(id => $(id).disabled = !last.plt);
@@ -785,7 +795,8 @@
     if (r.stopped) status("fail", "Stopped.");
     else if (r.ok && last.plt) status("ok", `${program === "sed" ? "SED" : "Predom"}: ${(info.points || 0).toLocaleString("en")} equilibrium calculations in ${ms} ms` +
                                      (info.failed ? `; ${info.failed} failed (see the messages)` : "") +
-                                     (saved ? `; the data file is saved in this browser as ${saved}${K_NOTE()}` : ""));
+                                     (saved ? `; the data file is saved in this browser as ${saved}${K_NOTE()}` : "") +
+                                     (dropped ? `; ${KEEP_MAX} diagrams are held, so the oldest was let go` : ""));
     else { status("fail", "The diagram was not made; see the messages below."); if (!quiet) $("logDetails").open = true; }
     showPlot(); updateStale();
     // on a narrow screen the diagram is below the settings: bring it into view
@@ -854,11 +865,14 @@
     if (again) scheduleLive();
   }
 
-  // ---------------------------------------------------------------- kept diagrams
-  // "Keep" puts the diagram shown under the following ones, with broken
+  // ---------------------------------------------------------------- held diagrams
+  // "Hold" keeps the diagram shown under the following ones, with broken
   // lines, to see what a change does (what if the concentration is ten times
-  // higher, a solid is left out, a log K is changed). Up to six are kept, for
-  // this tab only. Each is named by what differs from the diagram shown.
+  // higher, a solid is left out, a log K is changed). The button stays on
+  // until it is clicked again: while it is on, each "Plot the diagram" holds
+  // the diagram that was shown; turning it off lets the held diagrams go. Up
+  // to six are held, for this tab only, each named by what differs from the
+  // diagram shown.
   const KEEP_MAX = typeof OVERLAY_MAX === "number" ? OVERLAY_MAX : 6;
   // the settings a diagram was made with
   function snapshot() {
@@ -900,8 +914,8 @@
     return out;
   }
   const short = list => list.length > 4 ? list.slice(0, 4).join("; ") + "; …" : list.join("; ");
-  const keptLabel = (o, k) => o.name || (last && last.snap && o.snap ? short(differs(o.snap, last.snap)) || "the same settings" : `kept ${k + 1}`);
-  // the diagram shown, by what differs from the kept ones
+  const keptLabel = (o, k) => o.name || (last && last.snap && o.snap ? short(differs(o.snap, last.snap)) || "the same settings" : `held ${k + 1}`);
+  // the diagram shown, by what differs from the held ones
   function nowLabel() {
     if (!last || !last.snap) return "this diagram";
     const all = [];
@@ -910,28 +924,43 @@
   }
   function drawKept() {
     const box = $("kept");
-    $("keepBtn").disabled = !(last && last.plt) || overlays.length >= KEEP_MAX;
-    box.hidden = !overlays.length;
-    if (!overlays.length) { box.innerHTML = ""; return; }
+    const btn = $("keepBtn"), shown = !!(last && last.plt);
+    btn.disabled = !shown && !holding;
+    btn.setAttribute("aria-pressed", holding ? "true" : "false");
+    // (in live mode nothing is held by itself: the diagram shown is added with this button)
+    const canAdd = holding && shown && !overlays.some(o => o.plt === last.plt);
+    box.hidden = !overlays.length && !canAdd;
+    if (box.hidden) { box.innerHTML = ""; return; }
     const sample = k => `<svg width="34" height="8" viewBox="0 0 170 40" aria-hidden="true"><path d="M0 20H170" stroke="currentColor" stroke-width="7" fill="none" stroke-dasharray="${OVERLAY_DASH[k % OVERLAY_DASH.length].join(" ")}"/></svg>`;
-    box.innerHTML = `<span>Kept for comparison:</span>` + overlays.map((o, k) =>
+    box.innerHTML = (overlays.length ? `<span>Held for comparison:</span>` : "") + overlays.map((o, k) =>
       `<span class="k">${sample(k)}<button type="button" class="nm" data-rename="${k}" title="Click to give this diagram a name of your own">${esc(keptLabel(o, k))}</button>` +
       `<button type="button" class="rm" data-unkeep="${k}" title="Remove this diagram from the drawing" aria-label="Remove">×</button></span>`).join("") +
+      (canAdd ? `<button type="button" data-holdadd title="Hold the diagram shown too, with the ones held already">Hold this one too</button>` : "") +
       (overlays.length > 1 ? `<button type="button" data-unkeep="all">Remove all</button>` : "");
   }
-  function keep() {
-    if (!last || !last.plt) return;
-    if (overlays.length >= KEEP_MAX) { status("fail", `At most ${KEEP_MAX} diagrams are kept; remove one first.`); return; }
-    if (overlays.some(o => o.plt === last.plt)) { status("", "This diagram is kept already; change a setting and plot the diagram again."); return; }
+  // The diagram shown joins the held ones: false when there is none or it is
+  // held already, "dropped" when the oldest had to go to make room.
+  function holdShown() {
+    if (!last || !last.plt || overlays.some(o => o.plt === last.plt)) return false;
+    const full = overlays.length >= KEEP_MAX;
+    if (full) overlays.shift();
     overlays.push({ plt: last.plt, snap: last.snap || null, name: "", csv: last.csv || "" });
-    showPlot();
-    status("ok", `The diagram is kept (${overlays.length} of ${KEEP_MAX}). Change a setting and plot the diagram again to compare; the kept one is drawn with broken lines.`);
+    return full ? "dropped" : true;
   }
+  function setHold(on) {
+    holding = !!on;
+    if (holding) holdShown(); else overlays = [];
+    showPlot();
+    status(holding ? "ok" : "", holding
+      ? "Hold is on: the diagram is held. Change a setting and plot the diagram again to compare; held diagrams are drawn with broken lines. Click Hold again to let them go."
+      : "Hold is off: the held diagrams are removed from the drawing.");
+  }
+  const keep = () => { if ((last && last.plt) || holding) setHold(!holding); };
   // The table of results to download: that of the diagram shown and, when
   // diagrams are kept, their tables after it, each under a comment line with
   // the name of the legend (in the comment characters of the table).
   function tableText() {
-    const kept = overlays.map((o, k) => [`Kept diagram ${k + 1}: ${keptLabel(o, k)}`, o.csv]).filter(x => x[1]);
+    const kept = overlays.map((o, k) => [`Held diagram ${k + 1}: ${keptLabel(o, k)}`, o.csv]).filter(x => x[1]);
     if (!kept.length) return last.csv;
     const cs = adv() ? $("tblCs").value : '"', ce = adv() ? $("tblCe").value : '"';
     const block = ([label, csv]) => `${cs}===== ${label.replace(/"/g, "'")} =====${ce}\n${csv.replace(/\s+$/, "")}\n`;
@@ -945,10 +974,96 @@
   function showPlot() {
     drawKept();
     const plot = $("plot");
-    if (!last || !last.plt) { plot.innerHTML = `<div class="empty">No diagram was made; see the messages below.</div>`; $("readout").hidden = true; return; }
+    if (!last || !last.plt) { plot.innerHTML = `<div class="empty">No diagram was made; see the messages below.</div>`; $("readout").hidden = true; applyZoom(); return; }
     plot.innerHTML = pltToSvg(last.plt, currentStyle()) || `<div class="empty">The plot file is empty.</div>`;
     setupReadout();
+    applyZoom();
   }
+
+  // ---------------------------------------------------------------- zoom
+  // The diagram on the screen can be magnified, to read values off it more
+  // exactly: the buttons − and + above it, Ctrl or ⌘ with the mouse wheel (or
+  // a pinch on a trackpad) at the pointer, a drag to move the zoomed diagram,
+  // and a click on the percentage or a double click for the whole diagram.
+  // The lines keep their width on the screen. The exported files are made
+  // from the plot file and always show the whole diagram.
+  function applyZoom() {
+    const svg = $("plot").querySelector("svg");
+    for (const id of ["zoomOut", "zoomPct", "zoomIn"]) $(id).disabled = !svg;
+    if (!svg) { $("zoomPct").textContent = "100 %"; return; }
+    if (!svg.dataset.base) svg.dataset.base = svg.getAttribute("viewBox");
+    // another drawing (other proportions): the whole of it
+    if (svg.dataset.base !== zoom.base) { zoom.base = svg.dataset.base; zoom.k = 1; zoom.x = zoom.y = 0; }
+    const [bx, by, bw, bh] = zoom.base.split(/[\s,]+/).map(Number);
+    zoom.k = Math.min(Math.max(zoom.k, 1), ZOOM_MAX);
+    if (zoom.k < 1.02) zoom.k = 1;
+    zoom.x = Math.min(Math.max(zoom.x, 0), 1 - 1 / zoom.k); zoom.y = Math.min(Math.max(zoom.y, 0), 1 - 1 / zoom.k);
+    svg.setAttribute("viewBox", zoom.k === 1 ? zoom.base : `${bx + zoom.x * bw} ${by + zoom.y * bh} ${bw / zoom.k} ${bh / zoom.k}`);
+    svg.classList.toggle("zoomed", zoom.k > 1);
+    // the lines as wide on the screen as in the whole diagram
+    if (zoom.k > 1 || svg.dataset.thin) {
+      svg.dataset.thin = "1";
+      svg.querySelectorAll("path[stroke-width]").forEach(q => {
+        if (!q.dataset.w) q.dataset.w = q.getAttribute("stroke-width");
+        q.setAttribute("stroke-width", +(q.dataset.w / zoom.k).toFixed(3));
+      });
+    }
+    $("zoomPct").textContent = Math.round(zoom.k * 100) + " %";
+    $("zoomOut").disabled = $("zoomPct").disabled = zoom.k === 1;
+    $("zoomIn").disabled = zoom.k >= ZOOM_MAX;
+  }
+  // magnified by a factor about a point of the screen (without one: the middle of the part shown)
+  function zoomBy(factor, clientX, clientY) {
+    const svg = $("plot").querySelector("svg");
+    if (!svg || !zoom.base) return;
+    const [bx, by, bw, bh] = zoom.base.split(/[\s,]+/).map(Number);
+    const vx = bx + zoom.x * bw, vy = by + zoom.y * bh, vw = bw / zoom.k, vh = bh / zoom.k;
+    let px = vx + vw / 2, py = vy + vh / 2;
+    const m = clientX === undefined ? null : svg.getScreenCTM();
+    if (m) { const p = new DOMPoint(clientX, clientY).matrixTransform(m.inverse()); px = p.x; py = p.y; }
+    const k = Math.min(Math.max(zoom.k * factor, 1), ZOOM_MAX);
+    // the point stays where it is on the screen
+    zoom.x = (px - (px - vx) / vw * (bw / k) - bx) / bw;
+    zoom.y = (py - (py - vy) / vh * (bh / k) - by) / bh;
+    zoom.k = k;
+    applyZoom();
+  }
+  const zoomReset = () => { zoom.k = 1; zoom.x = zoom.y = 0; applyZoom(); };
+  $("zoomIn").addEventListener("click", () => zoomBy(1.5));
+  $("zoomOut").addEventListener("click", () => zoomBy(1 / 1.5));
+  $("zoomPct").addEventListener("click", zoomReset);
+  $("plot").addEventListener("wheel", e => {
+    if (!(e.ctrlKey || e.metaKey) || !$("plot").querySelector("svg")) return;
+    e.preventDefault();
+    zoomBy(Math.exp(-Math.max(-50, Math.min(50, e.deltaY)) * 0.006), e.clientX, e.clientY);
+  }, { passive: false });
+  $("plot").addEventListener("dblclick", e => { if (zoom.k > 1) { e.preventDefault(); zoomReset(); } });
+  // a drag moves the zoomed diagram
+  let pan = null;
+  $("plot").addEventListener("pointerdown", e => {
+    const svg = e.target.closest && e.target.closest("svg");
+    if (!svg || zoom.k === 1 || e.button) return;
+    const m = svg.getScreenCTM();
+    if (!m) return;
+    pan = { id: e.pointerId, x: e.clientX, y: e.clientY, zx: zoom.x, zy: zoom.y, a: m.a, d: m.d, moved: false };
+    try { $("plot").setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  $("plot").addEventListener("pointermove", e => {
+    if (!pan || e.pointerId !== pan.id) return;
+    const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+    if (!pan.moved && Math.abs(dx) + Math.abs(dy) < 3) return;
+    pan.moved = true; $("plot").classList.add("panning");
+    const [, , bw, bh] = zoom.base.split(/[\s,]+/).map(Number);
+    zoom.x = pan.zx - dx / pan.a / bw; zoom.y = pan.zy - dy / pan.d / bh;
+    applyZoom();
+  });
+  for (const ev of ["pointerup", "pointercancel"]) $("plot").addEventListener(ev, e => {
+    if (pan && e.pointerId === pan.id) { pan = null; $("plot").classList.remove("panning"); }
+  });
+  // printed: the whole diagram
+  let zoomPrint = null;
+  window.addEventListener("beforeprint", () => { if (zoom.k > 1) { zoomPrint = { k: zoom.k, x: zoom.x, y: zoom.y }; zoomReset(); } });
+  window.addEventListener("afterprint", () => { if (zoomPrint) { Object.assign(zoom, zoomPrint); zoomPrint = null; applyZoom(); } });
 
   // Reading values off the diagram: the pointer (or a touch) inside the axes
   // shows its coordinates, in the units of the axes, under the diagram, with
@@ -1004,7 +1119,8 @@
     svg.appendChild(g);
     // decimals that resolve about 1/400 of the axis
     const dec = span => Math.max(0, Math.min(6, Math.ceil(-Math.log10(Math.abs(span) / 400))));
-    const dx = dec(A.xHigh - A.xLow), dy = dec(A.yHigh - A.yLow);
+    // (finer when the diagram is zoomed, since a step of the pointer is then a smaller step of the axis)
+    const decX = () => dec((A.xHigh - A.xLow) / zoom.k), decY = () => dec((A.yHigh - A.yLow) / zoom.k);
     const fmt = (v, d) => v.toFixed(d).replace(/^-0(\.0*)?$/, "0$1").replace("-", "−");
     const hide = () => { g.setAttribute("visibility", "hidden"); out.innerHTML = idle; };
     const at = e => {
@@ -1013,7 +1129,7 @@
       const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
       const fx = (p.x - A.x0) / A.xLen, fy = (-p.y - A.y0) / A.yLen;
       if (fx < 0 || fx > 1 || fy < 0 || fy > 1) { hide(); return; }
-      const x = A.xLow + fx * (A.xHigh - A.xLow), y = A.yLow + fy * (A.yHigh - A.yLow);
+      const x = A.xLow + fx * (A.xHigh - A.xLow), y = A.yLow + fy * (A.yHigh - A.yLow), dx = decX(), dy = decY();
       out.innerHTML = `${A.xTitle || "x"} = ${fmt(x, dx)} &emsp; ${A.yTitle || "y"} = ${fmt(y, dy)}` +
         (T ? `<span class="at">At this ${A.xTitle || "x"}: ${speciesAt(x, dy) || "no species in the range of the Y-axis"}</span>` : "");
       const set = (l, x1, y1, x2, y2) => { l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2); };
@@ -1212,7 +1328,7 @@
     const pens = plotPalette(Object.assign({}, st, { palette: "custom" }));
     $("stPens").querySelectorAll("input").forEach((el, i) => { el.value = (st.colors && pens[i]) || PALETTE[i]; });
     for (const id of ["stOrient", "stLeft", "stBottom"]) $(id).disabled = st.pdfPage === "fit";
-    $("dlEps").textContent = st.psKind === "ps" ? "PS" : "EPS";
+    $("dlEpsExt").textContent = st.psKind === "ps" ? ".ps" : ".eps";
   }
   function styleChanged() {
     const st = {};
@@ -1258,6 +1374,49 @@
   $("stColorsReset").addEventListener("click", () => { $("stPens").querySelectorAll("input").forEach((el, i) => { el.value = PALETTE[i]; }); styleChanged(); });
   $("stDefault").addEventListener("click", () => { setPlotStyle({}); drawStyleForm(); if (last && last.plt) showPlot(); });
   window.addEventListener("storage", e => { if (e.key === PLOT_STYLE_KEY && last && last.plt) { showPlot(); drawStyleForm(); } });
+  // The tables of components and reactions are at most 300 px high, and the
+  // corner of one can be dragged to another height. The limit is lifted when
+  // the pointer comes over a table (not every browser reports the press on
+  // the corner itself): the table then has its present height as a height of
+  // its own, which the drag changes. A table that was not dragged goes back
+  // to its natural height when its rows change.
+  function freeHeight(s) {
+    if (s.style.maxHeight === "none") return;
+    s.style.height = s.offsetHeight + "px"; s.style.maxHeight = "none"; s.dataset.auto = s.style.height;
+  }
+  for (const ev of ["pointerover", "pointerdown", "mousedown"]) document.addEventListener(ev, e => {
+    const s = e.target.closest && e.target.closest(".scroll");
+    if (s) freeHeight(s);
+  }, true);
+  document.querySelectorAll(".scroll").forEach(s => new MutationObserver(() => {
+    if (s.style.maxHeight === "none" && s.style.height === s.dataset.auto) { s.style.height = ""; s.style.maxHeight = ""; }
+  }).observe(s, { childList: true, subtree: true }));
+  // ---------------------------------------------------------------- the Export menu
+  // One button for the figure (copy, SVG, PNG, PDF, and in advanced mode
+  // PostScript and the plot file) and for the data (table, data file).
+  const expWrap = $("expWrap"), expBtn = $("exportBtn");
+  const expItems = () => [...$("expMenu").querySelectorAll("button")].filter(b => !b.disabled && b.offsetParent !== null);
+  function setExport(open) {
+    expWrap.classList.toggle("open", !!open);
+    expBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  expBtn.addEventListener("click", () => setExport(!expWrap.classList.contains("open")));
+  $("expMenu").addEventListener("click", e => { if (e.target.closest("button")) setExport(false); });
+  document.addEventListener("pointerdown", e => { if (!expWrap.contains(e.target)) setExport(false); });
+  window.addEventListener("blur", () => setExport(false));          // a click outside this tab (the menus of the app)
+  expWrap.addEventListener("keydown", e => {
+    if (!expWrap.classList.contains("open")) {
+      if (e.key === "ArrowDown" && e.target === expBtn) { e.preventDefault(); setExport(true); const it = expItems(); if (it[0]) it[0].focus(); }
+      return;
+    }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setExport(false); expBtn.focus(); return; }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    const it = expItems(), at = it.indexOf(document.activeElement);
+    if (!it.length) return;
+    const to = e.key === "Home" ? 0 : e.key === "End" ? it.length - 1 : e.key === "ArrowDown" ? (at + 1) % it.length : (at <= 0 ? it.length - 1 : at - 1);
+    it[to].focus();
+  });
   $("dlPng").addEventListener("click", png);
   $("copyImg").addEventListener("click", copyImage);
   $("keepBtn").addEventListener("click", keep);
@@ -1273,9 +1432,13 @@
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.unkeep !== undefined) { unkeep(b.dataset.unkeep); return; }
+    if (b.dataset.holdadd !== undefined) {
+      if (holdShown() === "dropped") status("", `${KEEP_MAX} diagrams are held, so the oldest was let go.`);
+      showPlot(); return;
+    }
     if (b.dataset.rename !== undefined) {
       const o = overlays[+b.dataset.rename];
-      const name = await EqDialog.prompt("Name of this kept diagram in the legend (empty: what differs from the diagram shown):", o.name || keptLabel(o, +b.dataset.rename));
+      const name = await EqDialog.prompt("Name of this held diagram in the legend (empty: what differs from the diagram shown):", o.name || keptLabel(o, +b.dataset.rename));
       if (name !== null) { o.name = name.trim().slice(0, 80); showPlot(); }
     }
   });
@@ -1285,8 +1448,7 @@
   $("dlPlt").addEventListener("click", () => download(last.plt, last.name + ".plt", "text/plain"));
   $("dlCsv").addEventListener("click", () => download(tableText(), `${last.name}.${last.ext}`, last.ext === "csv" ? "text/csv" : "text/plain"));
   $("dlDat").addEventListener("click", async () => { if (await applyForm()) download(dat, fileName + ".dat", "text/plain"); });
-  $("editDat").addEventListener("click", openEdit);
-  $("editDat2").addEventListener("click", openEdit);   // the same, in the Chemical system section
+  $("editDat2").addEventListener("click", openEdit);   // in the Chemical system section (advanced mode)
   $("editApply").addEventListener("click", applyEdit);
   $("editCancel").addEventListener("click", cancelEdit);
   $("editDlg").addEventListener("cancel", e => { e.preventDefault(); cancelEdit(); });
@@ -1472,12 +1634,13 @@
 
   // ---------------------------------------------------------------- in the app window (app-view.js)
   if (window.EqView) {
+    EqView.holding = () => holding;
     Object.assign(EqView.commands, {
-      make: "make", stop: { can: () => busy, run: () => engine.stop() }, dat: "dlDat", editDat: "editDat",
+      make: "make", stop: { can: () => busy, run: () => engine.stop() }, dat: "dlDat", editDat: "editDat2",
       // the "Save in browser" button is not shown in the app (File menu instead)
       saveMy: { can: () => !!dat && !busy, run: saveMy },
       svg: "dlSvg", png: "dlPng", pdf: "dlPdf", eps: "dlEps", plt: "dlPlt", table: "dlCsv", plotStyle: openStyle, copyImg: "copyImg", keep: "keepBtn",
-      unkeep: { can: () => overlays.length > 0, run: () => unkeep("all") },
+      unkeep: { can: () => holding || overlays.length > 0, run: () => setHold(false) },
       print: { can: () => !!(last && last.plt), run: () => window.print() },
       messages: () => { $("logDetails").open = true; $("logDetails").scrollIntoView({ block: "nearest" }); }
     });

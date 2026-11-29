@@ -295,6 +295,35 @@
   const closeDrawer = () => document.body.classList.remove("sideopen");
   $("sideToggle").addEventListener("click", toggleSidebar);
   if (store.get(SIDE_KEY) === "0") document.body.classList.add("noside");
+  // The border of the file list can be dragged; the width is remembered. A
+  // double click, or the Home key, takes back the width from the start.
+  (function () {
+    const KEY = "eqdiagr.sideWidth", MIN = 140, handle = $("sideSplit"), side = $("sidebar");
+    const max = () => Math.max(MIN, Math.min(480, Math.round(innerWidth * 0.5)));
+    const apply = w => { if (w) document.documentElement.style.setProperty("--side-w", Math.round(Math.min(Math.max(w, MIN), max())) + "px"); else document.documentElement.style.removeProperty("--side-w"); };
+    const save = () => store.set(KEY, String(Math.round(side.getBoundingClientRect().width)));
+    const reset = () => { try { localStorage.removeItem(KEY); } catch (e) {} apply(null); };
+    let drag = null;
+    handle.addEventListener("pointerdown", e => {
+      if (e.button) return;
+      e.preventDefault(); handle.focus();
+      try { handle.setPointerCapture(e.pointerId); } catch (x) {}       // (the pointer then also reports over the views, which are frames)
+      drag = { x: e.clientX, w: side.getBoundingClientRect().width };
+      document.body.classList.add("sidesplitting");
+    });
+    handle.addEventListener("pointermove", e => { if (drag) apply(drag.w + e.clientX - drag.x); });
+    const end = () => { if (!drag) return; drag = null; document.body.classList.remove("sidesplitting"); save(); };
+    handle.addEventListener("pointerup", end); handle.addEventListener("pointercancel", end);
+    handle.addEventListener("dblclick", reset);
+    handle.addEventListener("keydown", e => {
+      if (e.key === "Home") { e.preventDefault(); reset(); return; }
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault(); e.stopPropagation();
+      apply(side.getBoundingClientRect().width + (e.key === "ArrowLeft" ? -16 : 16)); save();
+    });
+    const w = parseFloat(store.get(KEY));
+    if (w >= MIN) apply(w);
+  })();
 
   // ---------------------------------------------------------------- normal and advanced mode
   function setAdvanced(on) {
@@ -342,8 +371,8 @@
       { label: "Plot the diagram", cmd: "make", key: MOD + "Enter" },
       { label: "Stop the calculation", cmd: "stop" },
       "-",
-      { label: "Keep the diagram for comparison", cmd: "keep" },
-      { label: "Remove the kept diagrams", cmd: "unkeep" },
+      { label: "Hold the diagram for comparison", cmd: "keep", check: () => { const v = view(active); return !!(v && v.holding && v.holding()); } },
+      { label: "Remove the held diagrams", cmd: "unkeep" },
       "-",
       { label: "Search the database", act: () => chem("search"), can: () => { const v = view(find("chem")); return v && v.can("search"); } },
       { label: "Create a diagram of the search result", act: () => chem("toDiagram"), can: () => { const v = view(find("chem")); return v && v.can("toDiagram"); } }

@@ -86,6 +86,66 @@
       send();
     }
   });
+  // The border between the two columns of a view (settings | diagram,
+  // elements | search, contents | help page) can be dragged, to give a table
+  // or the diagram more room. The width is remembered for each kind of view;
+  // a double click, or the Home key, takes back the width from the start.
+  document.addEventListener("DOMContentLoaded", () => {
+    const grid = document.querySelector("div.grid, div.help");
+    if (!grid || grid.children.length < 2) return;
+    const first = grid.firstElementChild, second = first.nextElementSibling;
+    const KEY = "eqdiagr.split." + (location.pathname.split("/").pop() || "view").replace(/\.html$/, "");
+    const MIN = 240, REST = 260;                 // the least width of the left column, and what is left for the right one
+    const handle = document.createElement("div");
+    handle.className = "splitter"; handle.tabIndex = 0;
+    handle.setAttribute("role", "separator"); handle.setAttribute("aria-orientation", "vertical");
+    handle.setAttribute("aria-label", "Width of the left panel");
+    handle.title = "Drag to change the width of the panels; double-click for the width from the start";
+    document.body.appendChild(handle);
+    function apply(w) {
+      if (w) { root.style.setProperty("--split-w", Math.round(w) + "px"); root.classList.add("split-set"); }
+      else { root.style.removeProperty("--split-w"); root.classList.remove("split-set"); }
+      place();
+    }
+    // the handle lies on the border, as high as the columns; none while there is one column only
+    function place() {
+      const a = first.getBoundingClientRect(), b = second.getBoundingClientRect(), g = grid.getBoundingClientRect();
+      const two = a.width > 0 && b.width > 0 && b.left >= a.right - 1 && matchMedia("(min-width: 701px)").matches;
+      handle.hidden = !two;
+      if (!two) return;
+      handle.style.left = (a.right + b.left) / 2 + "px"; handle.style.top = g.top + "px"; handle.style.height = g.height + "px";
+      handle.setAttribute("aria-valuenow", Math.round(a.width));
+    }
+    const clamp = w => Math.min(Math.max(w, MIN), Math.max(MIN, grid.getBoundingClientRect().width - REST));
+    const save = () => { try { localStorage.setItem(KEY, String(Math.round(first.getBoundingClientRect().width))); } catch (e) {} };
+    const reset = () => { try { localStorage.removeItem(KEY); } catch (e) {} apply(null); };
+    let drag = null;
+    handle.addEventListener("pointerdown", e => {
+      if (e.button) return;
+      e.preventDefault(); handle.focus();
+      try { handle.setPointerCapture(e.pointerId); } catch (x) {}
+      drag = { x: e.clientX, w: first.getBoundingClientRect().width };
+      root.classList.add("splitting");
+    });
+    handle.addEventListener("pointermove", e => { if (drag) apply(clamp(drag.w + e.clientX - drag.x)); });
+    const end = () => { if (!drag) return; drag = null; root.classList.remove("splitting"); save(); };
+    handle.addEventListener("pointerup", end); handle.addEventListener("pointercancel", end);
+    handle.addEventListener("dblclick", reset);
+    handle.addEventListener("keydown", e => {
+      if (e.key === "Home") { e.preventDefault(); reset(); return; }
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault(); e.stopPropagation();
+      apply(clamp(first.getBoundingClientRect().width + (e.key === "ArrowLeft" ? -16 : 16))); save();
+    });
+    let w = null;
+    try { w = parseFloat(localStorage.getItem(KEY)); } catch (e) {}
+    apply(w >= MIN ? w : null);
+    // (placed in the next frame: a change made inside the observer's own call is reported as an error by WebKit)
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(place)); ro.observe(grid); ro.observe(first); }
+    window.addEventListener("resize", place);
+    // (a view in a tab that is not shown has no size: placed when the tab is shown)
+    new MutationObserver(place).observe(root, { attributes: true, attributeFilter: ["class"] });
+  });
   // the view alone on the screen, without the menus, tabs and status bar of the app
   EqView.setFull = on => { if (app.fullView) app.fullView(!!on); };
   // keyboard shortcuts of the app also work while the focus is in the view
