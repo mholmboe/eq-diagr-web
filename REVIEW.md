@@ -712,3 +712,5 @@ Limits, stated in the help: a diagram with some constants corrected and others n
 
 Also on request: the sections of the diagram tab are in the order Diagram, Concentrations, Chemical system, Options. The screenshots in `review/` are from before these changes.
 
+Changed on request (2026-11-30): the temperature field of the Options shows the temperature of the data file, or 25 °C when the file has none, in place of an empty field with a placeholder. A value moved to 0 with the slider of live mode had looked like a default. The argument "-t" is given to the programs only when the field differs from the temperature of the file, or the file has none, so the diagrams are as before; a link does not carry a temperature that is that of the file.
+

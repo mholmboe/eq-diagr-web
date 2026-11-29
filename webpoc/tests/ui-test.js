@@ -167,6 +167,8 @@ const STEPS = [
     sp = await t.spana();
     await sp.waitForFunction(() => getComputedStyle(document.getElementById("dlEps")).display !== "none");
     assert.ok(await sp.$eval("#nsteps", e => e.offsetParent !== null || getComputedStyle(e.closest(".adv-only")).display !== "none"));
+    // the temperature field shows the temperature of the data file, not an empty field
+    assert.equal(await sp.inputValue("#temp"), "25");
     // the note at the temperature says what it changes, with the temperature of the data file
     assert.match(await sp.$eval("#tempNote", n => getComputedStyle(n).display === "none" ? "" : n.textContent), /does not change the log K values, which are those of the data file \(25 °C\)/);
     assert.ok(await sp.$eval("#staleBadge", b => b.hidden), "switching to advanced mode does not make the plot stale");
@@ -1048,7 +1050,7 @@ const STEPS = [
     assert.ok(!(await sp.$eval("#staleBadge", b => b.hidden)), "the diagram shown is no longer that of the settings");
     // values of an address are not trusted: only known options, numbers, choices of the lists and ticks
     assert.ok(await sp.evaluate(() => EqView.applyLinkOptions({ nsteps: "1e400x", ionic: "<b>1</b>", model: "99", temp: "25; DROP", aqu: "yes", height: "2", other: 1 })));
-    assert.deepEqual(await sp.evaluate(() => ["nsteps", "ionic", "model", "temp", "height"].map(i => document.getElementById(i).value).concat(document.getElementById("aqu").checked)), ["", "", "", "", "2", false]);
+    assert.deepEqual(await sp.evaluate(() => ["nsteps", "ionic", "model", "temp", "height"].map(i => document.getElementById(i).value).concat(document.getElementById("aqu").checked)), ["", "", "", "25", "2", false]);
     assert.equal(await sp.textContent("#linkText"), "Options from the link: text height 2.");
     await sp.click("#linkDrop");
     await sp.click("#make"); await made(sp);

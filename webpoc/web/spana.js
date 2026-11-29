@@ -40,6 +40,10 @@
   // "options of a link" below): they are used also in normal mode, where the
   // options of advanced mode are otherwise those of the programs.
   let linked = new Set();
+  // the temperature of the data file, and 25 C when the file has none; the
+  // value the program last put in the temperature field of the Options
+  const fileTemp = () => model && isFinite(model.temperature) ? +model.temperature : 25;
+  let tempAuto = "";
   // "Hold" is on: the diagram shown is held when the next one is plotted
   let holding = false;
   // live mode: the frame of the drawings of this file so far (diagram.js plotModel)
@@ -80,6 +84,7 @@
     }
     document.documentElement.classList.remove("plotonly");
     overlays = []; holding = false; frameMemo = {}; kOrder = [];
+    $("temp").value = "";                         // (set to the temperature of this file by reload)
     if (linked.size) dropLinkOptions(true);       // (the options of a link belonged to the file it brought)
     fileName = name.replace(/\.(dat|txt)$/i, "") || "diagram";
     $("fileName").textContent = fileName + ".dat";
@@ -147,7 +152,12 @@
       Eh: model.diagram.Eh, title: model.diagram.title || "",
       concs: model.concs.map(c => ({ hur: c.hur, cLow: c.cLow, cHigh: c.cHigh }))
     };
-    if (!$("temp").value) $("temp").placeholder = `${model.temperature} (file)`;
+    // The temperature of the calculation: the field shows the one of the data
+    // file (25 when the file has none) until another one is given. A value put
+    // there by the program follows the file; one given by the user stays.
+    const tf = $("temp");
+    if (!tf.value.trim() || tf.value === tempAuto) { tf.value = String(fileTemp()); tempAuto = tf.value; }
+    tf.placeholder = String(fileTemp());
     $("tempFile").textContent = isFinite(model.temperature) ? ` (${model.temperature} °C)` : "";
     syncOptSlides();
     drawSystem(); drawDiagramForm(); drawConcs();
@@ -759,7 +769,9 @@
     // (and the options that came with a link to the diagram)
     const t = form.plotType, a = [], A = adv(), v = id => used(id) ? $(id).value.trim() : "";
     if (v("nsteps")) a.push(`-n=${v("nsteps")}`);
-    if (v("temp")) a.push(`-t=${v("temp")}`);
+    // (the temperature of the file is the one the programs use without "-t"; a file without
+    // a temperature needs it for the activity coefficients)
+    if (v("temp") && !(isFinite(model.temperature) && parseFloat(v("temp")) === +model.temperature)) a.push(`-t=${v("temp")}`);
     if (v("ionic")) a.push(`-i=${v("ionic")}`);
     if (v("model")) a.push(`-m=${v("model")}`);
     if (v("tol")) a.push(`-tol=${v("tol")}`);
@@ -819,7 +831,7 @@
   const TDB = ["/tdb/Reactions.db"];
   const tcorrOn = () => !!model && used("tcorr") && $("tcorr").checked;
   // the temperature of the calculation: that of the Options, or of the file
-  const runTemp = () => { const v = used("temp") ? parseFloat($("temp").value) : NaN; return isFinite(v) ? v : +model.temperature; };
+  const runTemp = () => { const v = used("temp") ? parseFloat($("temp").value) : NaN; return isFinite(v) ? v : fileTemp(); };
   let tdbFile = null;
   async function tdbReady() {
     if (!tdbFile) tdbFile = (async () => {
@@ -837,8 +849,8 @@
   // the correction is off), or {fail: why} when the correction is on and cannot be made
   async function correctedDat() {
     if (!tcorrOn()) return { dat, info: null };
-    const t = runTemp(), tRef = +model.temperature;
-    if (!isFinite(t) || !isFinite(tRef)) return { fail: "the temperature correction needs a temperature, and the data file has none." };
+    const t = runTemp(), tRef = fileTemp();       // (a file without a temperature is taken to be at 25 C)
+    if (!isFinite(t)) return { fail: "the temperature correction needs a temperature in the Options." };
     if (t === tRef) return { dat, info: { ok: true, t, tRef, rows: [], uncorrected: [] } };
     if (!(await tdbReady())) return { fail: "the eq-diagr database, which has the temperature data for the correction, could not be loaded. Untick the temperature correction, or try again." };
     const r = await TempCorr.shifts(engine, { databases: TDB, model, t, tRef });
@@ -855,7 +867,7 @@
     const box = $("tcorrNote"), on = tcorrOn(), badge = $("tcorrBadge");
     box.hidden = !on;
     // (in the bar that stays in view: the temperature the constants are, or will be, changed to)
-    badge.hidden = !on || !!fail || (!!model && runTemp() === +model.temperature);
+    badge.hidden = !on || !!fail || (!!model && runTemp() === fileTemp());
     if (on) badge.textContent = `log K at ${info && info.t !== undefined ? info.t : runTemp()} °C`;
     if (!on) return;
     const fmt = v => round(v, 3).toFixed(3).replace("-", "\u2212");
@@ -1797,7 +1809,12 @@
   // the browser back. Nothing of this is stored: it holds for the tab.
   const LINK_IDS = ["nsteps", "temp", "ionic", "model", "tol", "tolA", "units", "notation", "height", "thr", "aqu", "ph", "rev", "tcorr"];
   const optDefault = id => id in PROGRAM_DEFAULTS ? PROGRAM_DEFAULTS[id] : ($(id).type === "checkbox" ? false : "");
-  const optValue = id => { const v = fieldValue($(id)); return typeof v === "string" ? v.trim() : v; };
+  // (the temperature of the file in the field is "no temperature given")
+  const optValue = id => {
+    const v = fieldValue($(id));
+    if (typeof v !== "string") return v;
+    return id === "temp" && v.trim() !== "" && parseFloat(v) === fileTemp() ? "" : v.trim();
+  };
   function linkOptions() {
     const o = {};
     for (const id of LINK_IDS) { const v = used(id) ? optValue(id) : optDefault(id); if (v !== optDefault(id)) o[id] = v; }
@@ -1816,6 +1833,7 @@
       else if ((typeof x === "string" || typeof x === "number") && String(x).trim().length <= 24 && NUMBER.test(String(x).trim())) v = String(x).trim();
       if (el.type === "checkbox") el.checked = v; else el.value = v;
     }
+    if (!$("temp").value) { $("temp").value = String(fileTemp()); tempAuto = $("temp").value; }
     syncOptSlides(); drawLinkNote();
     if (model) { drawTcorr(null); checkConcs(); drawConcs(); updateStale(); }
     return true;
@@ -1841,7 +1859,7 @@
   // the options of this browser again: the saved defaults, or those of the programs
   function dropLinkOptions(quiet) {
     linked = new Set();
-    setFields(PROGRAM_DEFAULTS); $("temp").value = ""; $("tcorr").checked = false;
+    setFields(PROGRAM_DEFAULTS); $("temp").value = model ? String(fileTemp()) : ""; tempAuto = $("temp").value; $("tcorr").checked = false;
     try { setFields(JSON.parse(localStorage.getItem(DEF_KEY) || "{}") || {}); } catch (e) {}
     syncOptSlides(); drawLinkNote();
     if (model) drawTcorr(null);
