@@ -101,7 +101,22 @@ search. Without an ionic strength, and without Eh on an axis, this temperature t
 diagram but the text above it. (The programs write concentrations as molar, for example mM, between 0 and
 45&nbsp;&deg;C, and as molal otherwise.) For a diagram at another temperature, search the database at that
 temperature, which needs a database with enthalpy data such as the eq-diagr database; see
-<a href="DB_Temperature.htm">temperature</a>.</td></tr>
+<a href="DB_Temperature.htm">temperature</a>. Or tick the temperature correction below.</td></tr>
+<tr id="TCorr"><td><b>Temperature correction: log&nbsp;<i>K</i> at this temperature</b></td><td>when ticked, the diagram is made
+with the constants of the data file changed to the temperature above. For each reaction the change of
+log&nbsp;<i>K</i> from the temperature of the file is taken from the eq-diagr database, which has the enthalpy and
+often the heat capacity of the reaction: the van't Hoff equation, with a constant heat capacity where the database
+gives one. The change is added to the constant of the file, so a constant from another database, or one you have
+changed, keeps its value at the temperature of the file. While the correction is on, a marked line above the
+settings says so, for how many reactions, and names the reactions that are left as they are: those without
+temperature data in the database, and those the database does not have as that reaction.
+<span class="ui">The constants used</span> in the same line lists both values of each reaction, and
+<span class="ui">log K at &hellip; &deg;C</span> beside <span class="ui">Plot the diagram</span> shows that it is
+on. Files whose components were exchanged, for example CO<sub>2</sub>(g) for CO<sub>3</sub><sup>2&minus;</sup>,
+are handled. The data file is not changed: the table of reactions, the saved and the exported file have the
+constants of the file. A diagram with some constants corrected and others not is not consistent, so look at the
+list before you trust it; the correction is an approximation that is best near 25&nbsp;&deg;C. The desktop programs
+do not have this option.</td></tr>
 <tr><td><b>Activity coefficients</b></td><td>the model: Davies, SIT or simplified HKF (the default). See
 <a href="SP_Act_Coeff_Models.htm">activity coefficient models</a>. With the SIT model the ionic strength must be
 calculated (&minus;1): a fixed one is refused. The SIT coefficients are those of the file

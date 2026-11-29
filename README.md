@@ -58,7 +58,10 @@ A link is a copy: what a student changes stays in that student's browser, and a 
 
 ## Where the results differ from the desktop release 0.4.0
 
-In one case, on purpose. The desktop release 0.4.0 (and the KTH package 0.4.0) does not apply a fixed ionic strength with the Davies and HKF models: the diagram is labelled with the ionic strength but calculated at I = 0. The web version applies it, as the desktop versions before 0.4.0 did (`patches/0003`; the account is in `docs/DEVELOPMENT.md`). Without an ionic strength, and with a calculated one (−1), the results are those of the desktop.
+In two cases, on purpose; the account of both is in `docs/DEVELOPMENT.md`.
+
+- **A fixed ionic strength.** The desktop release 0.4.0 (and the KTH package 0.4.0) does not apply a fixed ionic strength with the Davies and HKF models: the diagram is labelled with the ionic strength but calculated at I = 0. The web version applies it, as the desktop versions before 0.4.0 did (`patches/0003`). Without an ionic strength, and with a calculated one (−1), the results are those of the desktop.
+- **A database search at another temperature than 25 °C.** For a reaction that the search rewrites through a redox reaction (a formate complex searched with carbonate and the electron, a U(VI) species searched with U⁴⁺), and that has an enthalpy but no heat capacity, the desktop 0.4.0 gives a log *K* that is wrong by tens of units. The web version gives the value that follows from the enthalpies (`patches/0004`). At 25 °C the results are those of the desktop.
 
 ## Reporting problems
 
@@ -85,6 +88,7 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 - **Output**: one Export menu with SVG, PNG, PDF, EPS, the plot file, the table of results and the data file; printing; and a link that carries the data file, the options of the calculation and the database (see "Sharing with a class").
 - **Colours** of the program: as the computer, light, dark, or "original" after the desktop programs. The borders between the panels can be dragged.
 - **What if:** with Hold on, up to six earlier diagrams stay in the drawing with broken lines, named by what differs; in live mode the concentrations, the log *K* values, the ionic strength and the temperature have sliders.
+- **Temperature correction** (advanced mode): the diagram can be made with the log *K* of the data file changed to another temperature, with the enthalpy and heat capacity data of the eq-diagr database (the van't Hoff equation with a constant heat capacity). A marked line says that the correction is on and names the reactions it could not correct.
 - **pKa or log K:** the constants of the reactions are shown as the accumulated log *K* of the data file or as the stepwise pKa or pKb of each acid, and can be changed in either form.
 - **Phones:** the elements as large buttons, explanations on tap, and the diagram in full screen.
 - **Plot files and images:** a plot file (`.plt`) opens on its own; the diagram is copied to the clipboard as an image; the PNG size is chosen in the diagram style.
@@ -101,7 +105,7 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 | `webpoc/build-web.sh` | rebuilds `engine.js`; needs the eq-diagr sources with the patches in `patches/` and the TeaVM 0.14.1 jars (both git-ignored) |
 | `webpoc/help-web/`, `webpoc/make_help.py` | help pages for the web app, and the script that overlays them on the upstream help |
 | `webpoc/tests/` | engine tests, example tests and the UI test |
-| `patches/` | the changes to upstream eq-diagr: two that separate the calculations from the Swing windows, and one that applies a fixed ionic strength again |
+| `patches/` | the changes to upstream eq-diagr: two that separate the calculations from the Swing windows, one that applies a fixed ionic strength again, and one for the database search at other temperatures |
 | `APP_OVERVIEW.md` | a detailed description of the app for a reviewer: architecture, menus, state, tests, known issues |
 | `REVIEW.md` | review feedback: what was done in each batch, deviations and open questions |
 | `eq-diagr-review.md`, `eq-diagr-split-proposal.md` | engineering notes and the proposal for upstream |
@@ -112,7 +116,7 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 node webpoc/tests/test-engine.js
 ```
 
-235 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
+245 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
 
 ```bash
 node webpoc/tests/test-examples.js
@@ -128,7 +132,7 @@ npm install && npm run install-browsers
 npm run test:ui
 ```
 
-43 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
+44 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
 
 ## Documentation
 

@@ -78,6 +78,17 @@
   #fileName { font-weight: 600; }
   #linkNote { margin: var(--space-3) 0 0; }
   #tempNote { margin: var(--space-4) 0 0; }
+  /* the temperature correction is on: a marked line above the settings, so that it is not overlooked */
+  #tcorrNote { margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-4); border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 0 6px 6px 0; }
+  #tcorrNote[hidden] { display: none; }
+  #tcorrNote p { margin: 0; }
+  #tcorrNote .on { font-weight: 600; color: var(--fg); }
+  #tcorrNote details { margin-top: var(--space-2); }
+  #tcorrNote summary { font-size: var(--text-sm); font-weight: 400; }
+  #tcorrTable td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  #tcorrBox { margin-top: var(--space-4); }
+  .tbadge { font-size: var(--text-sm); font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 10px; padding: 1px var(--space-4); white-space: nowrap; }
+  .tbadge[hidden] { display: none; }
   #linkNote button { font-size: var(--text-sm); font-weight: 400; padding: 1px var(--space-4); margin-left: var(--space-2); }
   .row.tight { margin-top: var(--space-4); gap: var(--space-4); }
   .hidden { display: none !important; }
@@ -228,33 +239,18 @@
       </div>
       <p class="note" style="margin:6px 0 0">File: <span id="fileName">none</span> <span id="fileNote"></span></p>
       <!-- the options that came with a link to this diagram (spana.js, "options of a link") -->
+      <!-- the temperature correction of log K is on (spana.js, "temperature correction"): shown in both modes -->
+      <div class="note" id="tcorrNote" hidden><p><span class="on">Temperature correction on.</span> <span id="tcorrText"></span></p>
+        <details id="tcorrVals"><summary>The constants used</summary><div class="scroll"><table class="grid" id="tcorrTable"></table></div></details></div>
       <p class="note" id="linkNote" hidden><span id="linkText"></span> <button type="button" id="linkDrop" title="Use the options of this browser in place of those of the link: your saved defaults, or those of the programs">Use my own options</button></p>
       <div id="makebarTop" aria-hidden="true"></div>
       <div class="row makebar" id="makebar">
         <button id="make" class="primary cta" disabled>Plot the diagram</button>
         <label class="check" title="The diagram is plotted again when a setting changes; sliders are shown for the fixed concentrations, the log K values (the Chemical system section is opened) and the ionic strength"><input type="checkbox" id="live"> Live</label>
         <button id="stop" hidden>Stop</button>
+        <!-- the temperature correction of log K is on: in the bar that stays in view (spana.js drawTcorr) -->
+        <span id="tcorrBadge" class="tbadge" hidden title="The diagram is made with log K changed to this temperature; see the line above the settings. Untick the temperature correction in the Options to switch it off."></span>
       </div>
-
-      <details class="panel" id="sysPanel">
-        <summary>Chemical system</summary>
-        <p class="note" id="sysSummary"></p>
-        <label>Components</label>
-        <div class="scroll"><table class="grid" id="compTable"></table></div>
-        <label>Reactions <span class="note">(log <i>K</i> can be edited; switched-off reactions are kept in the file with a "*")</span></label>
-        <div class="row tight kmode" style="margin-top:2px">
-          <label for="kMode">Constants shown as</label>
-          <select id="kMode" title="Accumulated: log K of the formation of each species from the components, as in the data file. Stepwise: the pKa of each step of an acid (H3PO4, H2PO4−, HPO4 2−), pKa = −log Ka, which is the difference between two accumulated values; or the pKb of the base of each step, pKb = pKw − pKa.">
-            <option value="cum">accumulated log K</option><option value="step">stepwise pKa</option><option value="stepb">stepwise pKb</option></select>
-        </div>
-        <div class="scroll"><table class="grid" id="specTable"></table></div>
-        <div class="row tight adv-only">
-          <button id="mergeBtn" type="button">Merge with another data file…</button>
-          <button id="editDat2" type="button" disabled title="Edit the text of the data file">Edit .dat file…</button>
-          <button id="delOff" type="button" hidden title="Remove the reactions that are switched off from the data file">Delete the unticked reactions…</button>
-          <input id="mergeFile" type="file" accept=".dat,.txt" hidden>
-        </div>
-      </details>
 
       <details class="panel" open>
         <summary>Diagram</summary>
@@ -278,8 +274,28 @@
         <summary>Concentrations</summary>
         <p class="note" title="For H⁺ give the pH, for e⁻ the pe (or Eh in volts), for a gas log P, and for the other components the total concentration or the log activity.">Total concentrations in mol/kg. The component of an axis must be varied.</p>
         <table class="grid" id="concTable"></table>
-        <p class="note live-only">Live mode has more sliders: each log <i>K</i> under Chemical system, and the ionic strength under Options.</p>
+        <p class="note live-only">Live mode has more sliders: each log <i>K</i> under Chemical system below, and the ionic strength under Options.</p>
         <p class="warn" id="concWarn"></p>
+      </details>
+
+      <details class="panel" id="sysPanel">
+        <summary>Chemical system</summary>
+        <p class="note" id="sysSummary"></p>
+        <label>Components</label>
+        <div class="scroll"><table class="grid" id="compTable"></table></div>
+        <label>Reactions <span class="note">(log <i>K</i> can be edited; switched-off reactions are kept in the file with a "*")</span></label>
+        <div class="row tight kmode" style="margin-top:2px">
+          <label for="kMode">Constants shown as</label>
+          <select id="kMode" title="Accumulated: log K of the formation of each species from the components, as in the data file. Stepwise: the pKa of each step of an acid (H3PO4, H2PO4−, HPO4 2−), pKa = −log Ka, which is the difference between two accumulated values; or the pKb of the base of each step, pKb = pKw − pKa.">
+            <option value="cum">accumulated log K</option><option value="step">stepwise pKa</option><option value="stepb">stepwise pKb</option></select>
+        </div>
+        <div class="scroll"><table class="grid" id="specTable"></table></div>
+        <div class="row tight adv-only">
+          <button id="mergeBtn" type="button">Merge with another data file…</button>
+          <button id="editDat2" type="button" disabled title="Edit the text of the data file">Edit .dat file…</button>
+          <button id="delOff" type="button" hidden title="Remove the reactions that are switched off from the data file">Delete the unticked reactions…</button>
+          <input id="mergeFile" type="file" accept=".dat,.txt" hidden>
+        </div>
       </details>
 
       <details class="panel">
@@ -292,7 +308,8 @@
             <input type="range" class="optslide" data-for="ionic" min="0" max="1" step="0.01" aria-label="Ionic strength"></div>
         </div>
         <!-- (always there in advanced mode, so that nothing moves: what the temperature does and does not change) -->
-        <p class="note adv-only" id="tempNote">The temperature changes the activity coefficients (when an ionic strength is given) and the Eh scale. It does not change the log <i>K</i> values, which are those of the data file<span id="tempFile"></span>: for another temperature, search the database at that temperature in the Chemical system tab.</p>
+        <p class="note adv-only" id="tempNote">The temperature changes the activity coefficients (when an ionic strength is given) and the Eh scale. It does not change the log <i>K</i> values, which are those of the data file<span id="tempFile"></span>, unless the correction below is ticked.</p>
+        <label class="check adv-only" id="tcorrBox" title="The log K of each reaction is changed from the temperature of the data file to the temperature given here, with the enthalpy and heat capacity of the reaction in the eq-diagr database (the van't Hoff equation with a constant heat capacity). Reactions the database has no temperature data for keep their value and are named above the settings. The data file itself is not changed."><input id="tcorr" type="checkbox"> <span>Temperature correction: log <i>K</i> at this temperature</span></label>
         <div class="two adv-only">
           <div><label for="model">Activity coefficients</label>
             <select id="model"><option value="">default (HKF)</option><option value="0">Davies</option><option value="1">SIT</option><option value="2">simplified HKF</option></select></div>
@@ -471,6 +488,7 @@
 <script src="diagram.js"></script>
 <script src="dialogs.js"></script>
 <script src="textfile.js"></script>
+<script src="tempcorr.js"></script>
 <script src="spana.js"></script>
 </body>
 </html>

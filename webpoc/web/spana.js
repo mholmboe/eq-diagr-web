@@ -94,7 +94,7 @@
     savedDat = dat; setDirty(false);
     await loadTicks();
     // no diagram yet for this file
-    last = null; lastRun = null; $("readout").hidden = true; drawKept();
+    last = null; lastRun = null; $("readout").hidden = true; drawKept(); drawTcorr(null);
     ["dlSvg", "dlPng", "dlPdf", "dlEps", "dlPlt", "dlCsv", "copyImg", "fullBtn"].forEach(id => $(id).disabled = true);
     $("plot").innerHTML = `<div class="empty">Click <b>Plot the diagram</b> to draw the diagram of this file.</div>`;
     zoom.base = ""; applyZoom();                 // (the diagram of another file starts whole)
@@ -806,6 +806,83 @@
     return ok;
   }
 
+  // ---------------------------------------------------------------- temperature correction
+  // "Temperature correction: log K at this temperature" (Options, advanced
+  // mode; also set by a link): the diagram is made with the constants of the
+  // data file changed to the temperature of the Options. The shifts come from
+  // the eq-diagr database, which has an enthalpy and often a heat capacity for
+  // each reaction (tempcorr.js); the database is fetched and written to the
+  // engine of this tab the first time. The data file is not changed: what is
+  // shown in the table of reactions, saved, exported and shared is the file
+  // at its own temperature. A line above the settings says that the
+  // correction is on, for how many reactions, and names those left as they are.
+  const TDB = ["/tdb/Reactions.db"];
+  const tcorrOn = () => !!model && used("tcorr") && $("tcorr").checked;
+  // the temperature of the calculation: that of the Options, or of the file
+  const runTemp = () => { const v = used("temp") ? parseFloat($("temp").value) : NaN; return isFinite(v) ? v : +model.temperature; };
+  let tdbFile = null;
+  async function tdbReady() {
+    if (!tdbFile) tdbFile = (async () => {
+      try {
+        const [db, elb] = await Promise.all(["Reactions.db", "Reactions.elb"].map(async n => { const f = await fetch("data/release/" + n); if (!f.ok) throw new Error(n); return f.arrayBuffer(); }));
+        const w = await engine.writeFiles({ "/tdb/Reactions.db": db, "/tdb/Reactions.elb": elb }, { persist: true });
+        return !!w.ok;
+      } catch (e) { return false; }
+    })();
+    const ok = await tdbFile;
+    if (!ok) tdbFile = null;
+    return ok;
+  }
+  // the data file for the run: {dat, info} (info: the answer of TempCorr.shifts, null when
+  // the correction is off), or {fail: why} when the correction is on and cannot be made
+  async function correctedDat() {
+    if (!tcorrOn()) return { dat, info: null };
+    const t = runTemp(), tRef = +model.temperature;
+    if (!isFinite(t) || !isFinite(tRef)) return { fail: "the temperature correction needs a temperature, and the data file has none." };
+    if (t === tRef) return { dat, info: { ok: true, t, tRef, rows: [], uncorrected: [] } };
+    if (!(await tdbReady())) return { fail: "the eq-diagr database, which has the temperature data for the correction, could not be loaded. Untick the temperature correction, or try again." };
+    const r = await TempCorr.shifts(engine, { databases: TDB, model, t, tRef });
+    if (!r.ok) return { fail: "the temperature correction could not be calculated (" + String(r.error || "unknown error").replace(/\s+/g, " ").slice(0, 160) + ")." };
+    const list = r.rows.filter(x => x.shift !== 0).map(x => `species[${x.k}].logK=${round(x.to, 4)}`);
+    if (!list.length) return { dat, info: r };
+    const w = await engine.datSet(dat, list);
+    if (!w.ok) return { fail: "the corrected constants could not be written to the data file of the run." };
+    return { dat: w.dat, info: r };
+  }
+  // The line above the settings. info: of the diagram shown (null: none made with the
+  // correction yet); fail: why the correction could not be made.
+  function drawTcorr(info, fail) {
+    const box = $("tcorrNote"), on = tcorrOn(), badge = $("tcorrBadge");
+    box.hidden = !on;
+    // (in the bar that stays in view: the temperature the constants are, or will be, changed to)
+    badge.hidden = !on || !!fail || (!!model && runTemp() === +model.temperature);
+    if (on) badge.textContent = `log K at ${info && info.t !== undefined ? info.t : runTemp()} °C`;
+    if (!on) return;
+    const fmt = v => round(v, 3).toFixed(3).replace("-", "\u2212");
+    let text, rows = [];
+    if (fail) text = "Not applied: " + fail;
+    else if (!info) text = `The diagram shown was made without it. ${live() ? "It is being made again." : "Plot the diagram to apply it."}`;
+    else if (info.t === info.tRef) text = `The temperature is that of the data file (${info.tRef} °C), so nothing is changed: give another temperature in the Options.`;
+    else {
+      const n = info.rows.length, all = n + info.uncorrected.length;
+      const noData = info.uncorrected.filter(u => u.why === "data").map(u => u.name), noDb = info.uncorrected.filter(u => u.why !== "data").map(u => u.name);
+      const few = l => l.length > 8 ? l.slice(0, 8).join(", ") + ` and ${l.length - 8} more` : l.join(", ");
+      text = `log K at ${info.t} °C for ${n} of ${all} reactions (the file is at ${info.tRef} °C), with the enthalpy data of the eq-diagr database.` +
+        (noData.length ? ` Left at ${info.tRef} °C, no temperature data: ${few(noData)}.` : "") +
+        (noDb.length ? ` Left at ${info.tRef} °C, not in the database as this reaction: ${few(noDb)}.` : "") +
+        (all && !n ? " The diagram is that of the file." : "");
+      rows = info.rows.map(x => [x.name, fmt(x.logK), fmt(x.to), (x.shift >= 0 ? "+" : "\u2212") + Math.abs(round(x.shift, 3)).toFixed(3)])
+        .concat(info.uncorrected.map(u => [u.name, fmt(model.species.find(s => s.name.trim().replace(/^\*/, "") === u.name).logK), "not corrected", ""]));
+    }
+    $("tcorrText").textContent = text;
+    $("tcorrVals").hidden = !rows.length;
+    $("tcorrTable").innerHTML = rows.length ? `<tr><th>Reaction product</th><th>log K, file</th><th>log K, ${info.t} °C</th><th>change</th></tr>` +
+      rows.map(r => `<tr><td class="name">${esc(r[0])}</td><td class="num">${r[1]}</td><td class="num">${esc(r[2])}</td><td class="num">${r[3]}</td></tr>`).join("") : "";
+  }
+  $("tcorr").addEventListener("change", () => { if (model) drawTcorr(tcorrOn() && last && last.tcorr ? last.tcorr : null); });
+  $("temp").addEventListener("change", () => { if (model && tcorrOn()) drawTcorr(last && last.tcorr && last.tcorr.t === runTemp() ? last.tcorr : null); });
+  document.addEventListener("eqmode", () => { if (model) drawTcorr(last && last.tcorr ? last.tcorr : null); });
+
   // quiet: a run of the live mode, which makes the diagram again without
   // saving the file (it is saved when the changes stop), without "Calculating…"
   // and without moving the page
@@ -830,12 +907,16 @@
     // Hold: the diagram shown stays in the drawing under the new one (not for
     // the runs of live mode, which would fill the drawing while a slider moves)
     const dropped = holding && !quiet && holdShown() === "dropped";
+    // the temperature correction of log K: the run is made with the corrected constants
+    const corr = await correctedDat();
+    if (corr.fail) { setBusy(false); lastRun = null; drawTcorr(null, corr.fail); status("fail", "The diagram was not made: " + corr.fail); return; }
     if (!(await sitReady())) { setBusy(false); lastRun = null; status("fail", "The coefficients of the SIT model (SIT-coefficients.dta) could not be loaded, so the diagram was not made. Choose another model for the activity coefficients, or try again."); return; }
-    const r = await engine.run(program, [`-d=${base}.dat`, ...args()], { files: { [`${base}.dat`]: dat }, outputs });
+    const r = await engine.run(program, [`-d=${base}.dat`, ...args()], { files: { [`${base}.dat`]: corr.dat }, outputs });
     setBusy(false);
     const ms = Math.round(performance.now() - t0), info = r.info || {};
     lastMs = ms;
-    last = { name: outName(), plt: r.files[`${base}.plt`] || "", csv: r.files[`${base}.${ext}`] || "", ext, snap };
+    last = { name: outName(), plt: r.files[`${base}.plt`] || "", csv: r.files[`${base}.${ext}`] || "", ext, snap, tcorr: corr.info };
+    drawTcorr(corr.info);
     $("dlCsvExt").textContent = "." + ext;
     showLog(r.log || r.error);
     $("csv").textContent = last.csv;
@@ -855,6 +936,7 @@
     else if (r.ok && last.plt) status("ok", `${program === "sed" ? "SED" : "Predom"}: ${(info.points || 0).toLocaleString("en")} equilibrium calculations in ${ms} ms` +
                                      (info.failed ? `; ${info.failed} failed (see the messages)` : "") +
                                      (saved ? `; the data file is saved in this browser as ${saved}${K_NOTE()}` : "") +
+                                     (corr.info && corr.info.t !== corr.info.tRef ? `; temperature correction: log K at ${corr.info.t} °C for ${corr.info.rows.length} of ${corr.info.rows.length + corr.info.uncorrected.length} reactions` : "") +
                                      (dropped ? `; ${KEEP_MAX} diagrams are held, so the oldest was let go` : ""));
     else { status("fail", "The diagram was not made; see the messages below."); if (!quiet) $("logDetails").open = true; }
     showPlot(); updateStale();
@@ -913,7 +995,7 @@
   let lastRun = null;
   // (the mode is not part of it: args() already leaves out the advanced options
   // in normal mode, so switching modes with default options changes nothing)
-  const runSignature = () => model ? JSON.stringify([dat, form, args()]) : null;
+  const runSignature = () => model ? JSON.stringify([dat, form, args(), tcorrOn()]) : null;
   function updateStale() {
     const sig = runSignature();
     const stale = !!(last && last.plt && lastRun !== null && sig !== lastRun);
@@ -938,6 +1020,7 @@
     if (!model || !form) return null;
     const opts = {};
     for (const a of args()) { const m = /^-([a-z]+)[=:]?(.*)$/i.exec(a); if (m && !/^tbl/.test(m[1])) opts[m[1]] = m[2]; }
+    if (tcorrOn()) opts.tk = "1";             // (the temperature correction of log K)
     return {
       type: form.plotType,
       concs: model.components.map((c, i) => {
@@ -954,7 +1037,8 @@
   }
   // what a has that b has not: the differing settings, as a's values
   const OPT_TEXT = { i: v => `I = ${v === "-1" ? "calculated" : v || 0}`, t: v => v ? `t = ${v} °C` : "t of the file", n: v => `${v || 50} steps`,
-                     m: v => `activity model ${["Davies", "SIT", "HKF"][+v] || "default"}`, aqu: () => "aqueous species only" };
+                     m: v => `activity model ${["Davies", "SIT", "HKF"][+v] || "default"}`, aqu: () => "aqueous species only",
+                     tk: v => v ? "with temperature correction" : "without temperature correction" };
   function differs(a, b) {
     if (!a || !b) return [];
     const out = [];
@@ -1711,7 +1795,7 @@
   // link to the values of the programs, and they are used also in normal
   // mode. A note above the settings names them and can put the options of
   // the browser back. Nothing of this is stored: it holds for the tab.
-  const LINK_IDS = ["nsteps", "temp", "ionic", "model", "tol", "tolA", "units", "notation", "height", "thr", "aqu", "ph", "rev"];
+  const LINK_IDS = ["nsteps", "temp", "ionic", "model", "tol", "tolA", "units", "notation", "height", "thr", "aqu", "ph", "rev", "tcorr"];
   const optDefault = id => id in PROGRAM_DEFAULTS ? PROGRAM_DEFAULTS[id] : ($(id).type === "checkbox" ? false : "");
   const optValue = id => { const v = fieldValue($(id)); return typeof v === "string" ? v.trim() : v; };
   function linkOptions() {
@@ -1733,7 +1817,7 @@
       if (el.type === "checkbox") el.checked = v; else el.value = v;
     }
     syncOptSlides(); drawLinkNote();
-    if (model) { checkConcs(); drawConcs(); updateStale(); }
+    if (model) { drawTcorr(null); checkConcs(); drawConcs(); updateStale(); }
     return true;
   }
   const choice = id => { const el = $(id); return (el.options[el.selectedIndex] || {}).textContent || el.value; };
@@ -1741,7 +1825,8 @@
     nsteps: v => `${v} steps`, temp: v => `t = ${v} °C`, ionic: v => v === "-1" ? "ionic strength calculated" : `ionic strength ${v}`,
     model: () => `activity coefficients: ${choice("model")}`, tol: v => `tolerance ${v}`, tolA: v => `tolerance of the activity coefficients ${v}`,
     units: () => `concentration units: ${choice("units")}`, notation: () => `notation: ${choice("notation")}`, height: v => `text height ${v}`,
-    thr: v => `fraction threshold ${v}`, aqu: () => "aqueous species only", ph: () => "neutral pH line", rev: () => "reversed axes allowed" };
+    thr: v => `fraction threshold ${v}`, aqu: () => "aqueous species only", ph: () => "neutral pH line", rev: () => "reversed axes allowed",
+    tcorr: () => "temperature correction of log K" };
   // what the link set, as long as it is so; nothing when it set nothing that differs from the options of this browser
   function drawLinkNote() {
     const note = $("linkNote");
@@ -1756,9 +1841,10 @@
   // the options of this browser again: the saved defaults, or those of the programs
   function dropLinkOptions(quiet) {
     linked = new Set();
-    setFields(PROGRAM_DEFAULTS); $("temp").value = "";
+    setFields(PROGRAM_DEFAULTS); $("temp").value = ""; $("tcorr").checked = false;
     try { setFields(JSON.parse(localStorage.getItem(DEF_KEY) || "{}") || {}); } catch (e) {}
     syncOptSlides(); drawLinkNote();
+    if (model) drawTcorr(null);
     if (quiet !== true && model) { checkConcs(); drawConcs(); updateStale(); status("", "The options are those of this browser again."); }
   }
   $("linkDrop").addEventListener("click", () => dropLinkOptions());

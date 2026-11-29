@@ -15089,7 +15089,7 @@ var main;
         return var_4;
     },
     d_DBSearch_searchComplexes = (var$0, var$1, var$2) => {
-        let var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, $$je;
+        let var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, $$je;
         if (var$1 === null) {
             lc_MsgExceptn_exception($rt_s(1269));
             $rt_throw(d_DBSearch$SearchException__init_0());
@@ -15367,15 +15367,15 @@ var main;
                             var$11 = jl_Math_min(var$2.$reactionComp.$size(), var$2.$reactionCoef.$size());
                             var$12 = 0;
                             while (var$12 < var$11) {
-                                var$8 = var$2.$reactionComp.$get(var$12);
-                                if (var$8 !== null && var$8.$length() > 0) {
+                                var$3 = var$2.$reactionComp.$get(var$12);
+                                if (var$3 !== null && var$3.$length() > 0) {
                                     var$13 = (var$2.$reactionCoef.$get(var$12)).$doubleValue();
-                                    if (lc_Util_isProton(var$8))
+                                    if (lc_Util_isProton(var$3))
                                         var$10 = var$13;
                                     var$7 = 0;
                                     q: {
                                         while (var$7 < var$0.$rRedox.$size()) {
-                                            if (lc_Util_nameCompare((var$0.$rRedox.$get(var$7)).$name0, var$8))
+                                            if (lc_Util_nameCompare((var$0.$rRedox.$get(var$7)).$name0, var$3))
                                                 break q;
                                             var$7 = var$7 + 1 | 0;
                                         }
@@ -15383,50 +15383,55 @@ var main;
                                     }
                                     if (var$7 > (-1)) {
                                         var$4 = 1;
-                                        var$14 = var$0.$rRedox.$get(var$7);
-                                        var$2.$constant = var$2.$constant + var$13 * var$14.$constant;
+                                        var$9 = var$0.$rRedox.$get(var$7);
+                                        var$2.$constant = var$2.$constant + var$13 * var$9.$constant;
+                                        var$6 = var$2.$a0.data.length > 2 && var$2.$a0.data[2] !== (-999999.9) ? 1 : 0;
                                         var$7 = 0;
                                         while (var$7 < var$2.$a0.data.length) {
-                                            if (var$2.$a0.data[var$7] !== (-999999.9) && var$14.$a0.data[var$7] !== (-999999.9))
-                                                var$2.$a0.data[var$7] = var$2.$a0.data[var$7] + var$13 * var$14.$a0.data[var$7];
+                                            if (var$9.$a0.data[var$7] !== (-999999.9)) {
+                                                if (var$2.$a0.data[var$7] !== (-999999.9))
+                                                    var$2.$a0.data[var$7] = var$2.$a0.data[var$7] + var$13 * var$9.$a0.data[var$7];
+                                                else if (var$6)
+                                                    var$2.$a0.data[var$7] = var$13 * var$9.$a0.data[var$7];
+                                            }
                                             var$7 = var$7 + 1 | 0;
                                         }
                                         r: {
-                                            if (!(!var$2.$lookUp && !var$14.$lookUp)) {
+                                            if (!(!var$2.$lookUp && !var$9.$lookUp)) {
                                                 if (!var$2.$lookUp)
                                                     var$2.$toLookUp();
-                                                if (!var$14.$lookUp)
-                                                    var$14.$toLookUp();
-                                                var$7 = 0;
+                                                if (!var$9.$lookUp)
+                                                    var$9.$toLookUp();
+                                                var$6 = 0;
                                                 while (true) {
-                                                    if (var$7 >= var$2.$logKarray.data.length)
+                                                    if (var$6 >= var$2.$logKarray.data.length)
                                                         break r;
-                                                    var$15 = 0;
-                                                    while (var$15 < var$2.$logKarray.data[var$7].data.length) {
-                                                        if (!(isNaN(var$2.$logKarray.data[var$7].data[var$15]) ? 1 : 0) && !(isNaN(var$14.$logKarray.data[var$7].data[var$15]) ? 1 : 0))
-                                                            var$2.$logKarray.data[var$7].data[var$15] = var$2.$logKarray.data[var$7].data[var$15] + var$13 * var$14.$logKarray.data[var$7].data[var$15];
+                                                    var$7 = 0;
+                                                    while (var$7 < var$2.$logKarray.data[var$6].data.length) {
+                                                        if (!(isNaN(var$2.$logKarray.data[var$6].data[var$7]) ? 1 : 0) && !(isNaN(var$9.$logKarray.data[var$6].data[var$7]) ? 1 : 0))
+                                                            var$2.$logKarray.data[var$6].data[var$7] = var$2.$logKarray.data[var$6].data[var$7] + var$13 * var$9.$logKarray.data[var$6].data[var$7];
                                                         else
-                                                            var$2.$logKarray.data[var$7].data[var$15] = NaN;
-                                                        var$15 = var$15 + 1 | 0;
+                                                            var$2.$logKarray.data[var$6].data[var$7] = NaN;
+                                                        var$7 = var$7 + 1 | 0;
                                                     }
-                                                    var$7 = var$7 + 1 | 0;
+                                                    var$6 = var$6 + 1 | 0;
                                                 }
                                             }
                                         }
-                                        var$2.$tMax = jl_Math_min0(var$2.$tMax, var$14.$tMax);
-                                        var$2.$pMax = jl_Math_min0(var$2.$pMax, var$14.$pMax);
+                                        var$2.$tMax = jl_Math_min0(var$2.$tMax, var$9.$tMax);
+                                        var$2.$pMax = jl_Math_min0(var$2.$pMax, var$9.$pMax);
                                         var$2.$reactionComp.$set(var$12, $rt_s(124));
                                         var$2.$reactionCoef.$set(var$12, jl_Double_valueOf(0.0));
                                         var$6 = 0;
-                                        while (var$6 < jl_Math_min(var$14.$reactionComp.$size(), var$14.$reactionCoef.$size())) {
-                                            var$3 = var$14.$reactionComp.$get(var$6);
+                                        while (var$6 < jl_Math_min(var$9.$reactionComp.$size(), var$9.$reactionCoef.$size())) {
+                                            var$3 = var$9.$reactionComp.$get(var$6);
                                             if (var$3 !== null && var$3.$length() > 0) {
-                                                var$16 = (var$14.$reactionCoef.$get(var$6)).$doubleValue();
+                                                var$14 = (var$9.$reactionCoef.$get(var$6)).$doubleValue();
                                                 var$15 = 0;
                                                 s: {
                                                     while (var$15 < jl_Math_min(var$2.$reactionComp.$size(), var$2.$reactionCoef.$size())) {
                                                         if (lc_Util_nameCompare(var$2.$reactionComp.$get(var$15), var$3)) {
-                                                            var$2.$reactionCoef.$set(var$15, jl_Double_valueOf((var$2.$reactionCoef.$get(var$15)).$doubleValue() + var$13 * var$16));
+                                                            var$2.$reactionCoef.$set(var$15, jl_Double_valueOf((var$2.$reactionCoef.$get(var$15)).$doubleValue() + var$13 * var$14));
                                                             break s;
                                                         }
                                                         var$15 = var$15 + 1 | 0;
@@ -15436,9 +15441,9 @@ var main;
                                                 if (var$15 < 0) {
                                                     var$2.$reactionComp.$add(var$3);
                                                     if (!lc_Util_isProton(var$3))
-                                                        var$2.$reactionCoef.$add(jl_Double_valueOf(var$13 * var$16));
+                                                        var$2.$reactionCoef.$add(jl_Double_valueOf(var$13 * var$14));
                                                     else
-                                                        var$2.$reactionCoef.$add(jl_Double_valueOf(var$10 + var$13 * var$16));
+                                                        var$2.$reactionCoef.$add(jl_Double_valueOf(var$10 + var$13 * var$14));
                                                 }
                                             }
                                             var$6 = var$6 + 1 | 0;

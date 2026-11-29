@@ -1054,6 +1054,49 @@ const STEPS = [
     await sp.click("#make"); await made(sp);
     await t.page.click(wasAdv ? "#modeAdv" : "#modeNormal");
   }],
+  ["temperature correction: log K at the temperature of the Options, shown above the settings, and off again", async t => {
+    const wasAdv = await t.page.$eval("#modeAdv", b => b.getAttribute("aria-pressed") === "true");
+    await t.page.click("#modeAdv");
+    await t.menu("File", "Open an example");
+    await t.page.click('#exList [data-ex="04-Log conc diagr"]');
+    await t.page.waitForFunction(() => document.querySelector("#tabs .tab.active .t").textContent === "04-Log conc diagr");
+    const sp = await t.spana();
+    const made = () => sp.waitForFunction(() => document.getElementById("staleBadge").hidden && !document.getElementById("make").disabled && !document.getElementById("plot").classList.contains("stale") && !!document.querySelector("#plot svg"));
+    const curves = () => sp.$$eval("#plot svg path", ps => ps.map(q => q.getAttribute("d")).join("|"));
+    await sp.evaluate(() => { document.querySelectorAll("details.panel").forEach(d => { d.open = true; }); });
+    // the temperature alone changes no curve of this diagram (no ionic strength)
+    await sp.click("#make"); await made();
+    const at25 = await curves(), file = await sp.textContent("#datText");
+    await sp.fill("#temp", "60"); await sp.dispatchEvent("#temp", "change");
+    await sp.click("#make"); await made();
+    assert.equal(await curves(), at25, "the temperature of the Options does not change log K");
+    assert.ok(await sp.$eval("#tcorrNote", n => n.hidden), "no note while the correction is off");
+    // with the correction: said above the settings before and after the run, and the curves move
+    await sp.check("#tcorr");
+    assert.match(await sp.$eval("#tcorrNote", n => n.hidden ? "" : n.textContent), /Temperature correction on\.\s+The diagram shown was made without it\. Plot the diagram to apply it\./);
+    await sp.click("#make"); await made();
+    const note = await sp.$eval("#tcorrNote", n => n.hidden ? "" : document.getElementById("tcorrText").textContent);
+    const m = note.match(/^log K at 60 °C for (\d+) of (\d+) reactions \(the file is at 25 °C\), with the enthalpy data of the eq-diagr database\./);
+    assert.ok(m && +m[1] > 10 && +m[1] <= +m[2], note);
+    assert.notEqual(await curves(), at25, "the curves are those of 60 °C");
+    assert.match(await t.page.textContent("#sbStatus"), /temperature correction: log K at 60 °C for \d+ of \d+ reactions/);
+    assert.equal(await sp.textContent("#datText"), file.replace(/\r/g, ""), "the data file is not changed");
+    // the constants used are listed: water goes from -14.00 to -13.03 (pKw at 60 °C)
+    const rows = await sp.$$eval("#tcorrTable tr", r => r.map(x => [...x.cells].map(c => c.textContent)));
+    const oh = rows.find(r => r[0] === "OH-");
+    assert.ok(oh && Math.abs(parseFloat(oh[1].replace("−", "-")) + 14.0) < 0.01 && Math.abs(parseFloat(oh[2].replace("−", "-")) + 13.03) < 0.02, JSON.stringify(oh));
+    // a link carries it; the note is also there in normal mode, where the option itself is not shown
+    assert.equal((await sp.evaluate(() => EqView.shareData())).options.tcorr, true);
+    await t.shot("25-temperature-correction");
+    // off again: the note goes and the diagram is that of the file
+    await sp.uncheck("#tcorr");
+    assert.ok(await sp.$eval("#tcorrNote", n => n.hidden));
+    await sp.click("#make"); await made();
+    assert.equal(await curves(), at25);
+    await sp.fill("#temp", ""); await sp.dispatchEvent("#temp", "change");
+    await sp.click("#make"); await made();
+    await t.page.click(wasAdv ? "#modeAdv" : "#modeNormal");
+  }],
   ["the SIT model: a fixed ionic strength is refused in the form, and with a calculated one the coefficients of the release are used", async t => {
     const wasAdv = await t.page.$eval("#modeAdv", b => b.getAttribute("aria-pressed") === "true");
     await t.page.click("#modeAdv");

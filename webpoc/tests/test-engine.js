@@ -519,6 +519,9 @@ function csvProblems(ref, cur) {
   record("Style", "PDF with the diagram and its labels", pdfText.startsWith("%PDF-1.4") && pdfText.substr(xrefAt, 4) === "xref" &&
          /\/BaseFont \/Times-Roman/.test(pdfText) && (pdfText.match(/ Tj/g) || []).length >= model1.labels.length);
 
+  // ---- log K at another temperature (tempcorr/tests.js)
+  await require(path.join(T, "tempcorr", "tests.js"))(engine, record);
+
   // ---- the client alone: failed writes, a worker that fails (client/tests.js)
   await require(path.join(T, "client", "tests.js"))(record);
 
