@@ -31,6 +31,11 @@
   // magnification; x, y: the upper left corner of the part shown, as fractions
   // of the whole drawing; base: the viewBox of the whole drawing
   const zoom = { k: 1, x: 0, y: 0, base: "" }, ZOOM_MAX = 32;
+  // The order of the rows of the table of reactions: the names as they were
+  // listed when the file was opened. The data file lists a switched-off
+  // reaction after the others; in the table it stays in its row. Made again
+  // when reactions are added or removed.
+  let kOrder = [];
   // "Hold" is on: the diagram shown is held when the next one is plotted
   let holding = false;
   // live mode: the frame of the drawings of this file so far (diagram.js plotModel)
@@ -70,7 +75,7 @@
       return false;
     }
     document.documentElement.classList.remove("plotonly");
-    overlays = []; holding = false; frameMemo = {};
+    overlays = []; holding = false; frameMemo = {}; kOrder = [];
     fileName = name.replace(/\.(dat|txt)$/i, "") || "diagram";
     $("fileName").textContent = fileName + ".dat";
     if (window.EqView) EqView.setTitle(fileName);
@@ -177,14 +182,25 @@
     // (the model lists switched-off reactions too, with the "*"; the file is the reference)
     const off = inactiveReactions(), isOff = x => x.name.trim().startsWith("*");
     $("delOff").hidden = !adv() || !off.length;
-    $("specTable").innerHTML = `<tr><th></th><th>Reaction product</th><th>${kMode === "step" ? "pKa or log K" : kMode === "stepb" ? "pKb or log K" : "log K"}</th>${spNotes ? "<th>Comment</th>" : ""}</tr>` + sp.map((x, k) => isOff(x) ? "" :
+    // an unticked reaction has the height of the others, and in live mode an
+    // empty line where its slider was, so that the rows below it do not move
+    const span = spNotes ? 3 : 2;
+    const noSlider = `<tr class="slide"><td></td><td colspan="${span}"><input type="range" disabled tabindex="-1" aria-hidden="true" style="visibility:hidden"></td></tr>`;
+    const rows = sp.map((x, k) => isOff(x) ? null : { name: x.name.trim(), html:
       `<tr${kShown(k).changed ? ' class="changed"' : ""}><td><input type="checkbox" checked data-off="${esc(x.name)}" title="untick to leave ${esc(x.name)} out of the calculations"></td>` +
       `<td class="name" title="${esc(reactionText(x))}">${esc(x.name)}</td>` +
       `<td><div class="kcell">${kKind(k)}<input type="number" step="any" data-logk="${k}" value="${kShown(k).value}">` +
       `<button class="mv" data-kreset="${k}" title="back to ${kShown(k).orig}, the value when the file was opened"${kShown(k).changed ? "" : " hidden"}>↺</button></div></td>` +
-      (spNotes ? `<td class="note">${esc(x.comment || "")}</td>` : "") + `</tr>` + (live() ? kSliderRow(x, k, spNotes ? 3 : 2) : "")).join("") +
-      off.map(x => `<tr class="off"><td><input type="checkbox" data-on="${esc(x.name)}" title="tick to use ${esc(x.name.slice(1))} again"></td>` +
-        `<td class="name">${esc(x.name.slice(1))}</td><td class="note">${isFinite(x.logK) ? x.logK : ""}</td>${spNotes ? "<td></td>" : ""}</tr>`).join("");
+      (spNotes ? `<td class="note">${esc(x.comment || "")}</td>` : "") + `</tr>` + (live() ? kSliderRow(x, k, span) || noSlider : "") }).filter(Boolean)
+      .concat(off.map(x => ({ name: x.name.slice(1).trim(), html:
+        `<tr class="off"><td><input type="checkbox" data-on="${esc(x.name)}" title="tick to use ${esc(x.name.slice(1))} again"></td>` +
+        `<td class="name">${esc(x.name.slice(1))}</td><td class="note"><div class="kcell">${isFinite(x.logK) ? x.logK : ""}</div></td>${spNotes ? "<td></td>" : ""}</tr>` + (live() ? noSlider : "") })));
+    // the rows in the order of kOrder (see there); the order of the file when the reactions are not the same ones
+    const names = rows.map(r => r.name);
+    if (names.length !== kOrder.length || names.some(n => !kOrder.includes(n))) kOrder = names;
+    const at = rows.map((r, i) => [kOrder.indexOf(r.name), i, r.html]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    $("specTable").innerHTML = `<tr><th></th><th>Reaction product</th><th>${kMode === "step" ? "pKa or log K" : kMode === "stepb" ? "pKb or log K" : "log K"}</th>${spNotes ? "<th>Comment</th>" : ""}</tr>` +
+      at.map(r => r[2]).join("");
   }
 
   const kChanged = x => { const o = origLogK[x.name.trim()]; return o !== undefined && o !== x.logK; };

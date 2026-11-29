@@ -45,7 +45,11 @@
   html.live .live-only { display: block; }
   html.live .three { align-items: start; }
   /* log K: the field, and a button back to the value of the file when it was changed */
-  #specTable .kcell { display: flex; gap: var(--space-2); align-items: center; }
+  #specTable .kcell { display: flex; gap: var(--space-2); align-items: center; min-height: var(--ctl-h-sm); }
+  /* the button back to the value of the file has its room in every row, also
+     while it is not shown, so that the fields and sliders of the table do not
+     move when the first value is changed */
+  #specTable .kcell [data-kreset][hidden] { display: inline-block !important; visibility: hidden; }
   /* stepwise constants: which kind of constant the field of a row holds */
   #specTable .kkind { flex: none; width: 2.6em; font-size: var(--text-xs); color: var(--muted); }
   #specTable .kkind.pka { color: var(--accent); font-weight: 600; }
@@ -113,10 +117,18 @@
   @media (min-width: 701px) { html.embedded #plot .empty { padding-top: 30vh; } }
   /* the diagram shown was made with other settings than those in the form */
   #plot.stale svg { opacity: .35; filter: grayscale(.7); transition: opacity .15s; }
-  /* in the toolbar row, at its right, so that it never covers the plot */
-  #exportBar .stale-badge { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; white-space: nowrap; }
+  /* in the toolbar row, so that it never covers the plot. It lies in the free
+     room of the row (the spacer), which has no width of its own: the badge
+     never makes the row wrap, so the diagram does not move when it appears.
+     With little room its text is cut short, and with very little it is left
+     out (the dimmed diagram and the button "Plot the diagram" remain). */
+  #exportBar .stale-badge { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; white-space: nowrap;
+    flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .stale-badge[hidden] { display: none; }
-  #exportBar .spacer { flex: 1; }
+  #exportBar .spacer { flex: 1 1 0; min-width: 0; display: flex; justify-content: flex-end; overflow: hidden; container-type: inline-size; }
+  @container (max-width: 7.5em) { #exportBar .stale-badge { display: none; } }
+  /* on a narrow screen the buttons come first and the free room, with the badge, is at the end of the row */
+  @media (max-width: 700px) { #exportBar .spacer { order: 9; } }
   #readout { margin: var(--space-3) var(--space-2) 0; min-height: 1.5em; font-variant-numeric: tabular-nums; }
   #readout sub, #readout sup { font-size: 80%; line-height: 0; }
   /* the diagrams kept for comparison: a line sample, what differs, rename and remove */
@@ -344,8 +356,8 @@
             <button id="dlDat" type="button" role="menuitem" disabled title="The chemical system and the settings of the diagram">Data file <span class="ext">.dat</span></button>
           </div>
         </div>
-        <span class="spacer"></span>
-        <button id="staleBadge" class="stale-badge" hidden title="The settings differ from those of the diagram shown">Settings changed – Plot the diagram</button>
+        <!-- (the badge is inside the free room of the bar: it takes what room there is and never moves the other buttons) -->
+        <span class="spacer"><button id="staleBadge" class="stale-badge" hidden title="The settings differ from those of the diagram shown. Click to plot the diagram.">Settings changed – Plot the diagram</button></span>
         <button id="fullBtn" class="touch-only" disabled title="Show the diagram alone, as large as the screen; turn the phone for a wider diagram">Full screen</button>
         <span class="zoomgrp" role="group" aria-label="Zoom of the diagram">
           <button id="zoomOut" type="button" disabled title="Zoom out" aria-label="Zoom out">−</button>

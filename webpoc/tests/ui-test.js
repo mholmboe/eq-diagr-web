@@ -136,8 +136,12 @@ const STEPS = [
                        ["Y-axis", "log concentration", "-9", "1"]);
     }
     const sp = await t.spana();
+    // (where the diagram and the buttons above it are: the badge must not move them)
+    const places = () => sp.evaluate(() => ["#plot svg", "#exportBtn", "#zoomIn", "#keepBtn", "#styleBtn"].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }));
+    const before = await places();
     await sp.fill("#yLow", "-8"); await sp.dispatchEvent("#yLow", "change");
     await sp.waitForFunction(() => !document.getElementById("staleBadge").hidden);
+    assert.deepEqual(await places(), before, "the badge takes free room of the toolbar only");
     await t.page.waitForSelector("#tabs .tab.active .dirty");
     await sp.click("#staleBadge");
     await sp.waitForFunction(() => document.getElementById("staleBadge").hidden && !document.getElementById("plot").classList.contains("stale"));
@@ -558,12 +562,17 @@ const STEPS = [
     // (an earlier step changed this log K to -15.24 in the text of the file, which is then its value)
     assert.deepEqual(await sp.$eval('#specTable input[data-kslide="0"]', e => [e.min, e.max, e.value]), ["-18.24", "-12.24", "-15.24"]);
     assert.ok(await sp.$eval('[data-kreset="0"]', b => b.hidden));
+    // the button has its room while it is not shown, so that no field or slider moves when a value is changed
+    assert.ok(await sp.$eval('[data-kreset="0"]', b => b.getBoundingClientRect().width > 10 && getComputedStyle(b).visibility === "hidden"));
+    const kPlaces = () => sp.$$eval("#specTable [data-logk], #specTable [data-kslide]", els => els.map(e => { const r = e.getBoundingClientRect(), t = e.closest(".scroll").getBoundingClientRect(), y = e.closest(".scroll").scrollTop; return [Math.round(r.left - t.left), Math.round(r.top - t.top + y), Math.round(r.width)]; }));
+    const kBefore = await kPlaces();
     await sp.focus('#specTable input[data-kslide="0"]');
     for (let i = 0; i < 10; i++) await t.page.keyboard.press("ArrowRight");
     await sp.waitForFunction(() => /^Cu\(OH\)2 +, -14\.74 /m.test(document.getElementById("datText").textContent));
     assert.equal(await sp.$eval('#specTable [data-logk="0"]', e => e.value), "-14.74");
     await sp.waitForFunction(() => document.querySelector('#specTable [data-logk="0"]').closest("tr").classList.contains("changed") && !document.querySelector('[data-kreset="0"]').hidden);
     assert.ok(await sp.$('#specTable input[data-kslide="0"]'), "the table is not drawn again while the slider moves");
+    assert.deepEqual(await kPlaces(), kBefore, "no field or slider of the table moved");
     // the automatic save of live mode leaves the changed log K out: the stored file keeps its value
     const storedK = () => sp.evaluate(async () => /^Cu\(OH\)2 +, (\S+)/m.exec(await Store.get("files", "10-Poubaix diag Cu.dat"))[1]);
     await t.page.waitForFunction(() => /without the changed log K/.test(document.getElementById("sbStatus").textContent), null, { timeout: 8000 });
@@ -978,8 +987,12 @@ const STEPS = [
     const [nx, nf] = await count();
     assert.ok(await sp.$eval("#delOff", b => b.hidden), "nothing to delete");
     const name = await sp.$eval("#specTable input[data-off]", e => e.dataset.off);
+    const rowNames = () => sp.$$eval("#specTable td.name", c => c.map(x => x.textContent.trim()));
+    const rowsBefore = await rowNames();
     await sp.click("#specTable input[data-off]");
     await sp.waitForFunction(() => !document.getElementById("delOff").hidden);
+    assert.deepEqual(await rowNames(), rowsBefore, "the unticked reaction stays in its row");
+    assert.ok(await sp.$eval("#specTable tr", (r, n) => { const first = document.querySelector("#specTable td.name").closest("tr"); return first.classList.contains("off") && first.querySelector("td.name").textContent.trim() === n.trim(); }, name), "struck through, in the first row");
     assert.ok((await sp.textContent("#datText")).includes("*" + name));
     await sp.click("#delOff");
     assert.ok((await sp.textContent("dialog[open] .msg")).includes(name));
