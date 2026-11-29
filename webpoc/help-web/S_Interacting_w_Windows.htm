@@ -53,25 +53,33 @@ not in a link you copied earlier.</li>
 for a large one. Some e-mail and chat programs cut very long links; send the downloaded <code>.dat</code> file
 instead in that case.</li>
 <li>The link holds what the data file holds: the components, the reactions with their log&nbsp;<i>K</i> as shown,
-the diagram type, the axes, the concentrations and the title. It does not hold the options of the calculation under
-<span class="ui">Options</span> (the ionic strength, a temperature other than that of the file, the number of steps,
-the activity coefficients), the <a href="S_Diagram_Window.htm#Style">diagram style</a>, the tick steps, held
-diagrams, normal or advanced mode, or live mode: the receiver has their own. Tell a class what to set, for example
-the ionic strength.</li>
+the diagram type, the axes, the concentrations and the title.</li>
+<li id="LinkOptions">It also holds the options of the calculation under <span class="ui">Options</span> that differ
+from those of the programs: the ionic strength, a temperature other than that of the file, the number of steps, the
+activity coefficients, the tolerances, the units and notation, the text height, the fraction threshold and the tick
+boxes. Where the link is opened these options are used also in normal mode, which does not show most of them, so
+that the diagram is the same. A line above the settings names them, for example &ldquo;Options from the link: 30
+steps; ionic strength 0.1&rdquo;, and <span class="ui">Use my own options</span> beside it puts the receiver's own
+options back (the saved defaults, or those of the programs). The options of a link hold for that tab and are not
+saved in the browser.</li>
+<li>When the database in use is one that comes with the program, the link has its name
+(<code>?db=release</code>, for example) before the <code>#</code>, and the program starts with that database where
+the link is opened, see <a href="#Class">links for a class</a>.</li>
+<li>The link does not hold the <a href="S_Diagram_Window.htm#Style">diagram style</a>, the tick steps, held
+diagrams, normal or advanced mode, or live mode: the receiver has their own.</li>
 </ul>
 
 <h4 id="Class">Links for a class</h4>
-<p>Three kinds of link can be handed to students:</p>
+<p>Two kinds of link can be handed to students:</p>
 <table class="opts">
 <tr><td><b>The app with a given database</b></td><td>add <code>?db=</code> and the name of a database to the address
 of the app, for example <code>?db=release</code> for the eq-diagr database; the names are listed under
 <a href="DB_Databases.htm">databases</a>. The database of the link is used in place of the one the student used
 last, but not when the student's browser holds database files of the student's own.</td></tr>
 <tr><td><b>A chemical system with its diagram</b></td><td>the link of <span class="ui">File &gt; Copy a link to this
-diagram</span>, as above.</td></tr>
-<tr><td><b>Both</b></td><td>put <code>?db=</code> and the name before the <code>#</code> of a diagram link:
-<code>app.html?db=release#dat=&hellip;</code>. The students then get the diagram and search in the database it was
-made with.</td></tr>
+diagram</span>, as above, with the options of the calculation. When you use a database that comes with the program,
+the link names it too (<code>app.html?db=release#dat=&hellip;</code>), so that the students get the diagram and
+search in the database it was made with.</td></tr>
 </table>
 <p>For what a link cannot hold, send files: the data file (<span class="ui">Export &gt; Data file</span>), which is
 opened with <span class="ui">File &gt; Open data or plot file&hellip;</span> or dropped on the window, and for

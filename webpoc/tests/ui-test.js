@@ -242,8 +242,23 @@ const STEPS = [
     await t.page.keyboard.press("Escape");
     await t.menu("Help", "About Eq-Diagr");
     assert.ok(await t.page.$eval("#about", d => d.open));
+    assert.match(await t.page.textContent("#aboutVersion"), /^Web version \d+\.\d+/);
+    assert.match(await t.page.$eval("#aboutRepo", a => a.hidden ? "" : a.href), /^https:\/\/github\.com\/[^/]+\/[^/]+$/);
     await t.shot("11-about-dialog");
     await t.page.keyboard.press("Escape");
+    // Help > Report a problem: a question first, then the form on GitHub in a new tab (not opened here)
+    await t.page.evaluate(() => { window.__opened = null; window.open = u => { window.__opened = u; return null; }; });
+    await t.menu("Help", "Report a problem");
+    assert.match(await t.page.textContent("dialog[open] .msg"), /reported on GitHub[\s\S]*Your files are not sent/);
+    await t.page.click('dialog[open] .btns button:text-is("Cancel")');
+    await wait(200);
+    assert.equal(await t.page.evaluate(() => window.__opened), null, "nothing is opened on Cancel");
+    await t.menu("Help", "Report a problem");
+    await t.page.click('dialog[open] .btns button:text-is("Open the form")');
+    await t.page.waitForFunction(() => !!window.__opened);
+    const opened = new URL(await t.page.evaluate(() => window.__opened));
+    assert.equal(opened.origin + opened.pathname.replace(/^\/[^/]+\/[^/]+/, ""), "https://github.com/issues/new");
+    assert.deepEqual([opened.searchParams.get("template"), /^\d+\.\d+/.test(opened.searchParams.get("version")), !!opened.searchParams.get("browser"), [...opened.searchParams.keys()].length], ["problem.yml", true, true, 3], "the version and the browser, and nothing else");
   }],
   ["the Pourbaix example makes a predominance diagram", async t => {
     await t.menu("File", "Open an example");
@@ -646,9 +661,15 @@ const STEPS = [
     assert.equal(await h.getAttribute("#name", "placeholder"), "PO4-Cu-NH3");
     await t.shot("24-manual-input");
     // what is entered is kept over a reload of the view
-    await h.evaluate(() => location.reload());
-    const h2 = await t.frame("byhand.html");
-    await h2.waitForSelector('#preview input[data-auto="CuNH3 2+"]');
+    // (the page before the reload is marked, so that the test goes on in the new one and not in the old one that is about to go)
+    await h.evaluate(() => { window.__beforeReload = true; location.reload(); }).catch(() => {});
+    let h2 = null;
+    for (let i = 0; i < 150 && !h2; i++) {
+      const f = await t.frame("byhand.html");
+      if (await f.evaluate(() => !window.__beforeReload && document.readyState === "complete" && !!document.querySelector('#preview input[data-auto="CuNH3 2+"]') && !document.getElementById("create").disabled).catch(() => false)) h2 = f;
+      else await wait(100);
+    }
+    assert.ok(h2, "the view is loaded again, with what was entered");
     assert.equal(await h2.inputValue('fieldset[data-i="0"] [data-f="values"]'), "7,20 2,15 12,35");
     await h2.fill("#name", "My copper");
     await h2.click("#create");
@@ -976,6 +997,56 @@ const STEPS = [
     await sp.waitForSelector("#plot svg", { timeout: 15000 });
     assert.equal(await t.page.evaluate(() => location.hash), "", "the data leaves the address bar");
     assert.equal(await sp.$eval("#datText", e => e.textContent), await sp0.$eval("#datText", e => e.textContent), "the same data file");
+    assert.ok(await sp.$eval("#linkNote", n => n.hidden), "a link without options sets none");
+  }],
+  ["a copied link also carries the options of the calculation and the database; they hold in normal mode and can be dropped", async t => {
+    const wasAdv = await t.page.$eval("#modeAdv", b => b.getAttribute("aria-pressed") === "true");
+    await t.page.click("#modeAdv");
+    const sp0 = await t.spana();
+    const made = f => f.waitForFunction(() => document.getElementById("staleBadge").hidden && !document.getElementById("make").disabled && !document.getElementById("plot").classList.contains("stale") && !!document.querySelector("#plot svg"));
+    await sp0.evaluate(() => { document.querySelectorAll("details.panel").forEach(d => { d.open = true; }); });
+    await sp0.fill("#nsteps", "30"); await sp0.dispatchEvent("#nsteps", "change");
+    await sp0.fill("#ionic", "0.1"); await sp0.dispatchEvent("#ionic", "change");
+    await sp0.selectOption("#model", "0");
+    await sp0.click("#make"); await made(sp0);
+    const points = async f => +(await t.page.textContent("#sbStatus")).match(/([\d,]+) equilibrium calculations/)[1].replace(/,/g, "");
+    const n0 = await points();
+    // the link as File > Copy a link makes it
+    const d = await sp0.evaluate(() => EqView.shareData());
+    assert.deepEqual(d.options, { nsteps: "30", ionic: "0.1", model: "0" }, "the options that differ from those of the programs");
+    // the menu command itself: the link on the clipboard has the options, and the database when it is one that comes with the program
+    await t.page.evaluate(() => { window.__copied = null; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async s => { window.__copied = s; } } }); });
+    await t.menu("File", "Copy a link to this diagram");
+    await t.page.waitForFunction(() => !!window.__copied);
+    const copied = await t.page.evaluate(() => window.__copied), said = await t.page.textContent("#sbStatus");
+    assert.match(copied, /app\.html(\?db=[a-z0-9]+)?#dat=[^&]+&[zt]=[A-Za-z0-9_-]+&o=[A-Za-z0-9_-]+$/);
+    assert.match(said, /The link holds the data file itself, 3 options of the calculation/);
+    assert.equal(/\?db=/.test(copied), /and opens with the /.test(said), "the status line names the database of the link");
+    const url = await t.page.evaluate(async ([text, o]) => EqApp.shareUrl("fromlink.dat", text, o, "release"), [d.text, d.options]);
+    assert.match(url, /app\.html\?db=release#dat=fromlink\.dat&[zt]=[A-Za-z0-9_-]+&o=[A-Za-z0-9_-]+$/);
+    // opened in normal mode, where steps and activity coefficients are not shown
+    await t.page.click("#modeNormal");
+    await t.page.evaluate(u => { location.hash = u.slice(u.indexOf("#")); }, url);
+    await t.page.waitForFunction(() => document.querySelector("#tabs .tab.active .t").textContent === "fromlink");
+    const sp = await t.spana();
+    await made(sp);
+    assert.deepEqual(await sp.evaluate(() => ["nsteps", "ionic", "model"].map(i => document.getElementById(i).value)), ["30", "0.1", "0"]);
+    assert.equal(await sp.$eval("#linkNote", n => n.hidden ? "" : document.getElementById("linkText").textContent), "Options from the link: 30 steps; ionic strength 0.1; activity coefficients: Davies.");
+    assert.equal(await points(), n0, "the same number of points as where the link was copied, although normal mode does not show the steps");
+    assert.match(await sp.$eval("#plot svg", s => s.textContent), /I= ?0\.1/, "the ionic strength is in the diagram");
+    await t.shot("22-link-options");
+    // the options of this browser again
+    await sp.click("#linkDrop");
+    assert.ok(await sp.$eval("#linkNote", n => n.hidden));
+    assert.deepEqual(await sp.evaluate(() => ["nsteps", "ionic", "model"].map(i => document.getElementById(i).value)), ["", "", ""]);
+    assert.ok(!(await sp.$eval("#staleBadge", b => b.hidden)), "the diagram shown is no longer that of the settings");
+    // values of an address are not trusted: only known options, numbers, choices of the lists and ticks
+    assert.ok(await sp.evaluate(() => EqView.applyLinkOptions({ nsteps: "1e400x", ionic: "<b>1</b>", model: "99", temp: "25; DROP", aqu: "yes", height: "2", other: 1 })));
+    assert.deepEqual(await sp.evaluate(() => ["nsteps", "ionic", "model", "temp", "height"].map(i => document.getElementById(i).value).concat(document.getElementById("aqu").checked)), ["", "", "", "", "2", false]);
+    assert.equal(await sp.textContent("#linkText"), "Options from the link: text height 2.");
+    await sp.click("#linkDrop");
+    await sp.click("#make"); await made(sp);
+    await t.page.click(wasAdv ? "#modeAdv" : "#modeNormal");
   }],
   ["unticked reactions are deleted for good; diagram name, no table, saved defaults", async t => {
     await t.menu("File", "Open an example");

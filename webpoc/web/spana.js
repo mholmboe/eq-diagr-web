@@ -36,6 +36,10 @@
   // reaction after the others; in the table it stays in its row. Made again
   // when reactions are added or removed.
   let kOrder = [];
+  // The options of the calculation that came with a link to this diagram (see
+  // "options of a link" below): they are used also in normal mode, where the
+  // options of advanced mode are otherwise those of the programs.
+  let linked = new Set();
   // "Hold" is on: the diagram shown is held when the next one is plotted
   let holding = false;
   // live mode: the frame of the drawings of this file so far (diagram.js plotModel)
@@ -76,6 +80,7 @@
     }
     document.documentElement.classList.remove("plotonly");
     overlays = []; holding = false; frameMemo = {}; kOrder = [];
+    if (linked.size) dropLinkOptions(true);       // (the options of a link belonged to the file it brought)
     fileName = name.replace(/\.(dat|txt)$/i, "") || "diagram";
     $("fileName").textContent = fileName + ".dat";
     if (window.EqView) EqView.setTitle(fileName);
@@ -531,7 +536,9 @@
   }
   let redrawing = false;
   // reversed axes are an option of advanced mode
-  const reversed = () => adv() && $("rev").checked;
+  // an option is used when it is shown (normal mode has few of them), or when it came with a link
+  const used = id => adv() || !$(id).closest(".adv-only") || linked.has(id);
+  const reversed = () => used("rev") && $("rev").checked;
   // what the Y-axis of a SED diagram shows (in a predominance diagram it is a component)
   const Y_TEXT = t => {
     const c = form.compY >= 0 && model.components[form.compY] ? esc(model.components[form.compY].name.trim()) : "";
@@ -745,7 +752,8 @@
   function args() {
     // in normal mode the options shown in advanced mode only are not used:
     // the diagram is made with the defaults (and the temperature of the file)
-    const t = form.plotType, a = [], A = adv(), v = id => A || !$(id).closest(".adv-only") ? $(id).value.trim() : "";
+    // (and the options that came with a link to the diagram)
+    const t = form.plotType, a = [], A = adv(), v = id => used(id) ? $(id).value.trim() : "";
     if (v("nsteps")) a.push(`-n=${v("nsteps")}`);
     if (v("temp")) a.push(`-t=${v("temp")}`);
     if (v("ionic")) a.push(`-i=${v("ionic")}`);
@@ -756,7 +764,7 @@
     if (v("notation")) a.push(v("notation"));
     if (v("height")) a.push(`-h=${v("height")}`);
     if (reversed()) a.push("-rev");
-    if (t === 0) { if (A && $("aqu").checked) a.push("-aqu"); if (A && $("ph").checked) a.push("-ph"); }
+    if (t === 0) { if (used("aqu") && $("aqu").checked) a.push("-aqu"); if (used("ph") && $("ph").checked) a.push("-ph"); }
     else {
       // the table options as Spana gives them to SED
       const sep = A ? $("tblSep").value : ",", cs = A ? $("tblCs").value : '"', ce = A ? $("tblCe").value : '"';
@@ -1658,6 +1666,68 @@
     status("ok", "The options are those of the programs again.");
   });
 
+  // ---------------------------------------------------------------- options of a link
+  // File > Copy a link to this diagram gives a link with the data file and
+  // the options of the calculation, so that the diagram is the same where the
+  // link is opened: the options in effect here (in normal mode those shown,
+  // in advanced mode all of them) that differ from those of the programs.
+  // Where the link is opened, all these options are set, those not in the
+  // link to the values of the programs, and they are used also in normal
+  // mode. A note above the settings names them and can put the options of
+  // the browser back. Nothing of this is stored: it holds for the tab.
+  const LINK_IDS = ["nsteps", "temp", "ionic", "model", "tol", "tolA", "units", "notation", "height", "thr", "aqu", "ph", "rev"];
+  const optDefault = id => id in PROGRAM_DEFAULTS ? PROGRAM_DEFAULTS[id] : ($(id).type === "checkbox" ? false : "");
+  const optValue = id => { const v = fieldValue($(id)); return typeof v === "string" ? v.trim() : v; };
+  function linkOptions() {
+    const o = {};
+    for (const id of LINK_IDS) { const v = used(id) ? optValue(id) : optDefault(id); if (v !== optDefault(id)) o[id] = v; }
+    return o;
+  }
+  const NUMBER = /^-?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+  // (the values come from an address: only known options, a number, a choice of the list, or a tick)
+  function applyLinkOptions(o) {
+    if (!o || typeof o !== "object" || Array.isArray(o)) return false;
+    linked = new Set(LINK_IDS);
+    for (const id of LINK_IDS) {
+      const el = $(id), x = o[id];
+      let v = optDefault(id);
+      if (el.type === "checkbox") { if (x === true) v = true; }
+      else if (el.tagName === "SELECT") { if ((typeof x === "string" || typeof x === "number") && [...el.options].some(p => p.value === String(x))) v = String(x); }
+      else if ((typeof x === "string" || typeof x === "number") && String(x).trim().length <= 24 && NUMBER.test(String(x).trim())) v = String(x).trim();
+      if (el.type === "checkbox") el.checked = v; else el.value = v;
+    }
+    syncOptSlides(); drawLinkNote();
+    if (model) { checkConcs(); drawConcs(); updateStale(); }
+    return true;
+  }
+  const choice = id => { const el = $(id); return (el.options[el.selectedIndex] || {}).textContent || el.value; };
+  const LINK_TEXT = {
+    nsteps: v => `${v} steps`, temp: v => `t = ${v} °C`, ionic: v => v === "-1" ? "ionic strength calculated" : `ionic strength ${v}`,
+    model: () => `activity coefficients: ${choice("model")}`, tol: v => `tolerance ${v}`, tolA: v => `tolerance of the activity coefficients ${v}`,
+    units: () => `concentration units: ${choice("units")}`, notation: () => `notation: ${choice("notation")}`, height: v => `text height ${v}`,
+    thr: v => `fraction threshold ${v}`, aqu: () => "aqueous species only", ph: () => "neutral pH line", rev: () => "reversed axes allowed" };
+  // what the link set, as long as it is so; nothing when it set nothing that differs from the options of this browser
+  function drawLinkNote() {
+    const note = $("linkNote");
+    if (!linked.size) { note.hidden = true; return; }
+    const set = LINK_IDS.filter(id => optValue(id) !== optDefault(id)).map(id => LINK_TEXT[id](optValue(id)));
+    let own = {};
+    try { own = JSON.parse(localStorage.getItem(DEF_KEY) || "{}") || {}; } catch (e) {}
+    const ownSet = LINK_IDS.some(id => id in own && own[id] !== optDefault(id));
+    note.hidden = !set.length && !ownSet;
+    $("linkText").textContent = set.length ? `Options from the link: ${set.join("; ")}.` : "Opened from a link, with the options of the programs in place of your saved defaults.";
+  }
+  // the options of this browser again: the saved defaults, or those of the programs
+  function dropLinkOptions(quiet) {
+    linked = new Set();
+    setFields(PROGRAM_DEFAULTS); $("temp").value = "";
+    try { setFields(JSON.parse(localStorage.getItem(DEF_KEY) || "{}") || {}); } catch (e) {}
+    syncOptSlides(); drawLinkNote();
+    if (quiet !== true && model) { checkConcs(); drawConcs(); updateStale(); status("", "The options are those of this browser again."); }
+  }
+  $("linkDrop").addEventListener("click", () => dropLinkOptions());
+  $("settings").addEventListener("change", () => { if (linked.size) drawLinkNote(); });
+
   // ---------------------------------------------------------------- in the app window (app-view.js)
   if (window.EqView) {
     EqView.holding = () => holding;
@@ -1675,7 +1745,8 @@
     EqView.isDirty = () => dirty;
     EqView.saveNow = saveNow;
     // the data file with the settings of the form, for a link to the diagram
-    EqView.shareData = async () => (dat && await applyForm()) ? { name: fileName + ".dat", text: dat } : null;
+    EqView.shareData = async () => (dat && await applyForm()) ? { name: fileName + ".dat", text: dat, options: linkOptions() } : null;
+    EqView.applyLinkOptions = applyLinkOptions;
     document.addEventListener("eqmode", () => { if (model) { drawSystem(); drawDiagramForm(); drawConcs(); updateStale(); if (last && last.plt) showPlot(); } });
   }
 

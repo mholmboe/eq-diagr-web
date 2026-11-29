@@ -76,6 +76,8 @@
   #concWarn .wrn::before { content: "Warning: "; font-weight: 600; }
   .ax { font-size: var(--text-xs); color: var(--accent); font-weight: 600; }
   #fileName { font-weight: 600; }
+  #linkNote { margin: var(--space-3) 0 0; }
+  #linkNote button { font-size: var(--text-sm); font-weight: 400; padding: 1px var(--space-4); margin-left: var(--space-2); }
   .row.tight { margin-top: var(--space-4); gap: var(--space-4); }
   .hidden { display: none !important; }
   fieldset { border: 1px solid var(--line); border-radius: 6px; margin: var(--space-5) 0 0; padding: var(--space-2) var(--space-5) var(--space-5); }
@@ -224,6 +226,8 @@
         <button id="saveMy" disabled>Save in browser</button>
       </div>
       <p class="note" style="margin:6px 0 0">File: <span id="fileName">none</span> <span id="fileNote"></span></p>
+      <!-- the options that came with a link to this diagram (spana.js, "options of a link") -->
+      <p class="note" id="linkNote" hidden><span id="linkText"></span> <button type="button" id="linkDrop" title="Use the options of this browser in place of those of the link: your saved defaults, or those of the programs">Use my own options</button></p>
       <div id="makebarTop" aria-hidden="true"></div>
       <div class="row makebar" id="makebar">
         <button id="make" class="primary cta" disabled>Plot the diagram</button>

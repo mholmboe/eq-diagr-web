@@ -1,0 +1,50 @@
+name: Report a problem
+description: Something in the web app does not work, looks wrong, or gives a result you did not expect
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public: leave out anything you want to keep private.
+
+        The calculations are those of the desktop programs of eq-diagr. If the desktop programs give the same result, the question is one for the programs themselves and not for the web version; say so below if you have checked.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you saw, and what you expected to see.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it again
+      description: The steps from the start of the app, for example the database, the components, the diagram type and the concentrations.
+      placeholder: |
+        1. Database: KTH course database
+        2. Components: H+, Fe 2+
+        3. ...
+  - type: input
+    id: link
+    attributes:
+      label: Link to the diagram
+      description: File > Copy a link to this diagram, pasted here. The link holds your data file, so anyone can open the diagram from this report.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options:
+        - The program does not work as described
+        - A result looks wrong
+        - A result differs from the desktop programs
+        - The help is wrong or unclear
+        - A wish
+  - type: input
+    id: version
+    attributes:
+      label: Version of the app
+      description: Shown under Help > About Eq-Diagr.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and computer
+      description: For example Firefox 137 on Windows 11, or Safari on an iPhone.

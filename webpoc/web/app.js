@@ -7,6 +7,10 @@
   const $ = id => document.getElementById(id);
   const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const ADV_KEY = "eqdiagr.advanced", SIDE_KEY = "eqdiagr.sidebar";
+  // The version of the web app (that of the release on GitHub), and the
+  // repository where the source is and where problems are reported. Without a
+  // repository the Help menu cannot report a problem.
+  const VERSION = "0.1", REPO = "https://github.com/mholmboe/eq-diagr-web";
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -133,41 +137,68 @@
   const b64u = bytes => { let t = ""; for (let i = 0; i < bytes.length; i += 0x8000) t += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
   const unb64u = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
   const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
-  async function shareUrl(name, text) {
+  // options: the options of the calculation (spana.js linkOptions), as "&o=";
+  // db: the database that comes with the program and is in use, as "?db="
+  // before the "#" (builtin-db.js reads it when the link is opened)
+  async function shareUrl(name, text, options, db) {
     const raw = new TextEncoder().encode(text);
     let kind = "t", bytes = raw;
     try { bytes = await pipe(raw, new CompressionStream("deflate-raw")); kind = "z"; } catch (e) { bytes = raw; }
-    return `${location.origin}${location.pathname}#dat=${encodeURIComponent(name)}&${kind}=${b64u(bytes)}`;
+    return `${location.origin}${location.pathname}${db ? "?db=" + encodeURIComponent(db) : ""}#dat=${encodeURIComponent(name)}&${kind}=${b64u(bytes)}` +
+      (options ? `&o=${b64u(new TextEncoder().encode(JSON.stringify(options)))}` : "");
   }
   async function shareDiagram() {
     const v = view(active), d = v && v.shareData ? await v.shareData() : null;
     if (!d) return;
-    const url = await shareUrl(d.name, d.text), s = $("sbStatus");
+    const db = dbChoice(), nOpt = Object.keys(d.options || {}).length;
+    const url = await shareUrl(d.name, d.text, d.options || {}, db), s = $("sbStatus");
+    const holds = "The link holds the data file itself" + (nOpt ? `, ${nOpt} option${nOpt > 1 ? "s" : ""} of the calculation` : "") +
+      (db && window.BuiltinDb && BuiltinDb.SETS[db] ? `, and opens with the ${BuiltinDb.SETS[db].short}` : "") + ".";
     try {
       await navigator.clipboard.writeText(url);
-      active.status = `A link to this diagram is on the clipboard (${url.length.toLocaleString("en")} characters). The link holds the data file itself.`;
+      active.status = `A link to this diagram is on the clipboard (${url.length.toLocaleString("en")} characters). ${holds}`;
       active.statusCls = "ok"; showStatus();
     } catch (e) {
-      await EqDialog.prompt("Copy this link to the diagram (it holds the data file itself):", url, { ok: "Close" });
+      await EqDialog.prompt("Copy this link to the diagram. " + holds, url, { ok: "Close" });
     }
   }
   async function openShared() {
-    const m = location.hash.match(/^#dat=([^&]*)&(z|t)=([A-Za-z0-9_-]+)$/);
+    const m = location.hash.match(/^#dat=([^&]*)&(z|t)=([A-Za-z0-9_-]+)(?:&o=([A-Za-z0-9_-]*))?$/);
     if (!m) return;
     history.replaceState(null, "", location.pathname + location.search);
     try {
       let bytes = unb64u(m[3]);
       if (m[2] === "z") bytes = await pipe(bytes, new DecompressionStream("deflate-raw"));
       const name = decodeURIComponent(m[1]).replace(/[\\/:*?"<>|]/g, "_") || "shared.dat";
+      // the options of the calculation that came with the link (none in a link of an earlier version)
+      let options = null;
+      if (m[4] !== undefined) { try { options = JSON.parse(new TextDecoder().decode(unb64u(m[4]))); } catch (e) { options = null; } }
       const tab = await openDiagram({ name, text: new TextDecoder().decode(bytes) });
       // the diagram of the link is made at once
       const v = view(tab);
+      if (v && options && v.applyLinkOptions) v.applyLinkOptions(options);
       if (v && v.can("make")) v.command("make");
     } catch (e) {
       $("sbStatus").className = "sb-status fail"; $("sbStatus").textContent = "The link to a diagram could not be read: " + e.message;
     }
   }
   window.addEventListener("hashchange", openShared);
+
+  // Help > Report a problem: the form for a new issue on GitHub, in a new tab
+  // of the browser, with the version of the app and the browser filled in.
+  // Nothing of the user's files or diagrams is sent; the form asks for a link
+  // to the diagram, which the user copies and pastes if they want to.
+  async function reportProblem() {
+    if (!REPO) return;
+    const a = await EqDialog.choose("Problems with the web version are reported on GitHub, where the source of the program is. " +
+      "You need a GitHub account (they are free), and the report is public.\n\n" +
+      "The form opens in a new tab, with the version of the program and the name of your browser filled in. " +
+      "Your files are not sent. To show a diagram, paste a link to it in the form (File > Copy a link to this diagram).",
+      [["open", "Open the form"], ["cancel", "Cancel"]]);
+    if (a !== "open") return;
+    const q = new URLSearchParams({ template: "problem.yml", version: VERSION, browser: navigator.userAgent });
+    window.open(`${REPO}/issues/new?${q}`, "_blank", "noopener");
+  }
 
   async function help(path) {
     const t = await ensure("help");
@@ -416,6 +447,7 @@
       { label: "Example diagrams…", act: showExamples },
       { label: "Format of the data files", act: () => help("help/SP_Data_File_Format.htm"), adv: true },
       "-",
+      { label: "Report a problem…", act: reportProblem, can: () => !!REPO },
       { label: "About Eq-Diagr", act: () => $("about").showModal() },
       { label: "Pages for testing the programs", act: () => window.open("tools.html", "_blank"), adv: true }
     ] }
@@ -543,6 +575,8 @@
     document.head.appendChild(sc);
   }
   $("aboutCounter").hidden = !counted;
+  $("aboutVersion").textContent = "Web version " + VERSION + ". ";
+  if (REPO) { const a = $("aboutRepo"); a.href = REPO; a.hidden = false; }
 
   window.EqApp = {
     // a view alone on the screen (the diagram on a phone): no menus, tabs, file list or status bar

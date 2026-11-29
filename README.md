@@ -35,31 +35,32 @@ The database of the link is used in place of the one the student used last. It i
 2. Choose **File > Copy a link to this diagram**. The link is on the clipboard.
 3. Post the link, for example on the course page.
 
-Whoever opens the link gets the data file in a new diagram tab, with the diagram plotted. The link holds the data file itself, in the part after the `#`: the components, the reactions with their log *K* as shown (also the ones you changed), the diagram type, the axes, the concentrations and the title. Browsers do not send that part to the web server. The links of the 17 bundled examples are 230 to 1400 characters long.
+Whoever opens the link gets the data file in a new diagram tab, with the diagram plotted as you had it. The link holds, in the part after the `#`, which browsers do not send to the web server:
 
-### Both in one link
+- **the data file**: the components, the reactions with their log *K* as shown (also the ones you changed), the diagram type, the axes, the concentrations and the title;
+- **the options of the calculation** that differ from those of the programs: the ionic strength, a temperature other than that of the file, the number of steps, the activity coefficients, the tolerances, the units and notation, the text height, the fraction threshold, and the three tick boxes of the Options. They are used where the link is opened also in normal mode, which does not show most of them. A line above the settings names them ("Options from the link: 30 steps; ionic strength 0.1"), and **Use my own options** beside it puts the student's own options back;
+- **the database**, when you use one that comes with the program: the link then has `?db=` and its name before the `#`, so that the students also search in the database the diagram was made with.
 
-Put `?db=` and the name before the `#` of a diagram link, so that the students get the diagram and search in the database it was made with:
-
-```
-https://mholmboe.github.io/eq-diagr-web/app.html?db=release#dat=...
-```
+The links of the 17 bundled examples are 240 to 1400 characters long.
 
 ### What a link does not hold
 
-A link is a copy of the data file, and these are not in the data file:
-
-- the options of the calculation under **Options**: the ionic strength, a temperature other than that of the file, the number of steps, the activity coefficients;
 - the diagram style (font, colours, line width), the tick steps and held diagrams;
 - normal or advanced mode, and live mode;
 - database files of your own.
 
-Tell the students what to set, for example "set the ionic strength to 0.1 under Options". For anything larger, send files instead of a link:
+For these, tell the students what to set, or send files instead of a link:
 
 - **A data file**: **Export > Data file** above the diagram. The students open it with **File > Open data or plot file…** or drop it on the window. Use this also when a mail or chat program cuts a long link.
 - **Databases of your own**: in advanced mode, open the Database tools tab (any item under Maintenance in the **Database** menu). **Save session…** there writes all the database files in use to one file (`databases.eqsession`), which the students open in the same place with **Open session…**.
 
 A link is a copy: what a student changes stays in that student's browser, and a link copied earlier does not follow your later changes. The link works for as long as the app is at the same address.
+
+## Reporting problems
+
+Report a problem with the web version at https://github.com/mholmboe/eq-diagr-web/issues (a GitHub account is needed, and the report is public), or with **Help > Report a problem…** in the app, which opens the same form with the version of the app and the browser filled in. A link to the diagram (**File > Copy a link to this diagram**) pasted in the report lets anyone open it as you had it.
+
+The calculations are those of the desktop programs. If the desktop programs give the same result, the question is one for eq-diagr itself.
 
 ## Run it locally
 
@@ -77,7 +78,7 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 - **Live mode**: with "Live" ticked the diagram follows every change, and each fixed concentration has a slider.
 - **Reading the diagram**: the coordinates at the pointer, and for most SED diagrams the species at that X-value; the diagram can be zoomed up to 3200 % to read a point more exactly.
 - **Diagram style**: font, text size, curve colours, line widths, tick marks, grid and frame; tick steps per diagram.
-- **Output**: one Export menu with SVG, PNG, PDF, EPS, the plot file, the table of results and the data file; printing; and a link that carries the data file in its fragment.
+- **Output**: one Export menu with SVG, PNG, PDF, EPS, the plot file, the table of results and the data file; printing; and a link that carries the data file, the options of the calculation and the database (see "Sharing with a class").
 - **Colours** of the program: as the computer, light, dark, or "original" after the desktop programs. The borders between the panels can be dragged.
 - **What if:** with Hold on, up to six earlier diagrams stay in the drawing with broken lines, named by what differs; in live mode the concentrations, the log *K* values, the ionic strength and the temperature have sliders.
 - **pKa or log K:** the constants of the reactions are shown as the accumulated log *K* of the data file or as the stepwise pKa or pKb of each acid, and can be changed in either form.
@@ -123,7 +124,7 @@ npm install && npm run install-browsers
 npm run test:ui
 ```
 
-41 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
+42 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
 
 ## Documentation
 
