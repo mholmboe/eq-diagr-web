@@ -10,7 +10,7 @@
   // The version of the web app (that of the release on GitHub), and the
   // repository where the source is and where problems are reported. Without a
   // repository the Help menu cannot report a problem.
-  const VERSION = "0.1.1", REPO = "https://github.com/mholmboe/eq-diagr-web";
+  const VERSION = "0.2", REPO = "https://github.com/mholmboe/eq-diagr-web";
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
