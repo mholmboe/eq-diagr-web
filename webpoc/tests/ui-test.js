@@ -389,6 +389,12 @@ const STEPS = [
     await t.shot("16-live-mode");
     await sp.uncheck("#live");
     assert.equal(await sp.$$eval("#concTable input[type=range]", s => s.length), 0, "no sliders without live mode");
+    assert.ok(!(await sp.$eval("#sysPanel", d => d.open)), "the Chemical system section is closed again");
+    // a section that was open before live mode stays open
+    await sp.evaluate(() => { document.getElementById("sysPanel").open = true; });
+    await sp.check("#live"); await sp.uncheck("#live");
+    assert.ok(await sp.$eval("#sysPanel", d => d.open), "open before live mode: left open");
+    await sp.evaluate(() => { document.getElementById("sysPanel").open = false; });
   }],
   ["advanced mode: the data file is edited as text, with the errors of the programs", async t => {
     const sp = await t.spana();
