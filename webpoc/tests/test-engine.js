@@ -72,6 +72,17 @@ function csvProblems(ref, cur) {
     record("HaltaFall", `${name} vs Fortran EC`, r.fortran.length === 0, r.fortran.slice(0, 3).join("; "));
   }
   // ---- SED
+  // (the coefficients of the SIT model, as the diagram page writes them when the
+  // model is chosen: the file of the release, where the programs look for it)
+  const SIT = fs.readFileSync(path.join(WEB, "data/release/SIT-coefficients.dta"));
+  {
+    // without the file SED says so and calculates no activity coefficients, which the page reports
+    const r = await engine.run("sed", ["-d=/sed/nosit.dat", "-n=20", "-tbl", "-i=-1", "-t=25", "-m=1"],
+      { files: { "/sed/nosit.dat": read(path.join(T, "sed/in", "H3PO4_log.dat")) }, outputs: ["/sed/nosit.csv"] });
+    record("SED", "the SIT model without its coefficients: no activity coefficients, and a message that says so",
+           r.ok && /no SIT data file found/.test(r.log) && /Activity coefficient cal\w+ will not be performed/i.test(r.log) && !/logf\(/.test(r.files["/sed/nosit.csv"] || "logf("));
+  }
+  await engine.writeFiles({ "/SIT-coefficients.dta": SIT }, { persist: true });
   for (const line of lines(path.join(T, "sed/cases.txt"))) {
     const [name, ...args] = line.trim().split(/\s+/);
     const base = `/sed/${name}`, tbl = (args.find(a => a.startsWith("-tble:")) || "-tble:csv").slice(6);
@@ -109,6 +120,14 @@ function csvProblems(ref, cur) {
     };
     const davies = (z, I) => -0.51 * z * z * (Math.sqrt(I) / (1 + Math.sqrt(I)) - 0.3 * I);
     const t0 = await table([]), tD = await table(["-i=0.5", "-m=0"]), tH = await table(["-i=0.5", "-m=2"]), tC = await table(["-i=-1", "-m=0"]);
+    // the SIT model: with a calculated ionic strength the coefficients differ from ion to ion
+    // (H+ and H2PO4- have the same charge); a fixed ionic strength is refused by SED
+    const tS = await table(["-i=-1", "-m=1"]);
+    const fixed = await engine.run("sed", ["-d=/sed/ion.dat", "-n=20", "-t=25", "-i=0.5", "-m=1"], { files: dat, outputs: ["/sed/ion.plt"] });
+    record("SED", "the SIT model: coefficients of its own for each ion with a calculated ionic strength; a fixed one is refused",
+           !!tS && tS.logf("H+") < -0.01 && Math.abs(tS.logf("H+") - tS.logf("H2PO4-")) > 1e-4 && Math.abs(tS.logf("H+") - tC.logf("H+")) < 0.02 &&
+           !fixed.ok && !fixed.files["/sed/ion.plt"] && /the effective ionic strength has to be calculated at each point/.test(fixed.log || ""),
+           tS ? `log f(H+) ${tS.logf("H+")}, log f(H2PO4-) ${tS.logf("H2PO4-")}; Davies ${tC.logf("H+")}` : "no table");
     const ok = t0 && tD && tH && tC, near = (a, b, tol) => Math.abs(a - b) <= tol;
     const got = ok ? ["H+", "HPO4 2-", "PO4 3-"].map(n => tD.logf(n)) : [];
     record("SED", "a fixed ionic strength: the activity coefficients of the Davies equation",

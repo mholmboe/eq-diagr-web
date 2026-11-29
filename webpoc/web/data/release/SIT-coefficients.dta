@@ -1,0 +1,567 @@
+/ file 'SIT-coefficients.dta'
+/ Specific Ion interaction model for activity coefficients (the "SIT" model).
+/ This file contains parameters (epsilon) to calculate specific ion
+/ interactions according to the SIT.
+/ The epsilon values are given in three sections (see below), each section
+/ is terminated by a line containing: "end" (without quotes)
+/ Lines starting with "/" are discarded.
+/
+/ Format:
+/ 1- Text strings (chemical names) end with either a comma or
+/    an end-of-line; that is, names can not contain a comma.
+/ 2- Numbers are separated either by white space, or a comma,
+/    or an end-of-line. Exponents may be used: 1.0E-2 etc
+/ 3- Comments may be entered after " /", or after "/"
+/    if the slash is the first character of the line.
+/ 4- For the Spana/Database (Hydra/Medusa) software
+/    names such as "Fe+2" and "Fe 2+" are equivalent.
+/
+/ Note for neutral species "n":
+/ The activity coefficient of a neutral species in a salt solution,
+/ for example CO2 in NaCl, may be obtained from its solubility.
+/ But while in the SIT one has eps(Na+,Cl-) = eps(Cl-,Na+),
+/ the same is not true for eps(n,Na+) and eps(n,Cl-); the value
+/ of eps(n,Cl-) in NaCl will in general differ from eps(n,Cl-)
+/ in KCl.  Sometimes, to obtain the eps(n,i) values, the
+/ convention is used that eps(n,H+) =0, but any other reference
+/ could be used, such as eps(n,Cl-) =0, as long as the data is
+/ consistent with each other.
+/
+/ First section:
+/ standard epsilon values between two species, that is,
+/ between cation-anion or anion-cation, as well as between
+/ neutral-cation, neutral-anion and neutral-neutral.
+/ The format is:
+/ First species name, Second species name, epsilon,
+/ where both the first and second species can be either
+/ a cation, an anion or a neutral species.
+
+H+,     Cl-,        0.12,  // NEA-TDB 2020 = 1980Cia
+H+ ,    ClO4-,      0.14,  // NEA-TDB 2020 = 1980Cia  
+H+,     NO3-,       0.07,  // NEA-TDB 2020 = 1980Cia
+NH4+,   Cl-,       -0.01,  // NEA-TDB 2020 = 1980Cia
+NH4+,   ClO4-,     -0.08,  // NEA-TDB 2020
+NH4+,   NO3-,      -0.06,  // NEA-TDB 2020
+H2gly+, Cl-,       -0.06,  // NEA-TDB 2020 = 1988Cia
+H5EDTA+,Cl-,       -0.23,  // NEA-TDB 2020
+H5EDTA+,ClO4-,     -0.23,  // NEA-TDB 2020
+H5EDTA+,NO3-,      -0.23,  // NEA-TDB 2020
+SnOH+,  ClO4-,     -0.07,  // NEA-TDB 2020
+SnF+,   ClO4-,      0.14,  // NEA-TDB 2020
+SnCl+,  ClO4-,      0.08,  // NEA-TDB 2020
+SnBr+,  ClO4-,      0.15,  // NEA-TDB 2020
+SnNO3+, ClO4-,      0.17,  // NEA-TDB 2020
+SnSCN+, ClO4-,      0.17,  // NEA-TDB 2020
+Tl+,    ClO4-,     -0.21,  // NEA-TDB 2020
+ZnHCO3+,Cl-,        0.2,   // NEA-TDB 2020 = 1985Ferri
+CdCl+,  ClO4-,      0.25,  // NEA-TDB 2020 = 1980Cia
+CdI+,   ClO4-,      0.27,  // NEA-TDB 2020 = 1980Cia
+CdSCN+, ClO4-,      0.31,  // NEA-TDB 2020 = 1980Cia
+HgCl+,  ClO4-,      0.19,  // NEA-TDB 2020 = 1988Cia
+Cu+,    ClO4-,      0.11,  // Wang et al (1997) // NEA-TDB 2020 = 1980Cia
+
+/CuCl+,  ClO4-,     0.31,  //Wang et al (1997) ##
+CuCl+,  ClO4-,      0.2,    /SKB-TR-00-13
+CuCl+,  Cl-,        0.2,    /SKB-TR-00-13
+
+Ag+,    ClO4-,      0.00,  // NEA-TDB 2020 = 1980Cia
+Ag+,    NO3-,      -0.12,  // NEA-TDB 2020
+NiOH+,  Cl-,       -0.01,  // NEA-TDB 2020
+NiOH+,  ClO4-,      0.14,  // NEA-TDB 2020
+NiF+,   ClO4-,      0.34,  // NEA-TDB 2020
+NiCl+,  ClO4-,      0.47,  // NEA-TDB 2020
+NiNO3+, ClO4-,      0.44,  // NEA-TDB 2020
+Ni(H2cit)+,ClO4-,   0.12,  // NEA-TDB 2020
+NiBr+,  ClO4-,      0.59,  // NEA-TDB 2020
+NiHS+,  ClO4-,     -0.85,  // NEA-TDB 2020
+NiSCN+, ClO4-,      0.31,  // NEA-TDB 2020
+Fe(OH)2+,ClO4-,     0.37,  // NEA-TDB 2020
+FeF+,   ClO4-,      0.34,  // NEA-TDB 2020
+FeCl2+, ClO4-,      0.52,  // NEA-TDB 2020
+FeSO3+, ClO4-,      0.4,   // NEA-TDB 2020
+FeSO4+, ClO4-,      0.4,   // NEA-TDB 2020
+Zr4(OH)15+,ClO4-,   0.09,  // NEA-TDB 2020
+Zr4(OH)15+,NO3-,   -0.02,  // NEA-TDB 2020
+ZrF3+,  ClO4-,      0.20,  // NEA-TDB 2020
+YCO3+,  ClO4-,      0.17,  // NEA-TDB 2020
+Am(OH)2+,Cl-,      -0.27,  // NEA-TDB 2020
+Am(OH)2+,ClO4-,     0.17,  // NEA-TDB 2020
+AmF2+,  ClO4-,      0.17,  // NEA-TDB 2020
+AmSO4+, ClO4-,      0.22,  // NEA-TDB 2020
+AmCO3+, Cl-,        0.01,  // NEA-TDB 2020
+AmCO3+, ClO4-,      0.17,  // NEA-TDB 2020
+Am(ox)+,ClO4-,      0.08,  // NEA-TDB 2020
+PuO2+,  ClO4-,      0.24,  // NEA-TDB 2020
+PuO2F+, ClO4-,      0.29,  // NEA-TDB 2020
+PuO2Cl+,ClO4-,      0.50,  // NEA-TDB 2020
+NpO2+,  Cl-,        0.09,  // NEA-TDB 2020
+NpO2+,  ClO4-,      0.25,  // NEA-TDB 2020
+NpO2OH+,ClO4-,     -0.06,  // NEA-TDB 2020
+(NpO2)3(OH)5+,ClO4-,0.45,  // NEA-TDB 2020
+NpO2F+, ClO4-,      0.29,  // NEA-TDB 2020
+NpO2Cl+,ClO4-,      0.50,  // NEA-TDB 2020
+NpO2IO3+,ClO4-,     0.33,  // NEA-TDB 2020
+Np(SCN)3+,ClO4-,    0.17,  // NEA-TDB 2020
+UO2+,   ClO4-,      0.26,  // NEA-TDB 2020
+UO2OH+, ClO4-,     -0.06,  // NEA-TDB 2020
+UO2OH+, NO3-,       0.51,  // NEA-TDB 2020
+(UO2)3(OH)5+,Cl-,   0.81,  // NEA-TDB 2020
+(UO2)3(OH)5+,ClO4-, 0.45,  // NEA-TDB 2020
+(UO2)3(OH)5+,NO3-,  0.41,  // NEA-TDB 2020
+UF3+,   Cl-,        0.1,   // NEA-TDB 2020
+UF3+,   ClO4-,      0.1,   // NEA-TDB 2020
+UO2F+,  Cl-,        0.04,  // NEA-TDB 2020
+UO2F+,  ClO4-,      0.28,  // NEA-TDB 2020
+UO2Cl+, ClO4-,      0.33,  // NEA-TDB 2020
+UO2ClO3+,ClO4-,     0.33,  // NEA-TDB 2020
+UO2Br+, ClO4-,      0.24,  // NEA-TDB 2020
+UO2BrO3+,ClO4-,     0.33,  // NEA-TDB 2020
+UO2IO3+,ClO4-,      0.33,  // NEA-TDB 2020
+UO2N3+, ClO4-,      0.3,   // NEA-TDB 2020
+UO2NO3+,ClO4-,      0.33,  // NEA-TDB 2020
+UO2SCN+,ClO4-,      0.22,  // NEA-TDB 2020
+Th(OH)3+,Cl-,       0.06,  // NEA-TDB 2020
+Th(OH)3+,ClO4-,     0.15,  // NEA-TDB 2020
+Th(OH)3+,NO3-,      0.05,  // NEA-TDB 2020
+ThF3+,  ClO4-,      0.1,   // NEA-TDB 2020
+ThF3+,  NO3-,       0.0,   // NEA-TDB 2020
+Th(NO3)3+,ClO4-,    0.25,  // NEA-TDB 2020
+Th(NO3)3+,NO3-,     0.25,  // NEA-TDB 2020
+
+CuOH+,ClO4-,       -0.13,  /Plyasunova et al. (1997)
+CuF+, ClO4-,        0.25,  /SKB-TR-00-13
+CuNO2+, ClO4-,      0.24,  /SKB-TR-00-13
+
+H6EDTA+2,Cl-,      -0.2,   // NEA-TDB 2020
+H6EDTA+2,ClO4-,    -0.2,   // NEA-TDB 2020
+H6EDTA+2,NO3-,     -0.2,   // NEA-TDB 2020
+Sn+2,   Cl-,        0.19,  // NEA-TDB 2020
+Sn+2,   ClO4-,      0.19,  // NEA-TDB 2020
+Sn3(OH)4+2,ClO4-,  -0.02,  // NEA-TDB 2020
+Pb+2,   ClO4-,      0.15,  // NEA-TDB 2020 = 1980Cia
+Pb+2,   NO3-,       0.20,  // NEA-TDB 2020
+AlOH+2, Cl-,        0.09,  // NEA-TDB 2020 = 1988Hed
+AlOH+2, ClO4-,      0.31,  // NEA-TDB 2020 = 1988Hed
+Al2CO3(OH)2+2,Cl-,  0.26,  // NEA-TDB 2020 = 1988Hed
+Zn+2,   ClO4-,      0.33,  // NEA-TDB 2020 = 1980Cia
+Zn+2,   NO3-,       0.16,  // NEA-TDB 2020 = 1980Cia
+ZnCO3+2,Cl-,        0.35,  // NEA-TDB 2020 = 1985Ferri
+Cd+2,   NO3-,       0.09,  // NEA-TDB 2020 = 1980Cia
+Hg+2,   ClO4-,      0.34,  // NEA-TDB 2020 = 1980Cia
+Hg+2,   NO3-,      -0.1,   // NEA-TDB 2020
+Hg2+2,  ClO4-,      0.09,  // NEA-TDB 2020 = 1980Cia
+Hg2+2,  NO3-,      -0.2,   // NEA-TDB 2020
+Cu+2,   Cl-,        0.32,  / SKB-TR-00-13
+Cu+2,   ClO4-,      0.32,  // NEA-TDB 2020 = 1980Cia
+Cu+2,   NO3-,       0.11,  // NEA-TDB 2020 = 1980Cia
+Ni+2,   Cl-,        0.17,  // NEA-TDB 2020 = 1980Cia
+Ni+2,   ClO4-,      0.370  // NEA-TDB 2020
+Ni+2,   NO3-,       0.182  // NEA-TDB 2020
+Co+2,   Cl-,        0.16,  // NEA-TDB 2020 = 1980Cia
+Co+2,   ClO4-,      0.34,  // NEA-TDB 2020 = 1980Cia
+Co+2,   NO3-,       0.14,  // NEA-TDB 2020 = 1980Cia
+Fe+2,   Cl-,        0.17,  // NEA-TDB 2020
+Fe+2,   ClO4-,      0.37,  // NEA-TDB 2020
+FeOH+2, ClO4-,      0.46,  // NEA-TDB 2020
+FeCl+2, Cl-,        0.64,  // NEA-TDB 2020
+FeCl+2, ClO4-,      0.63,  // NEA-TDB 2020
+FeBr+2, NO3-,       0.19,  // NEA-TDB 2020
+FeSCN+2,ClO4-,      0.49,  // NEA-TDB 2020
+FeSCN+2,NO3-,       0.13,  // NEA-TDB 2020
+Mn+2,   Cl-,        0.13,  // NEA-TDB 2020 = 1980Cia
+Zr(OH)2+2,ClO4-,    0.62,  // NEA-TDB 2020
+ZrF2+2,ClO4-,       0.47,  // NEA-TDB 2020
+ZrCl2+2,ClO4-,      0.84,  // NEA-TDB 2020
+Zr(NO3)2+2,ClO4-,   0.84,  // NEA-TDB 2020
+YHCO3+2,ClO4-,      0.39,  // NEA-TDB 2020 = 1983Spahiu
+AmOH+2, Cl-,       -0.04,  // NEA-TDB 2020
+AmOH+2, ClO4-,      0.39,  // NEA-TDB 2020
+AmF+2,  ClO4-,      0.39,  // NEA-TDB 2020
+AmCl+2, ClO4-,      0.39,  // NEA-TDB 2020
+AmN3+2, ClO4-,      0.39,  // NEA-TDB 2020
+AmNO2+2,ClO4-,      0.39,  // NEA-TDB 2020
+AmNO3+2,ClO4-,      0.39,  // NEA-TDB 2020
+AmH2PO4+2,ClO4-,    0.39,  // NEA-TDB 2020
+AmSCN+2,ClO4-,      0.39,  // NEA-TDB 2020
+PuO2+2, ClO4-,      0.46,  // NEA-TDB 2020
+PuF2+2, ClO4-,      0.36,  // NEA-TDB 2020
+PuCl+2, ClO4-,      0.39,  // NEA-TDB 2020
+PuI+2,  ClO4-,      0.39,  // NEA-TDB 2020
+PuSCN+2,ClO4-,      0.39,  // NEA-TDB 2020
+NpO2+2, ClO4-,      0.46,  // NEA-TDB 2020
+(NpO2)2(OH)2+2,ClO4-,0.57, // NEA-TDB 2020
+NpF2+2, ClO4-,      0.38,  // NEA-TDB 2020
+NpSO4+2,ClO4-,      0.48,  // NEA-TDB 2020
+Np(SCN)2+2,ClO4-,   0.38,  // NEA-TDB 2020
+UO2+2,  Cl-,        0.21,  // NEA-TDB 2020 = 1980Cia
+UO2+2,  ClO4-,      0.46,  // NEA-TDB 2020 = 1980Cia
+UO2+2,  NO3-,       0.24,  // NEA-TDB 2020 = 1980Cia
+(UO2)2(OH)2+2,Cl-,  0.69,  // NEA-TDB 2020
+(UO2)2(OH)2+2,ClO4-,0.57,  // NEA-TDB 2020
+(UO2)2(OH)2+2,NO3-, 0.49,  // NEA-TDB 2020
+(UO2)3(OH)4+2,Cl-,  0.50,  // NEA-TDB 2020
+(UO2)3(OH)4+2,ClO4-,0.89,  // NEA-TDB 2020
+(UO2)3(OH)4+2,NO3-, 0.72,  // NEA-TDB 2020
+UF2+2,  ClO4-,      0.3,   // NEA-TDB 2020
+USO4+2, ClO4-,      0.3,   // NEA-TDB 2020
+U(NO3)2+2,ClO4-,    0.49,  // NEA-TDB 2020
+Th(OH)2+2,Cl-,      0.13,  // NEA-TDB 2020
+Th(OH)2+2,ClO4-,    0.33,  // NEA-TDB 2020
+Th(OH)2+2,NO3-,     0.10,  // NEA-TDB 2020
+ThF2+2, ClO4-,      0.3,   // NEA-TDB 2020
+ThF2+2, NO3-,       0.15,  // NEA-TDB 2020
+ThSO4+2,Cl-,        0.14,  // NEA-TDB 2020
+ThSO4+2,ClO4-,      0.3,   // NEA-TDB 2020
+Th(N3)2+2,ClO4-,    0.40,  // NEA-TDB 2020
+Th(NO3)2+2,ClO4-,   0.43,  // NEA-TDB 2020
+Th(NO3)2+2,NO3-,    0.43,  // NEA-TDB 2020
+Th(H2PO4)2+2,ClO4-, 0.4,   // NEA-TDB 2020
+Th(SCN)2+2,ClO4-,   0.38,  // NEA-TDB 2020
+Be+2,ClO4-,         0.30,  // NEA-TDB 2020 = 1986Bruno
+Mg+2,   Cl-,        0.19,  // NEA-TDB 2020 = 1980Cia
+Mg+2,   ClO4-,      0.33,  // NEA-TDB 2020 = 1980Cia
+Mg+2,   NO3-,       0.17,  // NEA-TDB 2020 = 1980Cia
+Ca+2,   Cl-,        0.14,  // NEA-TDB 2020 = 1980Cia
+Ca+2,   ClO4-,      0.27,  // NEA-TDB 2020 = 1980Cia
+Ca+2,   NO3-,       0.02,  // NEA-TDB 2020 = 1980Cia
+Ba+2,   Cl-,        0.07,  // NEA-TDB 2020 = 1980Cia
+Ba+2,   ClO4-,      0.15,  // NEA-TDB 2020 = 1980Cia
+Ba+2,   NO3-,      -0.28,  // NEA-TDB 2020 = 1980Cia
+Cu2(OH)2+2,ClO4-,   0.33,  /Plyasunova et al. (1997)
+
+Al+3,   Cl-,        0.33,  // NEA-TDB 2020 = 1980Cia
+Ni2OH+3,ClO4-,      0.59,  // NEA-TDB 2020
+Fe+3,   Cl-,        0.76,  // NEA-TDB 2020
+Fe+3,   ClO4-,      0.73,  // NEA-TDB 2020
+Fe+3,   NO3-,       0.26,  // NEA-TDB 2020
+Cr+3,   Cl-,        0.30,  // NEA-TDB 2020 = 1980Cia
+Cr+3,   NO3-,       0.27,  // NEA-TDB 2020 = 1980Cia
+Zr3(OH)9+3,ClO4-,   0.93,  // NEA-TDB 2020
+ZrF+3,  ClO4-,      0.63,  // NEA-TDB 2020
+ZrCl+3, ClO4-,      0.87,  // NEA-TDB 2020
+ZrNO3+3,ClO4-,      0.88,  // NEA-TDB 2020
+La+3,   Cl-,        0.22,  // NEA-TDB 2020 = 1980Cia
+La+3,   ClO4-,      0.47,  // NEA-TDB 2020 = 1980Cia
+Lu+3,   ClO4-,      0.52,  // NEA-TDB 2020 = 1983Spahiu
+Am+3,   Cl-,        0.23,  // NEA-TDB 2020
+Am+3,   ClO4-,      0.49,  // NEA-TDB 2020
+Pu+3,   ClO4-,      0.49,  // NEA-TDB 2020
+PuOH+3, ClO4-,      0.50,  // NEA-TDB 2020
+PuF+3,  ClO4-,      0.56,  // NEA-TDB 2020
+PuCl+3, ClO4-,      0.85,  // NEA-TDB 2020
+PuBr+3, ClO4-,      0.58,  // NEA-TDB 2020
+Np+3,   ClO4-,      0.49,  // NEA-TDB 2020
+NpOH+3, ClO4-,      0.50,  // NEA-TDB 2020
+NpF+3,  ClO4-,      0.58,  // NEA-TDB 2020
+NpCl+3, ClO4-,      0.81,  // NEA-TDB 2020
+NpI+3,  ClO4-,      0.77,  // NEA-TDB 2020
+NpSCN+3,Cl-,        0.76,  // NEA-TDB 2020
+U+3,    ClO4-,      0.49,  // NEA-TDB 2020
+UOH+3,  ClO4-,      0.48,  // NEA-TDB 2020
+UF+3,   ClO4-,      0.48,  // NEA-TDB 2020
+UCl+3,  ClO4-,      0.50,  // NEA-TDB 2020
+UBr+3,  ClO4-,      0.52,  // NEA-TDB 2020
+UI+3,   ClO4-,      0.55,  // NEA-TDB 2020
+UNO3+3, ClO4-,      0.62,  // NEA-TDB 2020
+ThOH+3, Cl-,        0.19,  // NEA-TDB 2020
+ThOH+3, ClO4-,      0.48,  // NEA-TDB 2020
+ThOH+3, NO3-,       0.20,  // NEA-TDB 2020
+ThF+3,  ClO4-,      0.48,  // NEA-TDB 2020
+ThF+3,  NO3-,       0.25,  // NEA-TDB 2020
+ThCl+3, Cl-,        0.62,  // NEA-TDB 2020
+ThCl+3, ClO4-,      0.62,  // NEA-TDB 2020
+ThClO3+3,ClO4-,     0.62,  // NEA-TDB 2020
+ThBr+3, ClO4-,      0.62,  // NEA-TDB 2020
+ThBrO3+3,ClO4-,     0.62,  // NEA-TDB 2020
+ThN3+3, ClO4-,      0.55,  // NEA-TDB 2020
+ThNO3+3,ClO4-,      0.56,  // NEA-TDB 2020
+ThNO3+3,ClO4-,      0.56,  // NEA-TDB 2020
+Th(H2PO4)+3,ClO4-,       0.5,  // NEA-TDB 2020
+Th(H2PO4)(H3PO4)+3,ClO4-,0.5,  // NEA-TDB 2020
+ThSCN+3,ClO4-,           0.50,  // NEA-TDB 2020
+Be2OH+3,ClO4-,           0.50,  // NEA-TDB 2020 = 1986Bruno
+Be3(OH)3+3,ClO4-,        0.51,  // NEA-TDB 2020 = 1986Bruno
+
+Sn+4,ClO4-,          0.7,   // NEA-TDB 2020
+Al3HCO3(OH)4+4,Cl-,  0.41,  // NEA-TDB 2020 = 1988Hedlund
+Ni4(OH)4+4, ClO4-,   1.08,  // NEA-TDB 2020
+Fe2(OH)2+4, ClO4-,   1.04,  // NEA-TDB 2020
+Zr+4,Cl-,            0.33,  // NEA-TDB 2020
+Zr+4,ClO4-,          0.89,  // NEA-TDB 2020
+Zr+4,NO3-,           0.33,  // NEA-TDB 2020
+Y2CO3+4,    ClO4-,   0.80,  // NEA-TDB 2020 = 1983Spahiu
+Pu+4,       Cl-,     0.37,  // NEA-TDB 2020
+Pu+4,       ClO4-,   0.82,  // NEA-TDB 2020
+Np+4,       ClO4-,   0.84,  // NEA-TDB 2020
+U+4,        ClO4-,   0.76,  // NEA-TDB 2020
+Th+4,       Cl-,     0.25,  // NEA-TDB 2020 = 1980Cia
+Th+4,       ClO4-,   0.70,  // NEA-TDB 2020
+Th+4,       NO3-,    0.31,  // NEA-TDB 2020
+Th4(OH)12+4,Cl-,     0.25,  // NEA-TDB 2020
+Th4(OH)12+4,ClO4-,   0.56,  // NEA-TDB 2020
+Th4(OH)12+4,NO3-,    0.42,  // NEA-TDB 2020
+Th(H3PO4)+4,ClO4-,   0.7,   // NEA-TDB 2020
+
+Al3(OH)4+5,  Cl-,    0.66,  // NEA-TDB 2020 = 1988Hedlund
+Al3(OH)4+5,  ClO4-,  1.30,  // NEA-TDB 2020 = 1988Hedlund
+Th2(OH)3+5,  Cl-,    0.29,  // NEA-TDB 2020
+Th2(OH)3+5,  ClO4-,  0.91,  // NEA-TDB 2020
+Th2(OH)3+5,  NO3-,   0.69,  // NEA-TDB 2020
+
+Th2(OH)2+6,  Cl-,    0.40,  // NEA-TDB 2020
+Th2(OH)2+6,  ClO4-,  1.22,  // NEA-TDB 2020
+Th2(OH)2+6,  NO3-,   0.69,  // NEA-TDB 2020
+
+Zr3(OH)4+8,  Cl-,    0.33,  // NEA-TDB 2020
+Zr3(OH)4+8,  ClO4-,  1.89,  // NEA-TDB 2020
+Zr3(OH)4+8,  NO3-,   2.28,  // NEA-TDB 2020
+Zr4(OH)8+8,  ClO4-,  3.61,  // NEA-TDB 2020
+Th4(OH)8+8,  Cl-,    0.70,  // NEA-TDB 2020
+Th4(OH)8+8,  ClO4-,  1.69,  // NEA-TDB 2020
+Th4(OH)8+8,  NO3-,   1.59,  // NEA-TDB 2020
+
+Th6(OH)15+9, Cl-,    0.72,  // NEA-TDB 2020
+Th6(OH)15+9, ClO4-,  1.85,  // NEA-TDB 2020
+Th6(OH)15+9, NO3-,   2.20,  // NEA-TDB 2020
+
+Th6(OH)14+10,Cl-,    0.83,  // NEA-TDB 2020
+Th6(OH)14+10,ClO4-,  2.2,   // NEA-TDB 2020
+Th6(OH)14+10,NO3-,   2.9,   // NEA-TDB 2020
+
+Li+,  OH-,            -0.02,  // NEA-TDB 2020
+Na+,  OH-,             0.04,  // NEA-TDB 2020 = 1980Cia
+K+,   OH-,             0.09,  // NEA-TDB 2020 = 1980Cia
+Na+,  F-,              0.02,  // NEA-TDB 2020
+K+,   F-,              0.03,  // NEA-TDB 2020 = 1988Cia
+Na+,  HF2-,           -0.11,  // NEA-TDB 2020
+Li+,  Cl-,             0.10,  // NEA-TDB 2020 = 1980Cia
+Na+,  Cl-,             0.03,  // NEA-TDB 2020 = 1980Cia
+K+,   Cl-,             0.00,  // NEA-TDB 2020 = 1980Cia
+Na+,  ClO3-,          -0.01,  // NEA-TDB 2020 = 1980Cia
+Li+,  ClO4-,           0.15,  // NEA-TDB 2020 = 1980Cia
+Na+,  ClO4-,           0.01,  // NEA-TDB 2020 = 1980Cia
+Li+,  Br-,             0.13,  // NEA-TDB 2020 = 1980Cia
+Na+,  Br-,             0.05,  // NEA-TDB 2020 = 1980Cia
+K+,   Br-,             0.01,  // NEA-TDB 2020 = 1980Cia
+Na+,  BrO3-,          -0.06,  // NEA-TDB 2020 = 1980Cia
+Li+,  I-,              0.16,  // NEA-TDB 2020 = 1980Cia
+Na+,  I-,              0.08,  // NEA-TDB 2020 = 1980Cia
+K+,   I-,              0.02,  // NEA-TDB 2020 = 1980Cia
+Na+,  IO3-,           -0.06,  // NEA-TDB 2020 = 1980Cia
+Na+,  HSO4-,          -0.01,  // NEA-TDB 2020 = 1980Cia
+Na+,  N3-,             0.015  // NEA-TDB 2020
+Li+,  NO2-,            0.06,  // NEA-TDB 2020
+Na+,  NO2-,            0.00,  // NEA-TDB 2020 = 1980Cia
+K+,   NO2-,           -0.04,  // NEA-TDB 2020 = 1980Cia
+Li+,  NO3-,            0.08,  // NEA-TDB 2020 = 1980Cia
+Na+,  NO3-,           -0.04,  // NEA-TDB 2020
+K+,   NO3-,           -0.11,  // NEA-TDB 2020
+Na+,  H2PO4-,         -0.08,  // NEA-TDB 2020
+K+,   H2PO4-,         -0.14,  // NEA-TDB 2020
+Na+,  H2AsO4-,        -0.01,  // NEA-TDB 2020
+Na+,  HCO3-,           0.00,  // NEA-TDB 2020
+K+,   HCO3-,          -0.06,  // NEA-TDB 2020
+Li+,  Hox-,           -0.28,  // NEA-TDB 2020
+Na+,  Hox-,           -0.07,  // NEA-TDB 2020
+K+,   Hox-,           -0.01,  // NEA-TDB 2020
+Li+,  H2cit-,         -0.11,  // NEA-TDB 2020
+Na+,  H2cit-,         -0.05,  // NEA-TDB 2020
+K+,   H2cit-,         -0.04,  // NEA-TDB 2020
+Na+,  CN-,             0.07,  // NEA-TDB 2020
+Na+,  SCN-,            0.05,  // NEA-TDB 2020 = 1980Cia
+K+,   SCN-,           -0.01,  // NEA-TDB 2020 = 1980Cia
+Na+,  HCOO-,           0.03,  // NEA-TDB 2020 = 1980Cia
+Li+,  CH3COO-,         0.05,  // NEA-TDB 2020 = 1980Cia
+Na+,  CH3COO-,         0.08,  // NEA-TDB 2020 = 1980Cia
+K+,   CH3COO-,         0.09,  // NEA-TDB 2020 = 1980Cia
+Na+,  H3EDTA-,        -0.33,  // NEA-TDB 2020
+K+,   H3EDTA-,        -0.14,  // NEA-TDB 2020
+Na+,  SiO(OH)3-,      -0.08,  // NEA-TDB 2020
+Na+,  Si2O2(OH)5-,    -0.08,  // NEA-TDB 2020
+Na+,  Sn(OH)3-,        0.22,  // NEA-TDB 2020
+Na+,  SnCl3-,          0.04,  // NEA-TDB 2020
+Na+,  SnBr3-,          0.16,  // NEA-TDB 2020
+Na+,  B(OH)4-,        -0.07,  // NEA-TDB 2020
+Na+,  Ni(SCN)3-,       0.66,  // NEA-TDB 2020
+Na+,  Ni(cit)-,        0.22,  // NEA-TDB 2020
+Na+,  Fe(SO4)2-,       0.24,  // NEA-TDB 2020
+Na+,  ZrF5-,          -0.14,  // NEA-TDB 2020
+Na+,  Am(SO4)2-,      -0.05,  // NEA-TDB 2020
+Na+,  Am(CO3)2-,      -0.14,  // NEA-TDB 2020
+Na+,  Am(ox)2-,       -0.21,  // NEA-TDB 2020
+Na+,  AmEDTA-,         0.01,  // NEA-TDB 2020
+K+,   AmEDTA-,         0.01,  // NEA-TDB 2020
+Na+,  PuO2CO3-,       -0.18,  // NEA-TDB 2020
+K+,   PuEDTA-,         0.01,  // NEA-TDB 2020
+Na+,  NpO2(OH)2-,     -0.01,  // NEA-TDB 2020
+Na+,  NpO2CO3-,       -0.18,  // NEA-TDB 2020
+Na+,  NpO2(ox)-,      -0.4,   // NEA-TDB 2020
+Na+,  NpO2(H2EDTA)-,  -0.18,  // NEA-TDB 2020
+Na+,  (NpO2)2CO3(OH)3-,0.00,  // NEA-TDB 2020
+Na+,  UO2(OH)3-,      -0.09,  // NEA-TDB 2020
+Na+,  UO2F3-,         -0.14,  // NEA-TDB 2020
+Na+,  UO2(N3)3-,       0.0,   // NEA-TDB 2020
+Na+,  (UO2)CO3(OH)3-,  0.00,  // NEA-TDB 2020
+Na+,  UO2cit-,        -0.11,  // NEA-TDB 2020
+Na+,  ThCO3(OH)3-,    -0.05,  // NEA-TDB 2020
+Na+,  Mg(cit)-,        0.03,  // NEA-TDB 2020
+Na+,  UO2HEDTA-,      -0.18,  // NEA-TDB 2020
+Na+,  MgHEDTA-,        0.11,  // NEA-TDB 2020
+
+K+,   Cu(OH)3-,    0.40,  /Plyasunova et al. (1997)
+H+,   CuCl2-,      0.18,  / Wang et al (1997)
+Na+,  CuCl2-,      0.07,  / Wang et al (1997)
+Na+,  CuCl3-,      0.0,   /SKB-TR-00-13
+
+Na+,  SO3-2,          -0.08,  // NEA-TDB 2020
+Li+,  SO4-2,          -0.03,  // NEA-TDB 2020
+Na+,  SO4-2,          -0.12,  // NEA-TDB 2020
+K+,   SO4-2,          -0.06,  // NEA-TDB 2020 = 1988Cia
+Na+,  S2O3-2,         -0.08,  // NEA-TDB 2020
+Na+,  HPO4-2,         -0.15,  // NEA-TDB 2020
+K+,   HPO4-2,         -0.10,  // NEA-TDB 2020
+Na+,  CO3-2,          -0.08,  // NEA-TDB 2020 = 1980Cia
+K+,   CO3-2,           0.02,  // NEA-TDB 2020 = 1980Cia
+Li+,  ox-2,           -0.51,  // NEA-TDB 2020
+Na+,  ox-2,           -0.08,  // NEA-TDB 2020
+K+,   ox-2,            0.07,  // NEA-TDB 2020
+Li+,  Hcit-2,         -0.17,  // NEA-TDB 2020
+Na+,  Hcit-2,         -0.04,  // NEA-TDB 2020
+K+,   Hcit-2,         -0.01,  // NEA-TDB 2020
+Na+,  H2EDTA-2,       -0.37,  // NEA-TDB 2020
+K+,   H2EDTA-2,       -0.17,  // NEA-TDB 2020
+Na+,  SiO2(OH)2-2,    -0.10,  // NEA-TDB 2020
+Na+,  Si2O3(OH)4-2,   -0.15,  // NEA-TDB 2020
+Na+,  Ni(ox)2-2,      -0.26,  // NEA-TDB 2020
+Na+,  Ni(CN)4-2,       0.185, // NEA-TDB 2020
+Na+,  Fe(CO3)2-2,     -0.05,  // NEA-TDB 2020
+Na+,  CrO4-2,         -0.06,  // NEA-TDB 2020
+K+,   CrO4-2,         -0.08,  // NEA-TDB 2020
+Na+,  Zr(OH)6-2,      -0.10,  // NEA-TDB 2020
+Na+,  ZrF6-2,         -0.15,  // NEA-TDB 2020
+Na+,  NpO2(HPO4)2-2,  -0.1,   // NEA-TDB 2020
+Na+,  NpO2(CO3)2-2,   -0.02,  // NEA-TDB 2020
+Na+,  NpO2cit-2,      -0.06,  // NEA-TDB 2020
+Na+,  NpO2HEDTA-2,     0.07,  // NEA-TDB 2020
+Na+,  UO2F4-2,        -0.30,  // NEA-TDB 2020
+Na+,  UO2(SO4)2-2,    -0.12,  // NEA-TDB 2020
+Na+,  UO2(N3)4-2,     -0.1,   // NEA-TDB 2020
+Na+,  UO2(ox)2-2,     -0.18,  // NEA-TDB 2020
+Na+,  UO2EDTA-2,      -0.22,  // NEA-TDB 2020
+Na+,  UO2(CO3)2-2,    -0.02,  // NEA-TDB 2020
+Na+,  (UO2)2(OH)2(SO4)2-2,-0.14,  // NEA-TDB 2020
+Na+,  ThF6-2,         -0.30,  // NEA-TDB 2020
+Li+,  Th(SO4)3-2,     -0.068, // NEA-TDB 2020
+Na+,  Th(SO4)3-2,     -0.091, // NEA-TDB 2020
+K+,   Th(SO4)3-2,     -0.091, // NEA-TDB 2020
+Na+,  Th(CO3)2(OH)2-2,-0.1,   // NEA-TDB 2020
+Na+,  ThCO3(OH)4-2,   -0.1,   // NEA-TDB 2020
+Na+,  Mg(ox)2-2,      -0.15,  // NEA-TDB 2020
+K+,   Mg(ox)2-2,      -0.15,  // NEA-TDB 2020
+Na+,  MgEDTA-2,       -0.01,  // NEA-TDB 2020
+Na+,  Ca(ox)2-2,      -0.15,  // NEA-TDB 2020
+K+,   Ca(ox)2-2,      -0.15,  // NEA-TDB 2020
+
+Na+,  Cu(OH)4-2,       0.19,  /Plyasunova et al. (1997)
+K+,   Cu(OH)4-2,       0.29,  /Plyasunova et al. (1997)
+H+,   CuCl3-2,         0.28,  / Wang et al (1997)
+Na+,  CuCl4-2,        -0.05,  /SKB-TR-00-13
+
+Li+,  cit-3,          -0.44,  // NEA-TDB 2020
+Na+,  cit-3,          -0.076, // NEA-TDB 2020
+K+,   cit-3,           0.02,  // NEA-TDB 2020
+Na+,  HEDTA-3,        -0.10,  // NEA-TDB 2020
+K+,   HEDTA-3,         0.31,  // NEA-TDB 2020
+Na+,  PO4-3,          -0.25,  // NEA-TDB 2020
+K+,   PO4-3,          -0.09,  // NEA-TDB 2020 = 1980Cia
+Na+,  Si3O6(OH)3-3,   -0.25,  // NEA-TDB 2020
+Na+,  Si3O5(OH)5-3,   -0.25,  // NEA-TDB 2020
+Na+,  Si4O7(OH)5-3,   -0.25,  // NEA-TDB 2020
+Na+,  Ni(CN)5-3,       0.25,  // NEA-TDB 2020
+Na+,  Fe(CO3)3-3,     -0.23,  // NEA-TDB 2020
+Na+,  Am(CO3)3-3,     -0.23,  // NEA-TDB 2020
+Na+,  Am(ox)3-3,      -0.23,  // NEA-TDB 2020
+K+,   Np(CO3)3-3,     -0.15,  // NEA-TDB 2020
+Na+,  NpO2(CO3)2-3,   -0.33,  // NEA-TDB 2020
+Na+,  NpO2(CO3)2OH-3, -0.40,  // NEA-TDB 2020
+Na+,  NpO2(ox)2-3,    -0.3,   // NEA-TDB 2020
+Na+,  NpO2EDTA-3,      0.20,  // NEA-TDB 2020
+
+Na+,  EDTA-4,             0.32,  // NEA-TDB 2020
+K+,   EDTA-4,             1.07,  // NEA-TDB 2020
+Na+,  P2O7-4,            -0.26,  // NEA-TDB 2020 = 1988Cia
+K+,   P2O7-4,            -0.15,  // NEA-TDB 2020 = 1988Cia
+K+,   Fe(CN)6-4,         -0.17,  // NEA-TDB 2020
+Na+,  Zr(CO3)4-4,        -0.09,  // NEA-TDB 2020
+Na+,  NpO2(CO3)3-4,      -0.40,  // NEA-TDB 2020
+K+,   NpO2(CO3)3-4,      -0.62,  // NEA-TDB 2020
+Na+,  U(CO3)4-4,         -0.09,  // NEA-TDB 2020
+Na+,  UO2(CO3)3-4,       -0.01,  // NEA-TDB 2020
+Na+,  UO2(ox)3-4,        -0.01,  // NEA-TDB 2020
+Na+,  (UO2)3(OH)4(SO4)3-4,0.6,   // NEA-TDB 2020
+
+Na+,  NpO2(CO3)3-5,      -0.53,  // NEA-TDB 2020
+K+,   NpO2(CO3)3-5,      -0.22,  // NEA-TDB 2020
+Na+,  UO2(CO3)3-5,       -0.62,  // NEA-TDB 2020
+Na+,  Th(CO3)4OH-5,      -0.22,  // NEA-TDB 2020
+
+K+,   Np(CO3)5-6,         -0.73,  // NEA-TDB 2020
+Na+,  (NpO2)3(CO3)6-6,    -0.46,  // NEA-TDB 2020
+Na+,  U(CO3)5-6,          -0.30,  // NEA-TDB 2020
+K+,   U(CO3)5-6,          -0.70,  // NEA-TDB 2020
+Na+,  (UO2)3(CO3)6-6,      0.37,  // NEA-TDB 2020
+Na+,  (UO2)2NpO2(CO3)6-6,  0.09,  // NEA-TDB 2020
+Na+,  (UO2)5(OH)8(SO4)4-6, 1.10,  // NEA-TDB 2020
+Na+,  Th(CO3)5-6,         -0.30,  // NEA-TDB 2020
+
+Na+,  (UO2)4(OH)7(SO4)4-7, 2.80,  // NEA-TDB 2020
+
+end
+
+/
+/ 2nd section: default epsilon values between neutral species and
+/ any background electrolyte.
+/ In this case no distinction is made between ions, that is, the
+/ values here correspond to epsilon(n,M/X) between a neutral species
+/ "n" and any cation M or anion X.
+/ These values will not overwrite epsilon values defined in
+/ the previous section. They will not overwrite epsilon values
+/ found previously in other files, so 
+/ For neutral species this software uses
+/      logf = eps(n,M/X)*[M] + eps(i,M/X)*[X]
+/ As a consequence:
+/   for a MX electrolyte: eps(n,M)*[MX] + eps(n,X)*[MX]
+/       because [MX] = [M+] = [X-]
+/   for a M2X electrolyte: eps(n,M)*2*[M2X] + eps(n,X)*[M2X]
+/       because [M2X] = (1/2)[M] = [X]
+/       and for MX2:   eps(n,M)*[MX2] + eps(n,X)*2*[MX2]
+/ In this SIT-file you should enter
+/   eps(n,M/X) = eps(n,MX)/2
+/   or eps(n,M/X) = eps(n,M2X)/3
+/
+/ neutral species name,  epsilon
+H2S,       0.06,
+Si(OH)4,   0.10,
+FeCl3,     0.09,
+H4EDTA,   -0.29,  // NEA-TDB
+H3cit,     0.03,  // NEA-TDB
+Ni(ox),   -0.07,  // NEA-TDB
+Ni(Hcit), -0.07,  // NEA-TDB
+Ni(SCN)2,  0.38,
+NpEDTA,   -0.19,  // NEA-TDB
+UO2ox,    -0.05,  // NEA-TDB
+U(EDTA),  -0.19,  // NEA-TDB
+Mg(Hcit),  0.02,  // NEA-TDB
+CuCl2,     0.1,   /SKB-TR-00-13
+Cu(NO2)2,  0.23,  /SKB-TR-00-13
+
+end
+
+/
+/ 3rd section: specific interaction of a neutral species
+/ with itself (concentrated solutions of neutral molecules)
+/
+/ neutral species name,  epsilon
+H3cit, 0.057,  // NEA-TDB
+end
+

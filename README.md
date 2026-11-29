@@ -112,7 +112,7 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 node webpoc/tests/test-engine.js
 ```
 
-233 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
+235 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
 
 ```bash
 node webpoc/tests/test-examples.js
@@ -128,7 +128,7 @@ npm install && npm run install-browsers
 npm run test:ui
 ```
 
-42 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
+43 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
 
 ## Documentation
 

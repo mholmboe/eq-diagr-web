@@ -98,7 +98,9 @@ curves and sharper borders in predominance diagrams, and take longer.</td></tr>
 <tr><td><b>Temperature</b></td><td>for activity coefficients and Eh; the default is the temperature of the data file.
 The log&nbsp;<i>K</i> values are not changed. See <a href="DB_Temperature.htm">temperature</a>.</td></tr>
 <tr><td><b>Activity coefficients</b></td><td>the model: Davies, SIT or simplified HKF (the default). See
-<a href="SP_Act_Coeff_Models.htm">activity coefficient models</a>.</td></tr>
+<a href="SP_Act_Coeff_Models.htm">activity coefficient models</a>. With the SIT model the ionic strength must be
+calculated (&minus;1): a fixed one is refused. The SIT coefficients are those of the file
+<code>SIT-coefficients.dta</code> of the desktop release, see <a href="SP_Act_Coeff_SIT.htm">the SIT model</a>.</td></tr>
 <tr><td><b>Diagram name</b> (in the Diagram section)</td><td>the name of the files you export (SVG, PNG, PDF, the
 table); empty for the name of the data file.</td></tr>
 <tr><td><b>Tolerance in HaltaFall</b>, <b>tolerance for activity coefficients</b></td><td>see

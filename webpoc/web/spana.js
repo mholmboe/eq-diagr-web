@@ -714,6 +714,9 @@
     const ionic = parseFloat($("ionic").value);
     if (model.components.some(c => /^H2O(\(l\))?$/i.test(c.name.trim())) && !(ionic > 0 || ionic === -1))
       w.push("H2O is a component, but no ionic strength is given: the activity of water stays 1 and the component changes nothing. Give an ionic strength in the Options (-1: calculated), or delete H2O.");
+    // SED and Predom refuse the SIT model with a fixed ionic strength: said here, before the run
+    if (used("model") && $("model").value === "1" && ionic > 0)
+      e.push("With the SIT model the ionic strength must be calculated at each point: give -1 as the ionic strength, or choose another model for the activity coefficients.");
     if (t === 0 && form.compX === form.compY) e.push("The X- and Y-axis components must differ.");
     if (t === 0 && form.compMain < 0) e.push("Choose the main component.");
     if (t === 1 && form.compY < 0) e.push("Choose the component whose fractions are shown.");
@@ -782,6 +785,26 @@
   // the name of the exported files: the diagram name (advanced), or that of the data file
   const outName = () => (adv() && $("diagName").value.trim().replace(/[\\/:*?"<>|]+/g, "_")) || fileName;
 
+  // The SIT model needs its coefficients (epsilon values): the file of the
+  // desktop release, which the programs look for beside themselves. It is
+  // fetched and written to the engine the first time the model is used;
+  // without it SED and Predom make the diagram without activity coefficients.
+  let sitFile = null;
+  async function sitReady() {
+    if (!(used("model") && $("model").value === "1")) return true;
+    if (!sitFile) sitFile = (async () => {
+      try {
+        const f = await fetch("data/release/SIT-coefficients.dta");
+        if (!f.ok) return false;
+        const w = await engine.writeFiles({ "/SIT-coefficients.dta": await f.arrayBuffer() }, { persist: true });
+        return !!w.ok;
+      } catch (e) { return false; }
+    })();
+    const ok = await sitFile;
+    if (!ok) sitFile = null;                   // (tried again at the next run)
+    return ok;
+  }
+
   // quiet: a run of the live mode, which makes the diagram again without
   // saving the file (it is saved when the changes stop), without "Calculating…"
   // and without moving the page
@@ -806,6 +829,7 @@
     // Hold: the diagram shown stays in the drawing under the new one (not for
     // the runs of live mode, which would fill the drawing while a slider moves)
     const dropped = holding && !quiet && holdShown() === "dropped";
+    if (!(await sitReady())) { setBusy(false); lastRun = null; status("fail", "The coefficients of the SIT model (SIT-coefficients.dta) could not be loaded, so the diagram was not made. Choose another model for the activity coefficients, or try again."); return; }
     const r = await engine.run(program, [`-d=${base}.dat`, ...args()], { files: { [`${base}.dat`]: dat }, outputs });
     setBusy(false);
     const ms = Math.round(performance.now() - t0), info = r.info || {};
@@ -816,7 +840,17 @@
     $("csv").textContent = last.csv;
     ["dlSvg", "dlPng", "dlPdf", "dlEps", "dlPlt", "copyImg", "fullBtn"].forEach(id => $(id).disabled = !last.plt);
     $("dlCsv").disabled = !last.csv;
+    // An ionic strength was given, but the program says that it calculated no
+    // activity coefficients (no coefficients for the model, no water
+    // properties at this temperature): the diagram is then that of I = 0, and
+    // this must not pass unseen in the messages.
+    const ionicGiven = parseFloat($("ionic").value), noAct = isFinite(ionicGiven) && ionicGiven !== 0 &&
+      /Activity coefficient cal\w+ will not be performed/i.test(r.log || "");
     if (r.stopped) status("fail", "Stopped.");
+    else if (r.ok && last.plt && noAct) {
+      status("fail", "The diagram is made, but without activity coefficients: the program could not calculate them, so this is the diagram of an ionic strength of 0. See the messages.");
+      if (!quiet) $("logDetails").open = true;
+    }
     else if (r.ok && last.plt) status("ok", `${program === "sed" ? "SED" : "Predom"}: ${(info.points || 0).toLocaleString("en")} equilibrium calculations in ${ms} ms` +
                                      (info.failed ? `; ${info.failed} failed (see the messages)` : "") +
                                      (saved ? `; the data file is saved in this browser as ${saved}${K_NOTE()}` : "") +
@@ -1548,6 +1582,7 @@
   $("title").addEventListener("change", e => { form.title = e.target.value; checkDirty(); });
   $("rev").addEventListener("change", () => { if (model) drawConcs(); });
   $("ionic").addEventListener("change", () => { if (model) checkConcs(); });
+  $("model").addEventListener("change", () => { if (model) checkConcs(); });
   $("temp").addEventListener("change", () => { if (model && form.Eh) drawConcs(); });
   $("concTable").addEventListener("change", e => {
     const el = e.target, i = +(el.dataset.hur || el.dataset.low || el.dataset.high);

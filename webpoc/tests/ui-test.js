@@ -1052,6 +1052,31 @@ const STEPS = [
     await sp.click("#make"); await made(sp);
     await t.page.click(wasAdv ? "#modeAdv" : "#modeNormal");
   }],
+  ["the SIT model: a fixed ionic strength is refused in the form, and with a calculated one the coefficients of the release are used", async t => {
+    const wasAdv = await t.page.$eval("#modeAdv", b => b.getAttribute("aria-pressed") === "true");
+    await t.page.click("#modeAdv");
+    const sp = await t.spana();
+    const made = () => sp.waitForFunction(() => document.getElementById("staleBadge").hidden && !document.getElementById("make").disabled && !document.getElementById("plot").classList.contains("stale") && !!document.querySelector("#plot svg"));
+    await sp.evaluate(() => { document.querySelectorAll("details.panel").forEach(d => { d.open = true; }); });
+    await sp.selectOption("#model", "1");
+    await sp.fill("#ionic", "0.5"); await sp.dispatchEvent("#ionic", "change");
+    assert.match(await sp.textContent("#concWarn"), /With the SIT model the ionic strength must be calculated/);
+    assert.ok(await sp.$eval("#make", b => b.disabled), "no diagram can be made with SIT and a fixed ionic strength");
+    await sp.fill("#ionic", "-1"); await sp.dispatchEvent("#ionic", "change");
+    assert.doesNotMatch(await sp.textContent("#concWarn"), /SIT model/);
+    await sp.click("#make"); await made();
+    const log = await sp.textContent("#log");
+    assert.match(log, /Reading SIT data from "\/SIT-coefficients\.dta"/, "the coefficients of the release are read");
+    assert.doesNotMatch(log, /no SIT data file found|will not be performed/);
+    assert.match(await t.page.textContent("#sbStatus"), /equilibrium calculations/);
+    // the species of one charge have coefficients of their own (the table of results has them)
+    const f = await sp.$eval("#csv", c => { const ls = c.textContent.split(/\r?\n/), h = ls.find(l => /logf\(/.test(l)).split(","), r = ls[ls.indexOf(ls.find(l => /logf\(/.test(l))) + 5].split(",").map(parseFloat);
+      return h.map((n, i) => [n.replace(/"/g, "").trim(), r[i]]).filter(x => /^logf\(/.test(x[0]) && x[1] < -0.001).map(x => x[1]); });
+    assert.ok(f.length >= 2 && new Set(f.map(v => v.toFixed(4))).size >= 2, "activity coefficients are calculated: " + f.join(", "));
+    await sp.selectOption("#model", ""); await sp.fill("#ionic", ""); await sp.dispatchEvent("#ionic", "change");
+    await sp.click("#make"); await made();
+    await t.page.click(wasAdv ? "#modeAdv" : "#modeNormal");
+  }],
   ["unticked reactions are deleted for good; diagram name, no table, saved defaults", async t => {
     await t.menu("File", "Open an example");
     await t.page.click('#exList [data-ex="07-Solubility Al"]');
