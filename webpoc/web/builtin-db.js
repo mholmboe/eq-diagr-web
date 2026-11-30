@@ -6,21 +6,25 @@
 //    else the one in the link (app.html?db=release), else the KTH course database.
 // The bundled files are not copied into browser storage; only the choice is.
 (function (global) {
+  // temp: the temperature of the log K values, and how far the temperature data of the
+  // reactions reach (an enthalpy: 100 °C; with a heat capacity: 300 °C; an expression or a
+  // table: its own limit). "partly": a part of the reactions has no such data. "only": none
+  // has, but for two reactions (KTH) or six (Medusa-Hydra).
   const SETS = {
-    kth: { label: "KTH course KD1280 (58 components, 25 °C)", short: "KTH course database KD1280",
+    kth: { label: "KTH course KD1280 (58 components, 25 °C only)", short: "KTH course database KD1280", temp: "25 °C only",
            files: ["data/kth/KD1280.skv", "data/kth/KD1280.elm"] },
-    release: { label: "eq-diagr database (169 components)", short: "eq-diagr database",
+    release: { label: "eq-diagr database (169 components, 25 °C, partly up to 300 °C)", short: "eq-diagr database", temp: "25 °C, partly up to 300 °C",
                files: ["data/release/Reactions.db", "data/release/Reactions.elb", "data/release/References.txt"] },
-    sample: { label: "small sample (9 elements)", short: "small sample database",
+    sample: { label: "small sample (9 elements, 25 °C, up to 100 or 300 °C)", short: "small sample database", temp: "25 °C, up to 100 or 300 °C",
               files: ["data/sample/Reactions.db", "data/sample/Reactions.elb"] },
     // the alternative databases of the release (other_databases), in advanced mode
-    wateq4f: { label: "Wateq4F", short: "Wateq4F database", adv: true,
+    wateq4f: { label: "Wateq4F (25 °C, partly up to 100 °C)", short: "Wateq4F database", temp: "25 °C, partly up to 100 °C", adv: true,
                files: ["data/release/other_databases/Wateq4F.db", "data/release/other_databases/Wateq4F.elb", "data/release/other_databases/Wateq4F_References.txt"] },
-    minteq: { label: "MintEQ v4", short: "MintEQ v4 database", adv: true,
+    minteq: { label: "MintEQ v4 (25 °C, partly up to 100 °C)", short: "MintEQ v4 database", temp: "25 °C, partly up to 100 °C", adv: true,
               files: ["data/release/other_databases/MintEQ-v4.db", "data/release/other_databases/MintEQ-v4.elb", "data/release/other_databases/MintEQ-v4_References.txt"] },
-    hydra: { label: "Medusa-Hydra", short: "Medusa-Hydra database", adv: true,
+    hydra: { label: "Medusa-Hydra (25 °C only)", short: "Medusa-Hydra database", temp: "25 °C only", adv: true,
              files: ["data/release/other_databases/Medusa-Hydra.db", "data/release/other_databases/Medusa-Hydra.elb", "data/release/other_databases/Medusa-Hydra_References.txt"] },
-    soltherm: { label: "Soltherm (high temperatures)", short: "Soltherm database", adv: true,
+    soltherm: { label: "Soltherm (25 °C, up to 300–600 °C)", short: "Soltherm database", temp: "25 °C, up to 300–600 °C", adv: true,
                 files: ["data/release/other_databases/Soltherm.txt", "data/release/other_databases/Soltherm.elt", "data/release/other_databases/Soltherm_References.txt"] }
   };
   const DEFAULT = "kth";

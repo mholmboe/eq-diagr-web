@@ -78,7 +78,7 @@
     if (!startedH && elements.some(x => x[1] === "H+")) { startedH = true; if (!chosen.length) chosen = ["H+"]; }
     const builtin = BuiltinDb.SETS[how] ? how : BuiltinDb.which(files);
     const nComps = new Set(elements.map(x => x[1])).size;
-    $("dbstatus").textContent = builtin ? `The ${BuiltinDb.SETS[builtin].short}: ${databases.join(", ")} (${nComps} components).`
+    $("dbstatus").textContent = builtin ? `The ${BuiltinDb.SETS[builtin].short}: ${databases.join(", ")} (${nComps} components; log K at ${BuiltinDb.SETS[builtin].temp}).`
       : `${how === "browser" ? "Your files, remembered in this browser" : "Your files"}: ${databases.join(", ")} (${nComps} components).`;
     drawBuiltin(builtin);
     if (how === "user" && $("remember").checked) {

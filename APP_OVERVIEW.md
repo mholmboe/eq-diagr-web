@@ -379,13 +379,13 @@ Written by `webpoc/make_overview_appendix.py` from the files as they are; run it
     { label: "Database", items: [
       { label: "Load database files…", act: () => $("openDb").click() },
       { group: "Databases that come with the program" },
-      { label: "KTH course database KD1280", act: () => chem("useDb", "kth"), check: () => dbChoice() === "kth" },
-      { label: "eq-diagr database", act: () => chem("useDb", "release"), check: () => dbChoice() === "release" },
-      { label: "Small sample database", act: () => chem("useDb", "sample"), check: () => dbChoice() === "sample" },
-      { label: "Wateq4F", act: () => chem("useDb", "wateq4f"), check: () => dbChoice() === "wateq4f", adv: true },
-      { label: "MintEQ v4", act: () => chem("useDb", "minteq"), check: () => dbChoice() === "minteq", adv: true },
-      { label: "Medusa-Hydra", act: () => chem("useDb", "hydra"), check: () => dbChoice() === "hydra", adv: true },
-      { label: "Soltherm (high temperatures)", act: () => chem("useDb", "soltherm"), check: () => dbChoice() === "soltherm", adv: true },
+      { label: `KTH course database KD1280 (${BuiltinDb.SETS.kth.temp})`, act: () => chem("useDb", "kth"), check: () => dbChoice() === "kth" },
+      { label: `eq-diagr database (${BuiltinDb.SETS.release.temp})`, act: () => chem("useDb", "release"), check: () => dbChoice() === "release" },
+      { label: `Small sample database (${BuiltinDb.SETS.sample.temp})`, act: () => chem("useDb", "sample"), check: () => dbChoice() === "sample" },
+      { label: `Wateq4F (${BuiltinDb.SETS.wateq4f.temp})`, act: () => chem("useDb", "wateq4f"), check: () => dbChoice() === "wateq4f", adv: true },
+      { label: `MintEQ v4 (${BuiltinDb.SETS.minteq.temp})`, act: () => chem("useDb", "minteq"), check: () => dbChoice() === "minteq", adv: true },
+      { label: `Medusa-Hydra (${BuiltinDb.SETS.hydra.temp})`, act: () => chem("useDb", "hydra"), check: () => dbChoice() === "hydra", adv: true },
+      { label: `Soltherm (${BuiltinDb.SETS.soltherm.temp})`, act: () => chem("useDb", "soltherm"), check: () => dbChoice() === "soltherm", adv: true },
       "-",
       { group: "Maintenance", adv: true },
       { label: "Statistics and checks", act: () => maint("stats"), adv: true },
@@ -644,13 +644,13 @@ dialog.eqdlg .btns { display: flex; flex-direction: row-reverse; gap: var(--spac
 
 ### D. Representative form and its handler
 
-The two sections of the Chemical system tab (database and periodic table; components, options, search and result), `webpoc/web/database.html`, lines 80–144:
+The two sections of the Chemical system tab (database and periodic table; components, options, search and result), `webpoc/web/database.html`, lines 80–143:
 
 ```html
     <section>
       <label>Database</label>
       <div class="row" style="margin-top:0">
-        <select id="builtin" style="width:auto; flex:0 1 26em; min-width:0" title="The databases that come with the program"></select>
+        <select id="builtin" style="width:auto; flex:0 1 32em; min-width:0" title="The databases that come with the program"></select>
         <button id="pickFiles" class="adv-only">Load your own files…</button>
         <input id="files" type="file" multiple accept=".db,.elb,.txt,.skv,.csv,.elt,.elm,.tdb" hidden>
       </div>
@@ -658,7 +658,6 @@ The two sections of the Chemical system tab (database and periodic table; compon
       <div class="row adv-only" style="margin-top:4px">
         <label class="check"><input id="remember" type="checkbox" checked> remember your own database files in this browser</label>
       </div>
-      <p class="note adv-only">Three databases come with the program: the database of the KTH course KD1280 (the default; log <i>K</i> at 25 °C only), the database of the eq-diagr release (with its literature references and data for other temperatures), and a small sample. To use your own, load a <code>.db</code> file together with its <code>.elb</code> file (or a text <code>.txt</code> or <code>.skv</code> database with its <code>.elt</code> or <code>.elm</code> file), and a references file (<code>References.txt</code>) to see the literature references. A database in the format of CHESS (<code>.tdb</code>) is converted to a text database when it is loaded.</p>
 
       <label>Elements <span class="note">(choose an element, then a component)</span></label>
       <div id="ptable" class="ptable"></div>
