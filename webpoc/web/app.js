@@ -6,7 +6,10 @@
 (function () {
   const $ = id => document.getElementById(id);
   const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-  const ADV_KEY = "eqdiagr.advanced", SIDE_KEY = "eqdiagr.sidebar";
+  // The mode: "normal" or "advanced", kept when the user has chosen one. Without a choice the
+  // app starts in advanced mode. (Until version 0.2.0 the key eqdiagr.advanced was written at
+  // every start, so its value says nothing about a choice: it is not read, and removed.)
+  const ADV_KEY = "eqdiagr.mode", SIDE_KEY = "eqdiagr.sidebar";
   // The version of the web app (that of the release on GitHub), and the
   // repository where the source is and where problems are reported. Without a
   // repository the Help menu cannot report a problem.
@@ -18,7 +21,8 @@
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
   const MOD = isMac ? "⌘" : "Ctrl+";
 
-  let advanced = store.get(ADV_KEY) === "1";
+  let advanced = store.get(ADV_KEY) !== "normal";
+  try { localStorage.removeItem("eqdiagr.advanced"); } catch (e) {}
   let tabs = [], active = null, seq = 0;
   // the database set, as the views last reported it: {builtin: id or null, names}
   // (at the start from BuiltinDb.startupInfo, which fetches nothing)
@@ -357,9 +361,9 @@
   })();
 
   // ---------------------------------------------------------------- normal and advanced mode
-  function setAdvanced(on) {
+  function setAdvanced(on, keep = true) {
     advanced = !!on;
-    store.set(ADV_KEY, advanced ? "1" : "0");
+    if (keep) store.set(ADV_KEY, advanced ? "advanced" : "normal");
     document.documentElement.classList.toggle("adv", advanced);
     $("modeNormal").setAttribute("aria-pressed", String(!advanced));
     $("modeAdv").setAttribute("aria-pressed", String(advanced));
@@ -626,7 +630,7 @@
   });
 
   // ---------------------------------------------------------------- start
-  setAdvanced(advanced);
+  setAdvanced(advanced, false);
   openTab("chem");
   const want = new URLSearchParams(location.search).get("file");
   if (want) openDiagram({ file: want });

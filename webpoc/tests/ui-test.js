@@ -4,7 +4,8 @@
 // examples. Each browser starts with empty browser storage.
 //
 // Usage: node webpoc/tests/ui-test.js [--browsers=chromium,webkit,firefox]
-//                                     [--screenshots=review] [--headed]
+//                                     [--screenshots=review] [--headed] [--only=text]
+// --only runs the steps with that text in their name (many steps need the ones before them).
 // npm run test:ui, npm run screenshots (Chromium only, screenshots to review/).
 // Needs playwright-core (npm install) and, for WebKit and Firefox, Playwright's
 // browsers (npm run install-browsers). Chromium is the Chrome installed on this
@@ -17,7 +18,7 @@ const path = require("path"), fs = require("fs"), net = require("net"), { spawn 
 
 const arg = (name, def) => { const a = process.argv.find(x => x.startsWith(`--${name}`)); return a ? (a.split("=")[1] ?? true) : def; };
 const BROWSERS = String(arg("browsers", "chromium,webkit,firefox")).split(",");
-const SHOTS = arg("screenshots", null), HEADED = !!arg("headed", false);
+const SHOTS = arg("screenshots", null), HEADED = !!arg("headed", false), ONLY = arg("only", null);
 const ROOT = path.join(__dirname, "..", "..");
 const wait = ms => new Promise(r => setTimeout(r, ms));
 // an item of the Export menu of a diagram tab
@@ -157,6 +158,24 @@ const STEPS = [
     await sp.selectOption('[data-hur="0"]', "5");
     assert.deepEqual(await sp.$$eval('[data-low="0"], [data-high="0"]', i => i.map(x => x.value)), ["1", "12"]);
     assert.ok(!(await sp.$eval("#make", b => b.disabled)));
+  }],
+  ["without a choice in this browser the app starts in advanced mode; a choice is remembered", async t => {
+    // (the other steps start in normal mode, chosen before the app is loaded)
+    const ctx = await t.page.context().browser().newContext({ viewport: { width: 1360, height: 860 } }), p = await ctx.newPage();
+    const state = () => p.evaluate(() => [document.documentElement.classList.contains("adv"), document.getElementById("modeAdv").getAttribute("aria-pressed"),
+      document.getElementById("sbMode").textContent, localStorage.getItem("eqdiagr.mode")]);
+    const start = async () => { await p.goto(new URL("app.html", t.page.url()).href); await p.waitForFunction(() => document.querySelectorAll("#menus > div").length === 5 && document.getElementById("sbMode").textContent); };
+    try {
+      await start();
+      assert.deepEqual(await state(), [true, "true", "Advanced mode", null], "advanced, and nothing is written without a choice");
+      await p.click("#modeNormal");
+      assert.deepEqual(await state(), [false, "false", "Normal mode", "normal"]);
+      await start();
+      assert.deepEqual(await state(), [false, "false", "Normal mode", "normal"], "normal mode is remembered");
+      await p.click("#modeAdv");
+      await start();
+      assert.deepEqual(await state(), [true, "true", "Advanced mode", "advanced"]);
+    } finally { await ctx.close(); }
   }],
   ["advanced mode shows the advanced options and exports", async t => {
     let sp = await t.spana();
@@ -409,8 +428,11 @@ const STEPS = [
     assert.ok(await sp.$$eval("#plot svg path[stroke-dasharray]", p => p.length) > 0, "the held diagram is drawn with broken lines");
     assert.ok(await sp.$eval("#plot svg clipPath rect", r => +r.getAttribute("width") > 100), "inside the axes");
     const legend = await sp.$$eval("#plot svg .legend text", x => x.map(e => e.textContent));
-    assert.deepEqual(legend, ["Cu 2+ total 0.001", "Cu 2+ total " + before]);
-    assert.equal(await sp.textContent("#kept .k .nm"), "Cu 2+ total " + before);
+    // (the name of a species is written as a formula, as the labels of the curves: Cu with 2+ raised)
+    assert.deepEqual(legend, ["Cu2+ total 0.001", "Cu2+ total " + before]);
+    assert.deepEqual(await sp.$$eval("#plot svg .legend text", x => x.map(e => [...e.querySelectorAll("tspan")].map(q => [q.textContent, +q.getAttribute("dy") < 0]))[0]),
+      [["Cu", false], ["2+", true], [" total 0.001", false]], "the charge is a superscript in the legend");
+    assert.equal(await sp.$eval("#kept .k .nm", e => e.innerHTML), "Cu<sup>2+</sup> total " + before);
     assert.ok(await sp.$("#kept [data-holdadd]"), "the diagram shown can be held too (for live mode)");
     // while Hold is on, the next "Plot the diagram" holds the diagram that was shown; the PDF has them too
     await sp.fill(cu, "1e-9"); await sp.press(cu, "Tab");
@@ -418,7 +440,7 @@ const STEPS = [
     assert.equal(await sp.$$eval("#plot svg .legend text", x => x.length), 3);
     const [dl] = await Promise.all([t.page.waitForEvent("download"), exportItem(sp, "#dlPdf")]);
     const pdf = require("fs").readFileSync(await dl.path(), "latin1");
-    assert.ok(/\] 0 d/.test(pdf) && /re W n/.test(pdf) && pdf.includes("(Cu 2+ total 0.001) Tj"), "broken lines, clipped, with the legend in the PDF");
+    assert.ok(/\] 0 d/.test(pdf) && /re W n/.test(pdf) && /\(Cu\) Tj [^\n]*? Ts \(2\+\) Tj [^\n]*? 0\.00 Ts \( total 0\.001\) Tj/.test(pdf), "broken lines, clipped, with the legend in the PDF");
     await t.shot("21-kept-diagrams");
     // Hold clicked again: the held diagrams go; the concentration as it was
     await sp.click("#keepBtn");
@@ -1258,6 +1280,47 @@ const STEPS = [
       await alone.waitForFunction(() => document.getElementById("fileName").textContent === "melanterite.dat" && !document.getElementById("make").disabled);
     } finally { await alone.close(); await t.page.bringToFront(); }
   }],
+  ["a component whose name begins as that of water (H2ox, oxalic acid) takes a total concentration", async t => {
+    // the exercise of a computer lab: barium oxalate, with oxalic acid and the solid as components,
+    // total oxalic acid 0 to 50 mM on the X-axis. H2ox was taken for H2O and its total concentration refused.
+    const own = [" 3, 5, 4, 0,   /DATABASE (HYDRA), t= 25, p= 1", "H+", "Ba 2+", "ox 2-",
+      "Ba(ox)             ,   2.33     0  1  1", "BaOH+              ,  -13.47   -1  1  0", "H2ox               ,   5.65     2  0  1",
+      "Hox-               ,   4.25     1  0  1", "OH-                ,  -14.002  -1  0  0", "Ba(OH)2·8H2O(s)    ,  -24.4    -2  1  0",
+      "Ba(ox)(s)          ,   6.84     0  1  1", "BaO(cr)            ,  -48.08   -2  1  0", "H2ox(cr)           ,   3.226    2  0  1 /alpha", ""].join("\n");
+    await t.page.setInputFiles("#openDat", { name: "Ba oxalate.dat", mimeType: "text/plain", buffer: Buffer.from(own, "utf8") });
+    await t.page.waitForFunction(() => document.querySelector("#tabs .tab.active .t").textContent === "Ba oxalate");
+    const sp = await t.spana();
+    await sp.waitForFunction(() => !document.getElementById("make").disabled);
+    await sp.evaluate(() => { document.getElementById("sysPanel").open = true; });
+    const comps = () => sp.$$eval("#compTable [data-exch]", x => x.map(e => e.title.replace(/^Exchange (.*) for one of its reaction products$/, "$1").trim()));
+    for (const [from, to] of [["ox 2-", "H2ox"], ["Ba 2+", "Ba(ox)(s)"]]) {
+      const i = (await comps()).indexOf(from);
+      await sp.selectOption(`#compTable [data-exch="${i}"]`, to);
+      await sp.waitForFunction(n => [...document.querySelectorAll("#compTable [data-exch]")].some(e => e.title.startsWith(`Exchange ${n} for`)), to);
+    }
+    const now = await comps(), h = now.indexOf("H+"), ox = now.indexOf("H2ox"), ba = now.indexOf("Ba(ox)(s)");
+    assert.ok(h >= 0 && ox >= 0 && ba >= 0, `the components after the exchanges: ${now.join(", ")}`);
+    await sp.selectOption("#compX", { label: "H2ox" });
+    const set = async (i, hur, low, high) => {
+      await sp.selectOption(`#concTable [data-hur="${i}"]`, String(hur));
+      await sp.fill(`#concTable [data-low="${i}"]`, low); await sp.press(`#concTable [data-low="${i}"]`, "Tab");
+      if (high !== undefined) { await sp.fill(`#concTable [data-high="${i}"]`, high); await sp.press(`#concTable [data-high="${i}"]`, "Tab"); }
+    };
+    await set(ox, 2, "0", "0.05"); await set(h, 1, "0"); await set(ba, 4, "0");
+    for (const type of ["Logarithmic concentrations", "Fractions", "Logarithmic solubilities"]) {
+      await sp.selectOption("#ptype", { label: type });
+      await sp.click("#make");
+      await sp.evaluate(() => { document.getElementById("status").textContent = ""; });
+      await sp.waitForFunction(() => document.getElementById("status").textContent.trim() && !/^(Calculating|Running|Making)/.test(document.getElementById("status").textContent) && !document.getElementById("make").disabled);
+      const said = await sp.textContent("#status");
+      assert.ok(/^SED: \d+ equilibrium calculations/.test(said), `${type}: ${said}`);
+      assert.ok(await sp.$$eval("#plot svg path", x => x.length) > 3, `${type}: the diagram is drawn`);
+    }
+    await t.page.click('#tabs .tab:has(.t:text-is("Ba oxalate")) .x');
+    // (a file from the computer is not saved in this browser by itself: the tab asks)
+    await t.page.click('dialog[open] button:text-is("Don\'t save")');
+    await t.page.waitForFunction(() => !document.querySelector("dialog[open]") && ![...document.querySelectorAll("#tabs .tab .t")].some(e => /Ba oxalate/.test(e.textContent)));
+  }],
   ["the colour themes (View menu) reach the views and are remembered", async t => {
     const pick = async label => { await t.menu("View"); await t.page.click(`.menu:not([hidden]) button span:text-is("${label}")`); await wait(200); };
     const db = await t.frame("database.html");
@@ -1351,6 +1414,8 @@ const STEPS = [
   }]
 ];
 
+const RUN = ONLY ? STEPS.filter(x => x[0].includes(ONLY)) : STEPS;
+
 async function runBrowser(name, url) {
   const result = { name, passed: 0, failed: [], errors: [] };
   let browser;
@@ -1392,9 +1457,9 @@ async function runBrowser(name, url) {
       await page.screenshot({ path: path.resolve(ROOT, SHOTS, `${file}.png`) });
     }
   };
-  await ctx.addInitScript(() => { if (window === window.top && !sessionStorage.getItem("started")) { localStorage.setItem("eqdiagr.advanced", "0"); sessionStorage.setItem("started", "1"); } });
+  await ctx.addInitScript(() => { if (window === window.top && !sessionStorage.getItem("started")) { localStorage.setItem("eqdiagr.mode", "normal"); sessionStorage.setItem("started", "1"); } });
   await page.goto(url + "/app.html");
-  for (const [step, fn] of STEPS) {
+  for (const [step, fn] of RUN) {
     try { await fn(t); result.passed++; console.log(`  ok    ${name}: ${step}`); }
     catch (e) {
       result.failed.push([step, e.message.split("\n")[0]]);
@@ -1414,7 +1479,7 @@ async function runBrowser(name, url) {
   console.log("\nsummary");
   let bad = 0;
   for (const r of results) {
-    const n = STEPS.length;
+    const n = RUN.length;
     console.log(`  ${r.name.padEnd(9)} ${r.passed} of ${n} steps passed` + (r.errors.length ? `; ${r.errors.length} page error(s): ${r.errors.slice(0, 3).join(" | ")}` : ""));
     if (r.failed.length || r.errors.length) bad++;
   }

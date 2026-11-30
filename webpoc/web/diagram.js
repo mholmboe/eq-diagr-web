@@ -306,6 +306,33 @@ const escXml = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").repla
 // diagram is drawn in the coordinates of the present one (its axis ranges may
 // differ); one with other axes (another kind of diagram or other axis titles)
 // is only named in the legend, which is drawn under the diagram.
+// A text of the legend may hold names of species between the characters
+// NAME_ON and NAME_OFF ("\u0001PO4 3-\u0002 total 0.01"): those parts are
+// written as chemical formulas, with sub- and superscripts as the labels of the
+// curves, and the rest as it is.
+const NAME_ON = "\u0001", NAME_OFF = "\u0002";
+const legendPlain = t => String(t).replace(/[\u0001\u0002]/g, "");
+// the first n characters of a legend text, with a name that is cut closed
+function legendCut(t, n) {
+  let out = "", seen = 0, open = false;
+  for (const ch of String(t)) {
+    if (ch === NAME_ON) open = true; else if (ch === NAME_OFF) open = false; else if (++seen > n) break;
+    out += ch;
+  }
+  return out + (open ? NAME_OFF : "");
+}
+// the parts of a legend text: [{text, size, rise}], h the character height
+function legendRuns(text, size, h) {
+  const out = [];
+  for (const part of String(text).split(/(\u0001[^\u0001\u0002]*\u0002)/)) {
+    if (!part) continue;
+    if (part[0] === NAME_ON && typeof ChemText !== "undefined") {
+      for (const r of ChemText.format(part.slice(1, -1), true))
+        if (r.text.length) out.push({ text: r.text, size: Math.abs(r.shift) > 0.001 ? size * 0.9 : size, rise: r.shift * h });
+    } else if (legendPlain(part)) out.push({ text: legendPlain(part), size, rise: 0 });
+  }
+  return out;
+}
 const OVERLAY_MAX = 6;
 const OVERLAY_DASH = [[34, 16], [7, 13], [34, 12, 7, 12], [60, 16], [20, 10, 5, 10, 5, 10], [3, 9]];
 const axisTitles = m => ["xtitle", "ytitle"].map(sec => m.labels.filter(L => L.sec === sec).map(L => L.text.trim()).join(" ")).join(" | ");
@@ -324,7 +351,7 @@ function withOverlays(model, style) {
       for (const q of m.paths)
         if (q.sec === "plot" && q.label < 0) extra.push({ col: q.col, pen: q.pen, label: -1, sec: "overlay", dash, d: q.d.map(([x, y, mv]) => [fx(x), fy(y), mv]) });
     }
-    legend.push({ dash, text: String(ov.label || `kept ${i + 1}`).slice(0, 90) + (same ? "" : " (other axes: not drawn)") });
+    legend.push({ dash, text: legendCut(ov.label || `kept ${i + 1}`, 90) + (same ? "" : " (other axes: not drawn)") });
   });
   const grid = model.paths.filter(q => q.sec === "grid"), rest = model.paths.filter(q => q.sec !== "grid");
   return Object.assign({}, model, { paths: grid.concat(extra, rest), legend, clip: { x: A.x0, y: A.y0, w: A.xLen, h: A.yLen } });
@@ -418,8 +445,8 @@ function plotModel(plt, style) {
     const font = PLOT_FONTS[style.font] || PLOT_FONTS.sans, measure = measureText(font.css);
     const h = 0.8 * model.axis.size * 100 * style.textScale, size = h * 1.4, rowH = 2.1 * h;
     const x1 = model.axis.x0, x2 = x1 + 170, tx = x2 + 30;
-    model.legendRows = model.legend.map((g, i) => ({ dash: g.dash, text: g.text, x1, x2, tx, y: F.y - (i + 0.9) * rowH, size, h }));
-    const wide = Math.max(...model.legend.map(g => tx + (measure ? measure(g.text, size) : g.text.length * size * 0.55))) + 10;
+    model.legendRows = model.legend.map((g, i) => ({ dash: g.dash, text: legendPlain(g.text), runs: legendRuns(g.text, size, h), x1, x2, tx, y: F.y - (i + 0.9) * rowH, size, h }));
+    const wide = Math.max(...model.legendRows.map(r => tx + r.runs.reduce((a, q) => a + (measure ? measure(q.text, q.size) : q.text.length * q.size * 0.55), 0))) + 10;
     const block = model.legend.length * rowH + 0.5 * rowH;
     F.y -= block; F.h += block;
     if (wide > F.x + F.w) F.w = wide - F.x;
@@ -458,10 +485,12 @@ function pltToSvg(plt, style) {
     }).join("\n") + `</g>`;
   }
   let legend = "";
+  // (the parts of a row as tspans: a name of a species has sub- and superscripts)
+  const legendSpans = runs => { let rise = 0; return runs.map(q => { const dy = -(q.rise - rise); rise = q.rise; return `<tspan font-size="${q.size.toFixed(1)}"${dy ? ` dy="${dy.toFixed(1)}"` : ""}>${escXml(q.text)}</tspan>`; }).join(""); };
   if (model.legendRows) {
     legend = `<g class="legend" font-family='${model.legendFont.css}'>` + model.legendRows.map(r =>
       `<path d="M${n(r.x1)} ${n(-r.y)}L${n(r.x2)} ${n(-r.y)}" fill="none" stroke="${pal[0]}" stroke-width="${+(Math.max(WIDTHS[1], 1.5) * style.lineScale).toFixed(2)}"${r.dash ? ` stroke-dasharray="${r.dash.join(" ")}"` : ""}/>` +
-      `<text x="${n(r.tx)}" y="${n(-r.y + 0.36 * r.size)}" font-size="${r.size.toFixed(1)}" fill="${pal[0]}" stroke="none">${escXml(r.text)}</text>`).join("") + `</g>`;
+      `<text x="${n(r.tx)}" y="${n(-r.y + 0.36 * r.size)}" font-size="${r.size.toFixed(1)}" fill="${pal[0]}" stroke="none" xml:space="preserve">${legendSpans(r.runs)}</text>`).join("") + `</g>`;
   }
   const clip = model.clip ? `<defs><clipPath id="eqclip"><rect x="${n(model.clip.x)}" y="${n(-(model.clip.y + model.clip.h))}" width="${n(model.clip.w)}" height="${n(model.clip.h)}"/></clipPath></defs>` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(F.x)} ${n(vbY)} ${n(F.w)} ${n(F.h)}" width="${(F.w / 100).toFixed(2)}cm" height="${(F.h / 100).toFixed(2)}cm">` + clip +
@@ -523,7 +552,7 @@ function pltToPdf(plt, style) {
   if (model.legendRows) {
     for (const r of model.legendRows) {
       ops.push(`q 0 J ${dashOf(r.dash)} ${rgb(pal[0])} RG ${(Math.max(WIDTHS[1], 1.5) * style.lineScale * k).toFixed(3)} w ${X(r.x1)} ${Y(r.y)} m ${X(r.x2)} ${Y(r.y)} l S Q`);
-      text(1, 0, r.tx, r.y - 0.36 * r.size, pal[0], [{ text: r.text, size: r.size, rise: 0 }]);
+      text(1, 0, r.tx, r.y - 0.36 * r.size, pal[0], r.runs);
     }
   }
   // The page: the diagram alone ("fit"), or an A4 or Letter page with the

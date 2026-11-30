@@ -10,6 +10,9 @@
   const isProton = n => n.trim() === "H+";
   const isElectron = n => n.trim() === "e-";
   const isGas = n => /\(g\)$/i.test(n.trim());
+  // water, as the programs know it (Util.isWater): the whole name, so that H2ox
+  // (oxalic acid in the KTH database) and H2O2 are not taken for water
+  const isWater = n => { n = n.trim(); return n === "H2O" || n.toUpperCase() === "H2O(L)"; };
   const varied = h => h === 2 || h === 3 || h === 5;
   // default Y ranges for the SED diagram types that have one
   const Y_DEFAULT = { 2: [-9, 1], 3: [-9, 1], 4: [-6, 6], 5: [-15, 15], 6: [0, 14], 7: [-9, 1] };
@@ -483,7 +486,7 @@
   function possibleTypes() {
     const comps = model.components.map(c => c.name.trim()), all = comps.concat(model.species.map(x => x.name.trim()));
     const ok = new Set([1, 3, 4, 7]);
-    if (comps.some(n => !isProton(n) && !isElectron(n) && !/^H2O/i.test(n))) ok.add(0);
+    if (comps.some(n => !isProton(n) && !isElectron(n) && !isWater(n))) ok.add(0);
     if (model.nSolids > 0 || model.solidC > 0 || all.some(isGas)) ok.add(2);
     if (all.some(isElectron)) ok.add(5);
     if (all.some(isProton)) ok.add(6);
@@ -636,7 +639,7 @@
   // a component into or out of an axis, starts from its default value.
   function typeDefault(i, h) {
     const n = model.components[i].name.trim();
-    const kind = isProton(n) ? "H" : isElectron(n) ? "e" : isGas(n) ? "gas" : /^H2O/i.test(n) ? "water" : /\+$/.test(n) ? "cation" : "other";
+    const kind = isProton(n) ? "H" : isElectron(n) ? "e" : isGas(n) ? "gas" : isWater(n) ? "water" : /\+$/.test(n) ? "cation" : "other";
     switch (h) {
       case 1: return [kind === "H" || kind === "e" ? 0 : kind === "cation" ? 1e-5 : 0.01, null];
       case 2: return [0, 0.01];
@@ -713,7 +716,7 @@
       if (axes.includes(i) && !v) e.push(`${n} is in an axis, so its concentration must be varied.`);
       if (!axes.includes(i) && v) (t === 0 ? e : w).push(`${n} is varied but is not in an axis.`);
       if (v && k.cLow === k.cHigh) e.push(`${n}: the two values are equal.`);
-      if (/^H2O/i.test(n.trim()) && k.hur <= 3) e.push(`${n}: give the log activity of water, not a total concentration.`);
+      if (isWater(n) && k.hur <= 3) e.push(`${n}: give the log activity of water, not a total concentration.`);
       if (k.hur === 1 && Math.abs(k.cLow) > 100) e.push(`${n}: a total concentration above 100 mol/kg is not reasonable.`);
       if (k.hur === 2 && Math.max(Math.abs(k.cLow), Math.abs(k.cHigh)) > 100) e.push(`${n}: total concentrations above 100 mol/kg are not reasonable.`);
       if (k.hur === 3 && Math.max(k.cLow, k.cHigh) > 2) e.push(`${n}: log total concentration above 2 is not reasonable.`);
@@ -723,7 +726,7 @@
     });
     // water as a component changes nothing unless its activity is calculated
     const ionic = parseFloat($("ionic").value);
-    if (model.components.some(c => /^H2O(\(l\))?$/i.test(c.name.trim())) && !(ionic > 0 || ionic === -1))
+    if (model.components.some(c => isWater(c.name)) && !(ionic > 0 || ionic === -1))
       w.push("H2O is a component, but no ionic strength is given: the activity of water stays 1 and the component changes nothing. Give an ionic strength in the Options (-1: calculated), or delete H2O.");
     // SED and Predom refuse the SIT model with a fixed ionic strength: said here, before the run
     if (used("model") && $("model").value === "1" && ionic > 0)
@@ -1041,12 +1044,17 @@
         if (v && !reversed() && isFinite(lo) && isFinite(hi) && hi < lo) [lo, hi] = [hi, lo];     // as the form shows them
         // "pH 4 to 12", "Fe 2+ total 1e-5", "CO2(g) log P -3.5"
         const kind = typeName(i, k.hur).replace(/ varied$/, "").replace(/^total conc\.$/, "total").replace(/^log total$/, "log total");
-        return { name, text: `${/^(pH|pe|Eh)/.test(kind) ? "" : name + " "}${kind} ${num(lo)}${v ? " to " + num(hi) : ""}` };
+        return { name, text: `${/^(pH|pe|Eh)/.test(kind) ? "" : NM(name) + " "}${kind} ${num(lo)}${v ? " to " + num(hi) : ""}` };
       }),
       logK: Object.fromEntries(model.species.map(x => [x.name.trim(), x.logK])),
       opts
     };
   }
+  // In the texts that name a diagram by what differs, the names of species are marked
+  // (NM): the legend of the drawing (diagram.js) and the list above it (markHtml) write
+  // them as formulas, with sub- and superscripts; elsewhere the marks are taken off (unmarked).
+  const NM = name => "\u0001" + name + "\u0002", unmarked = t => String(t).replace(/[\u0001\u0002]/g, "");
+  const markHtml = t => String(t).split(/(\u0001[^\u0001\u0002]*\u0002)/).map(p => p[0] === "\u0001" ? nameHtml(p.slice(1, -1)) : esc(unmarked(p))).join("");
   // what a has that b has not: the differing settings, as a's values
   const OPT_TEXT = { i: v => `I = ${v === "-1" ? "calculated" : v || 0}`, t: v => v ? `t = ${v} °C` : "t of the file", n: v => `${v || 50} steps`,
                      m: v => `activity model ${["Davies", "SIT", "HKF"][+v] || "default"}`, aqu: () => "aqueous species only",
@@ -1058,12 +1066,12 @@
     for (const c of a.concs) { const d = b.concs.find(x => x.name === c.name); if (d && d.text !== c.text) out.push(c.text); }
     for (const [name, v] of Object.entries(a.logK)) {
       const on = !name.startsWith("*"), bare = on ? name : name.slice(1);
-      if (on && ("*" + bare) in b.logK) out.push(`with ${bare}`);
-      else if (!on && bare in b.logK) out.push(`without ${bare}`);
-      else if (on && bare in b.logK && b.logK[bare] !== v) out.push(`log K ${bare} = ${v}`);
-      else if (on && !(bare in b.logK)) out.push(`with ${bare}`);
+      if (on && ("*" + bare) in b.logK) out.push(`with ${NM(bare)}`);
+      else if (!on && bare in b.logK) out.push(`without ${NM(bare)}`);
+      else if (on && bare in b.logK && b.logK[bare] !== v) out.push(`log K ${NM(bare)} = ${v}`);
+      else if (on && !(bare in b.logK)) out.push(`with ${NM(bare)}`);
     }
-    for (const name of Object.keys(b.logK)) if (!name.startsWith("*") && !(name in a.logK) && !(("*" + name) in a.logK)) out.push(`without ${name}`);
+    for (const name of Object.keys(b.logK)) if (!name.startsWith("*") && !(name in a.logK) && !(("*" + name) in a.logK)) out.push(`without ${NM(name)}`);
     for (const key of new Set(Object.keys(a.opts).concat(Object.keys(b.opts))))
       if (a.opts[key] !== b.opts[key] && OPT_TEXT[key]) out.push(OPT_TEXT[key](a.opts[key]));
     return out;
@@ -1088,7 +1096,7 @@
     if (box.hidden) { box.innerHTML = ""; return; }
     const sample = k => `<svg width="34" height="8" viewBox="0 0 170 40" aria-hidden="true"><path d="M0 20H170" stroke="currentColor" stroke-width="7" fill="none" stroke-dasharray="${OVERLAY_DASH[k % OVERLAY_DASH.length].join(" ")}"/></svg>`;
     box.innerHTML = (overlays.length ? `<span>Held for comparison:</span>` : "") + overlays.map((o, k) =>
-      `<span class="k">${sample(k)}<button type="button" class="nm" data-rename="${k}" title="Click to give this diagram a name of your own">${esc(keptLabel(o, k))}</button>` +
+      `<span class="k">${sample(k)}<button type="button" class="nm" data-rename="${k}" title="Click to give this diagram a name of your own">${markHtml(keptLabel(o, k))}</button>` +
       `<button type="button" class="rm" data-unkeep="${k}" title="Remove this diagram from the drawing" aria-label="Remove">×</button></span>`).join("") +
       (canAdd ? `<button type="button" data-holdadd title="Hold the diagram shown too, with the ones held already">Hold this one too</button>` : "") +
       (overlays.length > 1 ? `<button type="button" data-unkeep="all">Remove all</button>` : "");
@@ -1115,11 +1123,11 @@
   // diagrams are kept, their tables after it, each under a comment line with
   // the name of the legend (in the comment characters of the table).
   function tableText() {
-    const kept = overlays.map((o, k) => [`Held diagram ${k + 1}: ${keptLabel(o, k)}`, o.csv]).filter(x => x[1]);
+    const kept = overlays.map((o, k) => [`Held diagram ${k + 1}: ${unmarked(keptLabel(o, k))}`, o.csv]).filter(x => x[1]);
     if (!kept.length) return last.csv;
     const cs = adv() ? $("tblCs").value : '"', ce = adv() ? $("tblCe").value : '"';
     const block = ([label, csv]) => `${cs}===== ${label.replace(/"/g, "'")} =====${ce}\n${csv.replace(/\s+$/, "")}\n`;
-    return [["Diagram shown: " + nowLabel(), last.csv]].concat(kept).map(block).join("\n");
+    return [["Diagram shown: " + unmarked(nowLabel()), last.csv]].concat(kept).map(block).join("\n");
   }
   function unkeep(k) {
     if (k === "all") overlays = []; else overlays.splice(+k, 1);
@@ -1603,7 +1611,7 @@
     }
     if (b.dataset.rename !== undefined) {
       const o = overlays[+b.dataset.rename];
-      const name = await EqDialog.prompt("Name of this held diagram in the legend (empty: what differs from the diagram shown):", o.name || keptLabel(o, +b.dataset.rename));
+      const name = await EqDialog.prompt("Name of this held diagram in the legend (empty: what differs from the diagram shown):", o.name || unmarked(keptLabel(o, +b.dataset.rename)));
       if (name !== null) { o.name = name.trim().slice(0, 80); showPlot(); }
     }
   });

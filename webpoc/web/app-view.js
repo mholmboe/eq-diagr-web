@@ -14,8 +14,9 @@
   const embedded = !!app;
   if (embedded) root.classList.add("embedded");
 
-  const KEY = "eqdiagr.advanced";
-  function storedAdvanced() { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
+  // advanced mode unless normal mode was chosen in this browser (as app.js)
+  const KEY = "eqdiagr.mode";
+  function storedAdvanced() { try { return localStorage.getItem(KEY) !== "normal"; } catch (e) { return true; } }
 
   const commands = {};
   function element(c) { return typeof c === "string" ? document.getElementById(c) : null; }
