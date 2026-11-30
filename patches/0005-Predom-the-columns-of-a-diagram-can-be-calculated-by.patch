@@ -1,0 +1,252 @@
+From b410f77b82cb426d0bad0f4d27d68324cc2c13f2 Mon Sep 17 00:00:00 2001
+From: Michael Holmboe <michael.holmboe@umu.se>
+Date: Mon, 30 Nov 2026 14:32:11 +0100
+Subject: [PATCH] Predom: the columns of a diagram can be calculated by several
+ instances
+
+Every column of a predominance area diagram is started with cont = false,
+so its points do not depend on those of the other columns. PredomCalc can
+now make a part of the columns and hand over the result of each point (the
+predominating species and the error flags of HaltaFall), and it can make
+the area limits, the messages and the plot file from such results in place
+of its own calculations:
+
+  firstColumn, lastColumn  the steps along the X-axis that calculate() makes
+  pointsOut                where the results of the points are stored; no
+                           area limits are found
+  pointsIn                 results to use in place of HaltaFall calculations
+
+The browser version uses this to share a diagram with many steps among
+several workers. Without these fields set, calculate() does what it did:
+the HaltaFall part of a point has moved to a method of its own
+(haltaPoint), and the progress listener is called after the X-value of the
+column has been set and not before.
+
+The plot files of the six Predom test inputs are unchanged, and for
+seventeen inputs (with and without activity coefficients, 50 to 333 steps)
+the plot file and the messages are the same when the columns are made in
+1, 2, 3 or 7 parts, or each column by a new instance.
+---
+ .../predominanceAreaDiagrams/PredomCalc.java  | 173 ++++++++++++------
+ 1 file changed, 114 insertions(+), 59 deletions(-)
+
+diff --git a/Predom/src/predominanceAreaDiagrams/PredomCalc.java b/Predom/src/predominanceAreaDiagrams/PredomCalc.java
+index dbb9f4b..a8e2460 100644
+--- a/Predom/src/predominanceAreaDiagrams/PredomCalc.java
++++ b/Predom/src/predominanceAreaDiagrams/PredomCalc.java
+@@ -207,6 +207,33 @@ public class PredomCalc {
+     private final StringBuilder failuresMsg = new StringBuilder();
+     private boolean tooManyAreaPoints = false;
+     private char[][] lineMap = null;
++    //--- The calculations of a diagram may be shared among several instances
++    //    of this class (in the browser version: among several "workers", each
++    //    with a part of the columns). The points of a column do not depend on
++    //    those of other columns: every column is started with "cont = false".
++    /** The first step along the X-axis (0 to nSteps) that
++     * {@link #calculate calculate} makes; the steps before it are skipped.
++     * @see #pointsOut */
++    int firstColumn = 0;
++    /** The last step along the X-axis (0 to nSteps) that
++     * {@link #calculate calculate} makes.
++     * @see #pointsOut */
++    int lastColumn = Integer.MAX_VALUE;
++    /** If not null, an array of size [nSteps+1][nSteps+1] where
++     * {@link #calculate calculate} stores the result of every point it
++     * calculates, [step along X][step along Y], and nothing else is done:
++     * no area limits are found, and
++     * {@link #finishCalculations() finishCalculations} must not be called.
++     * A result is <code>((topSpecies + 2) &lt;&lt; 7) | errFlags</code>:
++     * the predominating species and the error flags of HaltaFall.
++     * @see #pointsIn */
++    int[][] pointsOut = null;
++    /** If not null, {@link #calculate calculate} makes no HaltaFall
++     * calculations: the result of every point is taken from this array,
++     * which has been filled as {@link #pointsOut pointsOut} by other
++     * instances with the same input. The area limits found, the messages and
++     * the plot file are those of a calculation made here. */
++    int[][] pointsIn = null;
+     /** where the results of the calculations are stored, for the plot */
+     private PredomData predData = null;
+ 
+@@ -1428,10 +1455,13 @@ void showMsg(Exception ex) {
+         //if needed for debugging: sleep some milliseconds (wait) at each calculation point
+         //try {Thread.sleep(1);} catch(Exception ex) {}
+         nStepOuter++;
+-        if(progress != null) {progress.accept(nStepOuter+1);}
+ 
+         xVal = xVal + predData.stepX;
+         if(Math.abs(xVal)<1.e-14) xVal = 0.;
++        // a column calculated by another instance? (xVal is added up as if all were made here)
++        if(nStepOuter < firstColumn) {continue;}
++        if(nStepOuter > lastColumn) {break;}
++        if(progress != null) {progress.accept(nStepOuter+1);}
+         j = diag.compX;
+         // --- input data for this calculation point
+         if(concs.kh[j] == 1) {
+@@ -1468,65 +1498,18 @@ void showMsg(Exception ex) {
+             iL = nStepInner+1;
+             iL_1 = nStepInner; // iL_1 = iL-1
+ 
+-            if(cancelled) {break do_loopOuter;} //user requests exit?
+-
+-            // ------ print debug output from HaltaFall only for the first point (first point = zero) ------
+-            if(nStepOuter == 0 && nStepInner == 0) {
+-                if(dbg || concs.dbg > Chem.DBGHALTA_DEF) {
+-                    out.println("Starting calculation 1 (of "+(nSteps+1)+"x"+(nSteps+1)+")");
+-                }
+-            } else {
+-                concs.dbg = Chem.DBGHALTA_DEF;
+-                /**  // ########## ---------- ##########  ---------- ########## ##?##
+-                if(Math.abs(xVal+12.88)<0.005 && (Math.abs(yVal+16.904)<0.001)) {
+-                    concs.dbg = 5;
+-                    out.println("---- Note: x="+(float)xVal+", y="+(float)yVal+"  (debug) ---- nStepInner="+nStepInner+", nStepOuter="+nStepOuter);
+-                }    // ########## ---------- ##########  ---------- ########## ##?##  */                
++            if(pointsIn == null) {
++                if(!haltaPoint(xVal, yVal, tolHalta0, tolHaltaLogF0)) {break do_loopOuter;}
++            } else { // the result of a calculation made by another instance
++                concs.errFlags = pointsIn[nStepOuter][nStepInner] & 127;
+             }
+-
+-            // --- HaltaFall: do the calculations
+-            //     calculate the equilibrium composition of the system
+-            try {
+-                concs.tol = tolHalta0;
+-                concs.tolLogF = tolHaltaLogF0;
+-                h.haltaCalc();
+-                if(concs.isErrFlagsSet(2) || concs.isErrFlagsSet(6)) {
+-                    // too many iterations when solving the mass balance equations
+-                    // or activity coeff. did not converge
+-                    do {
+-                        concs.tol = concs.tol * 0.1; // decrease tolerance and try again
+-                        if(concs.dbg > Chem.DBGHALTA_DEF) {
+-                            out.println(concs.errFlagsGetMessages()+nl+
+-                                    "  decreasing tolerance to: "+(float)concs.tol+" and trying again.");
+-                        }
+-                        h.haltaCalc();
+-                    } while ((concs.isErrFlagsSet(2)|| concs.isErrFlagsSet(6)) && concs.tol >= 1e-12);
+-                    concs.tol = tolHalta0;
+-                    concs.tolLogF = tolHaltaLogF0;
+-                    if(concs.dbg > Chem.DBGHALTA_DEF) {
+-                        out.println("Restoring tolerance to: "+(float)tolHalta0+" for next calculations.");
+-                    }
+-                }
+-                if(concs.isErrFlagsSet(3)) { // failed to find a satisfactory combination of solids
+-                    if(dbg || concs.dbg > Chem.DBGHALTA_DEF) {
+-                        out.println("Failed to find a satisfactory combination of solids. Trying again...");
+-                    }
+-                    concs.cont = false;      // try again
+-                    h.haltaCalc();
+-                }
+-            } catch (Chem.ChemicalParameterException ex) {
+-                String ms = "Error in \"HaltaFall.haltaCalc\", errFlags="+nl+concs.errFlagsGetMessages()+nl+
+-                        "   at point: ("+(nStepInner+1)+","+(nStepOuter+1)+")  at x="+(float)xVal+" y="+(float)yVal;
+-                showMsg(ex);
+-                showErrMsgBx(ms+nl+ex.getMessage(),1);
+-                haltaError = true;
+-                break do_loopOuter;
++            if(pointsOut != null) { // only the result of the point is wanted here
++                if(concs.isErrFlagsSet(2) || concs.isErrFlagsSet(3) || concs.isErrFlagsSet(4)
++                            || concs.isErrFlagsSet(6)) {topSpecies = -2;} // (failed: not used)
++                else {findTopSpecies();}
++                pointsOut[nStepOuter][nStepInner] = ((topSpecies + 2) << 7) | (concs.errFlags & 127);
++                continue;
+             }
+-            // ---
+-
+-            if(cancelled) {break do_loopOuter;} //user request exit?
+-
+-            out.flush();
+ 
+             if(concs.isErrFlagsSet(1)) {nbrHaltaUncertain++;}
+             if(concs.isErrFlagsSet(5)) {nbrTooLargeConcs++;}
+@@ -1538,7 +1521,8 @@ void showMsg(Exception ex) {
+                 failuresMsg.append(String.format(engl,f,(nStepInner+1),(nStepOuter+1),(float)xVal,(float)yVal,concs.errFlagsGetMessages()));
+             } else {
+                 //--------------------------------------------------
+-                findTopSpecies();
++                if(pointsIn == null) {findTopSpecies();}
++                else {topSpecies = (pointsIn[nStepOuter][nStepInner] >> 7) - 2;}
+ 
+                 line[iL][NOW] = topSpecies;
+                 //--------------------------------------------------
+@@ -1609,6 +1593,77 @@ void showMsg(Exception ex) {
+     return true;
+   } //calculate()
+ 
++  /** Calculates the equilibrium composition at the point of the grid given
++   * by nStepOuter and nStepInner, whose input concentrations have been set.
++   * @param xVal the X-value of the point (for messages)
++   * @param yVal the Y-value of the point (for messages)
++   * @param tolHalta0 the tolerance of the mass balances
++   * @param tolHaltaLogF0 the tolerance of the activity coefficients
++   * @return false if the calculations must end: the user has asked for it, or
++   * HaltaFall could not make the calculation (haltaError is then true) */
++  private boolean haltaPoint(double xVal, double yVal, double tolHalta0, double tolHaltaLogF0) {
++    if(cancelled) {return false;} //user requests exit?
++
++    // ------ print debug output from HaltaFall only for the first point (first point = zero) ------
++    if(nStepOuter == 0 && nStepInner == 0) {
++        if(dbg || concs.dbg > Chem.DBGHALTA_DEF) {
++            out.println("Starting calculation 1 (of "+(nSteps+1)+"x"+(nSteps+1)+")");
++        }
++    } else {
++        concs.dbg = Chem.DBGHALTA_DEF;
++        /**  // ########## ---------- ##########  ---------- ########## ##?##
++        if(Math.abs(xVal+12.88)<0.005 && (Math.abs(yVal+16.904)<0.001)) {
++            concs.dbg = 5;
++            out.println("---- Note: x="+(float)xVal+", y="+(float)yVal+"  (debug) ---- nStepInner="+nStepInner+", nStepOuter="+nStepOuter);
++        }    // ########## ---------- ##########  ---------- ########## ##?##  */                
++    }
++
++    // --- HaltaFall: do the calculations
++    //     calculate the equilibrium composition of the system
++    try {
++        concs.tol = tolHalta0;
++        concs.tolLogF = tolHaltaLogF0;
++        h.haltaCalc();
++        if(concs.isErrFlagsSet(2) || concs.isErrFlagsSet(6)) {
++            // too many iterations when solving the mass balance equations
++            // or activity coeff. did not converge
++            do {
++                concs.tol = concs.tol * 0.1; // decrease tolerance and try again
++                if(concs.dbg > Chem.DBGHALTA_DEF) {
++                    out.println(concs.errFlagsGetMessages()+nl+
++                            "  decreasing tolerance to: "+(float)concs.tol+" and trying again.");
++                }
++                h.haltaCalc();
++            } while ((concs.isErrFlagsSet(2)|| concs.isErrFlagsSet(6)) && concs.tol >= 1e-12);
++            concs.tol = tolHalta0;
++            concs.tolLogF = tolHaltaLogF0;
++            if(concs.dbg > Chem.DBGHALTA_DEF) {
++                out.println("Restoring tolerance to: "+(float)tolHalta0+" for next calculations.");
++            }
++        }
++        if(concs.isErrFlagsSet(3)) { // failed to find a satisfactory combination of solids
++            if(dbg || concs.dbg > Chem.DBGHALTA_DEF) {
++                out.println("Failed to find a satisfactory combination of solids. Trying again...");
++            }
++            concs.cont = false;      // try again
++            h.haltaCalc();
++        }
++    } catch (Chem.ChemicalParameterException ex) {
++        String ms = "Error in \"HaltaFall.haltaCalc\", errFlags="+nl+concs.errFlagsGetMessages()+nl+
++                "   at point: ("+(nStepInner+1)+","+(nStepOuter+1)+")  at x="+(float)xVal+" y="+(float)yVal;
++        showMsg(ex);
++        showErrMsgBx(ms+nl+ex.getMessage(),1);
++        haltaError = true;
++        return false;
++    }
++    // ---
++
++    if(cancelled) {return false;} //user request exit?
++
++    out.flush();
++    return true;
++  } //haltaPoint
++
+   /** Stops the calculations; may be called from another thread */
+   void cancel() {
+     cancelled = true;
+-- 
+2.50.0
+

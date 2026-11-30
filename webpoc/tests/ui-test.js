@@ -169,6 +169,8 @@ const STEPS = [
     const sp = await t.spana();
     await sp.waitForFunction(() => !document.getElementById("make").disabled);
     await sp.evaluate(() => { for (const d of document.querySelectorAll("#settings details")) d.open = true; });
+    // (one engine here, as on a computer with one processor core; several engines are the next step)
+    await sp.evaluate(() => Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 1, configurable: true }));
     // (this file has no temperature: the field shows 25, the temperature the programs use, and the summary says so)
     assert.equal(await sp.inputValue("#temp"), "25");
     assert.match(await sp.textContent("#sysSummary"), /no temperature in the file \(25 °C is used\)$/);
@@ -202,6 +204,59 @@ const STEPS = [
     const ask = await t.page.waitForSelector('dialog[open] button:text-is("Don\'t save")', { timeout: 1500 }).catch(() => null);
     if (ask) await ask.click();
     await t.page.waitForFunction(() => !document.querySelector("dialog[open]") && ![...document.querySelectorAll("#tabs .tab .t")].some(e => e.textContent === "slow"));
+    await t.mode(wasAdv);
+  }],
+  ["a predominance diagram with 300 steps or more is calculated by several engines: the same diagram as with one, and Stop ends them all", async t => {
+    const own = fs.readFileSync(path.join(ROOT, "webpoc", "web", "data", "examples", "12-logO2-pH Au 250C.dat"));
+    const wasAdv = await t.page.evaluate(() => document.documentElement.classList.contains("adv"));
+    await t.mode(true);
+    await t.page.setInputFiles("#openDat", { name: "shared.dat", mimeType: "text/plain", buffer: own });
+    await t.page.waitForFunction(() => document.querySelector("#tabs .tab.active .t").textContent === "shared");
+    const sp = await t.spana();
+    await sp.waitForFunction(() => !document.getElementById("make").disabled);
+    await sp.evaluate(() => { for (const d of document.querySelectorAll("#settings details")) d.open = true; });
+    // the engines: one for each processor core the browser tells of, at most 8
+    const engines = Math.min(8, await sp.evaluate(() => navigator.hardwareConcurrency || 1));
+    const steps = async n => { await sp.fill("#nsteps", String(n)); await sp.dispatchEvent("#nsteps", "change"); };
+    const made = async () => {
+      await sp.click("#make");
+      await sp.evaluate(() => { document.getElementById("status").textContent = ""; });
+      await sp.waitForFunction(() => /^(Predom: |The diagram was not made)/.test(document.getElementById("status").textContent) && !document.getElementById("make").disabled, null, { timeout: 180000 });
+      return [await sp.textContent("#status"), await sp.$eval("#plot svg", e => e.outerHTML), await sp.textContent("#log")];
+    };
+    const messages = t => t.replace(/wall-clock time=[0-9:.]+/g, "T").replace(/^.*PREDOM started.*$/m, "");
+    // with one engine, as on a computer with one core
+    await sp.evaluate(() => Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 1, configurable: true }));
+    await steps(300);
+    const one = await made();
+    assert.match(one[0], /^Predom: 90\D?601 equilibrium calculations in \d+ ms(?! \()/);
+    // with those of this computer: the same drawing and the same messages
+    await sp.evaluate(() => { delete navigator.hardwareConcurrency; });
+    const all = await made();
+    if (engines > 1) assert.match(all[0], new RegExp(`^Predom: 90\\D?601 equilibrium calculations in \\d+ ms \\(${engines} engines in parallel\\)`));
+    assert.equal(all[1], one[1], "the same diagram with one engine and with several");
+    assert.equal(messages(all[2]), messages(one[2]), "the same messages");
+    assert.ok(!/#predom-columns#/.test(all[2]) && /Calculated 301 x 301 points/.test(all[2]), "the messages of a whole calculation");
+    // fewer than 300 steps: one engine
+    await steps(299);
+    assert.match((await made())[0], /^Predom: 90\D?000 equilibrium calculations in \d+ ms(?! \()/);
+    // 1000 steps: the box tells of the columns done by all engines, and its Stop button ends them
+    await steps(1000);
+    await sp.click("#make");
+    await sp.waitForSelector("#plot .progressbox", { timeout: 60000 });
+    const said = await sp.$eval("#plot .progressbox [data-text]", e => e.textContent).catch(() => "");
+    if (engines > 1 && said) assert.match(said, new RegExp(`^Calculating: \\d+ % \\(\\d+ of 1001 columns, ${engines} engines\\)$`));
+    await sp.click("#plot .progressbox [data-stop]");
+    await sp.waitForFunction(() => document.getElementById("status").textContent === "Stopped." && !document.querySelector(".progressbox") && !document.getElementById("make").disabled);
+    // (no calculation goes on behind the stop, and the engines work again)
+    await steps(300);
+    const again = await made();
+    assert.equal(again[1], one[1], "the same diagram after a stop");
+    if (engines > 1) assert.match(again[0], new RegExp(`\\(${engines} engines in parallel\\)`));
+    await t.page.click('#tabs .tab:has(.t:text-is("shared")) .x');
+    const ask = await t.page.waitForSelector('dialog[open] button:text-is("Don\'t save")', { timeout: 1500 }).catch(() => null);
+    if (ask) await ask.click();
+    await t.page.waitForFunction(() => !document.querySelector("dialog[open]") && ![...document.querySelectorAll("#tabs .tab .t")].some(e => e.textContent === "shared"));
     await t.mode(wasAdv);
   }],
   ["without a choice in this browser the app starts in advanced mode; a choice is remembered", async t => {

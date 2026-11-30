@@ -162,6 +162,49 @@ function csvProblems(ref, cur) {
     const rs = await engine.run("sed", [`-d=/sed/${sname}.dat`, "-n=80"], { files: { [`/sed/${sname}.dat`]: read(path.join(T, "sed/in", sname + ".dat")) }, outputs: [`/sed/${sname}.plt`], onProgress: p => sgot.push(p) });
     record("Setup", "SED tells how far it has come: the points done, of the number of steps + 1", rs.ok && sgot.length >= 1 && sgot[0].done === 0 && sgot.every(p => p.total === 81), JSON.stringify(sgot.slice(0, 3)));
   }
+  // ---- a predominance diagram shared among several engines (engine-client.js, runShared; PredomWeb -cols, -colsIn):
+  //      the plot file is that of the reference, and the messages are those of one engine
+  {
+    const sameLog = (a, b) => { const c = t => String(t).replace(/wall-clock time=[0-9:.]+/g, "T").replace(/^.*PREDOM started.*$/m, ""); return c(a) === c(b); };
+    let all = true, note = "", seen = [];
+    for (const line of lines(path.join(T, "predom/cases.txt"))) {
+      const [name, ...args] = line.trim().split(/\s+/), base = `/predom/${name}`, steps = +args.find(a => a.startsWith("-n=")).slice(3);
+      const o = () => ({ files: { [`${base}.dat`]: read(path.join(T, "predom/in", name + ".dat")) }, outputs: [`${base}.plt`] });
+      const one = await engine.run("predom", [`-d=${base}.dat`, ...args], o());
+      const got = [];
+      const r = await engine.runShared([`-d=${base}.dat`, ...args], Object.assign(o(), { steps, workers: 3, onProgress: p => got.push(p) }));
+      const ok = r.ok && r.info.workers === 3 && r.info.points === (steps + 1) * (steps + 1) && r.files[`${base}.plt`] === read(path.join(T, "predom/ref", name + ".plt")) &&
+        sameLog(r.log, one.log) && !/#predom-columns#/.test(r.log) && got.length > 0 && got.every(p => p.total === steps + 1 && p.workers === 3 && p.done >= 0 && p.done <= steps + 1) && got[got.length - 1].done === steps + 1;
+      if (!ok) { all = false; note += ` ${name}: ok ${r.ok}, engines ${r.info && r.info.workers}, plot ${r.files[`${base}.plt`] === one.files[`${base}.plt`]}, messages ${sameLog(r.log, one.log)}, progress ${JSON.stringify(got.slice(-1))};`; }
+      seen.push(name);
+    }
+    record("Setup", "Predom shared among three engines: the reference plot file and the messages of one engine, for every Predom case", all && seen.length >= 6, note || seen.join(" "));
+    // the SIT model reads its coefficients from a file of the engine, which the other engines are given
+    const name = "Fe_Eh-pH", base = `/predom/${name}`, sit = ["-n=4", "-i=-1", "-t=25", "-m=1"];
+    await engine.writeFiles({ "/SIT-coefficients.dta": read(path.join(WEB, "data", "release", "SIT-coefficients.dta")) }, { persist: true });
+    const o = () => ({ files: { [`${base}.dat`]: read(path.join(T, "predom/in", name + ".dat")) }, outputs: [`${base}.plt`] });
+    const one = await engine.run("predom", [`-d=${base}.dat`, ...sit], o());
+    const r = await engine.runShared([`-d=${base}.dat`, ...sit], Object.assign(o(), { steps: 4, workers: 3, share: ["/SIT-coefficients.dta"] }));
+    record("Setup", "Predom shared among engines with the SIT model: the other engines have the file of coefficients",
+      one.ok && r.ok && r.info.workers === 3 && /SIT/.test(one.log) && r.files[`${base}.plt`] === one.files[`${base}.plt`] && sameLog(r.log, one.log), `${one.ok} ${r.ok} ${r.info && r.info.workers}`);
+    // a number of steps that is not the one of the diagram, or one engine: the diagram is made by run()
+    const wrong = await engine.runShared([`-d=${base}.dat`, "-n=40"], Object.assign(o(), { steps: 60, workers: 3 }));
+    const plain = await engine.run("predom", [`-d=${base}.dat`, "-n=40"], o());
+    const alone = await engine.runShared([`-d=${base}.dat`, "-n=40"], Object.assign(o(), { steps: 40, workers: 1 }));
+    record("Setup", "Predom shared among engines: with another number of steps than the diagram has, or with one engine, the diagram is made in one piece",
+      plain.ok && wrong.ok && alone.ok && !wrong.info.workers && !alone.info.workers && wrong.files[`${base}.plt`] === plain.files[`${base}.plt`] && alone.files[`${base}.plt`] === plain.files[`${base}.plt`],
+      `${wrong.ok} ${wrong.info && wrong.info.workers} ${alone.ok}`);
+    // a part of the columns by itself: its file has those columns, and no plot file is made
+    const part = await engine.run("predom", [`-d=${base}.dat`, "-n=40", "-cols=7:9", "-colsOut=/predom/part.txt"], Object.assign(o(), { outputs: ["/predom/part.txt", "/predom/none.plt"] }));
+    const pl = String(part.files["/predom/part.txt"] || "").trim().split("\n");
+    record("Setup", "Predom with -cols and -colsOut: the results of those columns, 41 points each, and the number of points calculated",
+      part.ok && part.info.points === 3 * 41 && part.info.steps === 40 && pl[0] === "predom-columns 40" && pl.length === 4 &&
+      pl.slice(1).every((l, i) => { const w = l.split(" ").map(Number); let n = 0; for (let k = 2; k < w.length; k += 2) n += w[k]; return w[0] === 7 + i && n === 41; }), pl.slice(0, 2).join(" / "));
+    const bad = await engine.run("predom", [`-d=${base}.dat`, "-n=40", "-colsIn=/predom/part.txt"], Object.assign(o(), { outputs: [`${base}.plt`] }));
+    record("Setup", "Predom with -colsIn and a file without all the columns: no diagram, and a message that says which column is missing",
+      !bad.ok && !bad.files[`${base}.plt`] && /does not have the points of this diagram: column 0 is missing/.test(bad.log), String(bad.log).slice(-200));
+    engine.endHelpers();
+  }
   // ---- database search (databases written once, persistent)
   const dbFiles = {};
   for (const dir of [INSTALL, path.join(INSTALL, "other_databases"), path.join(WEB, "data", "kth")])

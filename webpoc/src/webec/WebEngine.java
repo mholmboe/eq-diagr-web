@@ -198,8 +198,7 @@ public class WebEngine {
         try {
           predominanceAreaDiagrams.PredomWeb predom = new predominanceAreaDiagrams.PredomWeb(d.out, d.err);
           ok = predom.run(args);
-          int n = predom.gridSteps() + 1;
-          info.put("points", n * n).put("calcMillis", predom.calcMillis());
+          info.put("points", predom.points()).put("calcMillis", predom.calcMillis()).put("steps", predom.gridSteps());
         } finally {d.finish(); System.setOut(o); System.setErr(e);}
         break;
       }

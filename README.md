@@ -84,6 +84,7 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 - **Diagram tabs** (Spana, SED, Predom): diagram type, axes and concentrations, with pH, pe or Eh entered directly; logarithmic, fraction, solubility, predominance (Pourbaix) and titration diagrams; exchange of components and switching reactions off.
 - **Live mode**: with "Live" ticked the diagram follows every change, and each fixed concentration has a slider.
 - **Progress:** a calculation that lasts more than half a second shows a bar over the diagram with the part done, and a Stop button.
+- **Several processor cores:** a predominance diagram with 300 steps or more is calculated by several engines at once, one for each core that the browser tells of and at most eight. The plot file and the program messages are the same as with one engine. With 1000 steps and eight engines the Fe Eh-pH test diagram takes 0.7 s in place of 2.5 s in Chromium, and the Au diagram at 250 °C 1.8 s in place of 11 s.
 - **Reading the diagram**: the coordinates at the pointer, and for most SED diagrams the species at that X-value; the diagram can be zoomed up to 3200 % to read a point more exactly.
 - **Diagram style**: font, text size, curve colours, line widths, tick marks, grid and frame; tick steps per diagram.
 - **Output**: one Export menu with SVG, PNG, PDF, EPS, the plot file, the table of results and the data file; printing; and a link that carries the data file, the options of the calculation and the database (see "Sharing with a class").
@@ -123,7 +124,7 @@ The app does not evaluate the equation itself. It searches the eq-diagr database
 | `webpoc/build-web.sh` | rebuilds `engine.js`; needs the eq-diagr sources with the patches in `patches/` and the TeaVM 0.14.1 jars (both git-ignored) |
 | `webpoc/help-web/`, `webpoc/make_help.py` | help pages for the web app, and the script that overlays them on the upstream help |
 | `webpoc/tests/` | engine tests, example tests and the UI test |
-| `patches/` | the changes to upstream eq-diagr: two that separate the calculations from the Swing windows, one that applies a fixed ionic strength again, and one for the database search at other temperatures |
+| `patches/` | the changes to upstream eq-diagr: two that separate the calculations from the Swing windows, one that applies a fixed ionic strength again, one for the database search at other temperatures, and one that lets Predom calculate a part of the columns of a diagram |
 | `APP_OVERVIEW.md` | a detailed description of the app for a reviewer: architecture, menus, state, tests, known issues |
 | `REVIEW.md` | review feedback: what was done in each batch, deviations and open questions |
 | `eq-diagr-review.md`, `eq-diagr-split-proposal.md` | engineering notes and the proposal for upstream |
@@ -134,7 +135,7 @@ The app does not evaluate the equation itself. It searches the eq-diagr database
 node webpoc/tests/test-engine.js
 ```
 
-249 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
+257 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
 
 ```bash
 node webpoc/tests/test-examples.js
@@ -150,7 +151,7 @@ npm install && npm run install-browsers
 npm run test:ui
 ```
 
-47 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
+48 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
 
 ## Documentation
 

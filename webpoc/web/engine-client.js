@@ -9,6 +9,10 @@
 // stop() ends a long calculation by restarting the worker; files written with
 // {persist: true} (databases, for example) are written again to the new worker.
 //
+// runShared() makes a Predom diagram with several workers, each with an engine
+// of its own and a part of the columns of the diagram; the plot file and the
+// messages are those of run().
+//
 // Failures: every method resolves (never rejects) to an answer with ok: false
 // and an error text. An operation that needs an input file is not started when
 // the file could not be written. When the worker itself fails (an error that
@@ -24,11 +28,20 @@
     return btoa(s);
   }
 
+  // runShared: the line of the messages of Predom where those of the calculations
+  // begin and end (PredomWeb.MARK, with its end of line), the most engines used,
+  // the blocks of columns for each of them, and how long idle engines are kept
+  const MARK = "#predom-columns#\n", MAX_WORKERS = 8, BLOCKS_EACH = 6, HELPERS_IDLE_MS = 120000;
+  // a time as Predom writes it: hh:mm:ss.mmm
+  const clock = ms => { const p = (v, w) => String(v).padStart(w, "0"); return `${p(Math.floor(ms / 3600000), 2)}:${p(Math.floor(ms / 60000) % 60, 2)}:${p(Math.floor(ms / 1000) % 60, 2)}.${p(ms % 1000, 3)}`; };
+
   class EqDiagrEngine {
     constructor(workerUrl) {
       this.workerUrl = workerUrl || "engine-worker.js";
       this.persistent = new Map();   // path -> {text} or {base64}
       this.queue = Promise.resolve();
+      this.helpers = [];             // the other engines of runShared
+      this.stops = 0;                // how many times stop() was called
       this._start();
     }
 
@@ -77,6 +90,8 @@
     /** Stops whatever the engine is doing: the worker is replaced by a new one,
      * and the persistent files are written to it again. */
     async stop() {
+      this.stops++;
+      for (const h of this.helpers) h.stop();
       this.worker.terminate();
       for (const p of this.pending.values()) p.resolve({ ok: false, stopped: true, error: "stopped", log: "" });
       this.dead = null;
@@ -142,6 +157,94 @@
       if (opts.outputs && opts.outputs.length) Object.assign(r.files, await this.readFiles(opts.outputs));
       if (opts.binaryOutputs && opts.binaryOutputs.length) Object.assign(r.files, await this.readFiles(opts.binaryOutputs, { binary: true }));
       return r;
+    }
+
+    /** A Predom diagram whose equilibrium calculations are shared among several
+     * workers. Every column of a predominance diagram is calculated from a
+     * fresh start, so the columns can be made in any order and by different
+     * engines: the workers take blocks of columns until none is left
+     * (-cols, -colsOut), and this engine then finds the area limits and
+     * writes the plot file from their results (-colsIn), as after a
+     * calculation of its own. The plot file and the messages are those of
+     * run("predom", args, opts); info.workers tells how many engines calculated,
+     * and info.calcMillis is the time of it all.
+     *   opts: as for run(), and
+     *     steps    the number of steps of the diagram (the -n of args)
+     *     workers  the number of engines to use, this one included
+     *     share    paths of persistent files of this engine that the
+     *              calculation reads (the SIT coefficients)
+     * With fewer than two workers, and when a worker fails, the diagram is made
+     * by run(). The other engines are kept for the next diagram, and ended
+     * when none has been made for HELPERS_IDLE_MS. */
+    async runShared(args, opts) {
+      opts = opts || {};
+      const steps = opts.steps | 0, n = Math.min(opts.workers | 0, steps + 1, MAX_WORKERS);
+      const alone = () => this.run("predom", args, opts);
+      if (!(n > 1) || this.dead || typeof Worker === "undefined") return alone();
+      const t0 = Date.now(), epoch = this.stops;
+      const stopped = () => ({ ok: false, stopped: true, error: "stopped", log: "", files: {} });
+      clearTimeout(this.helpersTimer);
+      try {
+        while (this.helpers.length < n - 1) this.helpers.push(new EqDiagrEngine(this.workerUrl));
+      } catch (e) { this.endHelpers(); return alone(); }
+      const engines = [this].concat(this.helpers.slice(0, n - 1));
+      const inputs = Object.assign({}, opts.files);
+      // the columns are handed out in blocks, a few for each worker: the columns
+      // of a diagram do not take the same time, so equal shares would not end together
+      const block = Math.max(1, Math.ceil((steps + 1) / (n * BLOCKS_EACH)));
+      const parts = [], going = engines.map(() => 0);
+      let next = 0, done = 0, failed = false;
+      const tell = () => { if (opts.onProgress) { try { opts.onProgress({ done: Math.min(steps + 1, done + going.reduce((a, b) => a + b, 0)), total: steps + 1, workers: n }); } catch (x) {} } };
+      const work = async (eng, k) => {
+        if (k > 0) {
+          // (what the calculation reads besides the data file)
+          const more = new Map();
+          for (const path of opts.share || []) { const f = this.persistent.get(path); if (f && eng.persistent.get(path) !== f) { eng.persistent.set(path, f); more.set(path, f); } }
+          if (more.size && !(await eng._writeMap(more)).ok) { failed = true; return; }
+        }
+        if (Object.keys(inputs).length && !(await eng.writeFiles(inputs)).ok) { failed = true; return; }
+        const out = "/work/_columns.txt";
+        while (!failed && this.stops === epoch && next <= steps) {
+          const first = next, last = Math.min(steps, first + block - 1);
+          next = last + 1;
+          const r = await eng.run("predom", args.concat([`-cols=${first}:${last}`, `-colsOut=${out}`]),
+            { outputs: [out], onProgress: p => { going[k] = p.done; tell(); } });
+          going[k] = 0;
+          if (this.stops !== epoch) return;
+          const text = r.files && r.files[out], log = r.log || "", a = log.indexOf(MARK), b = log.lastIndexOf(MARK);
+          // (also when Predom makes another number of steps than the one given here)
+          if (!r.ok || !text || a < 0 || b <= a || !r.info || r.info.steps !== steps) { failed = true; return; }
+          parts.push({ first, text, said: log.slice(a + MARK.length, b) });
+          done += last - first + 1;
+          tell();
+        }
+      };
+      await Promise.all(engines.map(work));
+      this.helpersTimer = setTimeout(() => this.endHelpers(), HELPERS_IDLE_MS);
+      if (this.helpersTimer && this.helpersTimer.unref) this.helpersTimer.unref();
+      if (this.stops !== epoch) return stopped();
+      // (a worker that could not do its part: the diagram is made here, with the messages of that)
+      if (failed) { this.endHelpers(); return alone(); }
+      parts.sort((p, q) => p.first - q.first);
+      const all = "/work/_columns_all.txt";
+      const r = await this.run("predom", args.concat([`-colsIn=${all}`]),
+        { files: Object.assign({}, inputs, { [all]: parts.map(p => p.text).join("") }), outputs: opts.outputs, binaryOutputs: opts.binaryOutputs });
+      if (this.stops !== epoch) return stopped();
+      const ms = Date.now() - t0;
+      // the messages of the calculations where they belong, and the time of all of it
+      if (typeof r.log === "string") {
+        r.log = r.log.replace(MARK, () => parts.map(p => p.said).join(""))
+                     .replace(/wall-clock time=[0-9:.]+/g, "wall-clock time=" + clock(ms));
+      }
+      r.info = Object.assign({}, r.info, { calcMillis: ms, workers: n });
+      return r;
+    }
+
+    /** Ends the other engines of runShared (they are started again when needed). */
+    endHelpers() {
+      clearTimeout(this.helpersTimer);
+      for (const h of this.helpers) { try { h.worker.terminate(); } catch (e) {} }
+      this.helpers = [];
     }
 
     /** Components of the databases: resolves to {ok, elements: [[element, formula, name], ...]}. */

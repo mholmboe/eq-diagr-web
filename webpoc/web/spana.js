@@ -768,6 +768,25 @@
   }
 
   // ---------------------------------------------------------------- making the diagram
+  // A predominance diagram has (steps + 1) x (steps + 1) equilibrium
+  // calculations. From SHARE_STEPS steps on they are shared among several
+  // engines, one for each processor core the browser tells of, at most
+  // SHARE_MAX (engine-client.js, runShared): the plot file and the messages
+  // are the same, sooner. Not with the debugging output, which is printed
+  // while the points are calculated in their order. Every engine takes
+  // memory, so a phone, and a computer that tells of 4 GB or less, has at
+  // most SHARE_SMALL.
+  const SHARE_STEPS = 300, SHARE_MAX = 8, SHARE_SMALL = 4;
+  // the number of steps Predom makes with the value of the field (as PredomCalc: 50 without one, 4 to 1000)
+  function predomSteps() {
+    const n = used("nsteps") ? parseInt($("nsteps").value.trim(), 10) : NaN;
+    return isFinite(n) ? Math.min(1000, Math.max(4, n)) : 50;
+  }
+  function sharedEngines(program, a) {
+    if (program !== "predom" || predomSteps() < SHARE_STEPS || a.some(x => /^-dbg/.test(x))) return 1;
+    const small = navigator.deviceMemory <= 4 || matchMedia("(max-width: 700px)").matches;
+    return Math.max(1, Math.min(small ? SHARE_SMALL : SHARE_MAX, navigator.hardwareConcurrency || 1));
+  }
   function args() {
     // in normal mode the options shown in advanced mode only are not used:
     // the diagram is made with the defaults (and the temperature of the file)
@@ -929,7 +948,10 @@
     if (corr.fail) { setBusy(false); lastRun = null; drawTcorr(null, corr.fail); status("fail", "The diagram was not made: " + corr.fail); return; }
     if (!(await sitReady())) { setBusy(false); lastRun = null; status("fail", "The coefficients of the SIT model (SIT-coefficients.dta) could not be loaded, so the diagram was not made. Choose another model for the activity coefficients, or try again."); return; }
     progress.t0 = performance.now(); progress.program = program;
-    const r = await engine.run(program, [`-d=${base}.dat`, ...args()], { files: { [`${base}.dat`]: corr.dat }, outputs, onProgress: showProgress });
+    const runArgs = [`-d=${base}.dat`, ...args()], runOpts = { files: { [`${base}.dat`]: corr.dat }, outputs, onProgress: showProgress };
+    const engines = sharedEngines(program, runArgs);
+    const r = engines > 1 ? await engine.runShared(runArgs, Object.assign(runOpts, { steps: predomSteps(), workers: engines, share: ["/SIT-coefficients.dta"] }))
+                          : await engine.run(program, runArgs, runOpts);
     setBusy(false);
     const ms = Math.round(performance.now() - t0), info = r.info || {};
     lastMs = ms;
@@ -952,6 +974,7 @@
       if (!quiet) $("logDetails").open = true;
     }
     else if (r.ok && last.plt) status("ok", `${program === "sed" ? "SED" : "Predom"}: ${(info.points || 0).toLocaleString("en")} equilibrium calculations in ${ms} ms` +
+                                     (info.workers > 1 ? ` (${info.workers} engines in parallel)` : "") +
                                      (info.failed ? `; ${info.failed} failed (see the messages)` : "") +
                                      (saved ? `; the data file is saved in this browser as ${saved}${K_NOTE()}` : "") +
                                      (corr.info && corr.info.t !== corr.info.tRef ? `; temperature correction: log K at ${corr.info.t} °C for ${corr.info.rows.length} of ${corr.info.rows.length + corr.info.uncorrected.length} reactions` : "") +
@@ -1510,7 +1533,9 @@
     const el = progress.el, done = Math.min(Math.max(p.done, 0), p.total);
     if (!el.isConnected) $("plot").appendChild(el);
     el.querySelector("progress").max = p.total; el.querySelector("progress").value = done;
-    el.querySelector("[data-text]").textContent = `Calculating: ${Math.floor(100 * done / p.total)} % (${progress.program === "predom" ? "column" : "point"} ${Math.min(done + 1, p.total)} of ${p.total})`;
+    // (several engines: the columns are not made in their order, so their number is told)
+    el.querySelector("[data-text]").textContent = `Calculating: ${Math.floor(100 * done / p.total)} % (` +
+      (p.workers > 1 ? `${done} of ${p.total} columns, ${p.workers} engines` : `${progress.program === "predom" ? "column" : "point"} ${Math.min(done + 1, p.total)} of ${p.total}`) + ")";
   }
   function hideProgress() { if (progress.el) progress.el.remove(); }
   // quiet (live mode): the Stop button and "Calculating…" appear only when

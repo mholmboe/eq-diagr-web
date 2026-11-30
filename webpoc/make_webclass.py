@@ -50,6 +50,7 @@ PROGRAMS = {
         "accessors": '''
     public long calcMillis() {return calculationTime;}
     public int gridSteps() {return nSteps;}
+    public int points() {int n = nSteps + 1; return n * n;}
 ''',
     },
 }

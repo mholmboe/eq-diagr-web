@@ -21,7 +21,7 @@ The alternative, a rewrite of the calculations in JavaScript, was not pursued, s
 | Part | Origin | Where |
 |---|---|---|
 | HaltaFall, activity coefficients, water properties, data-file reader and writer, plot library | upstream, with one correction: a fixed ionic strength is applied (`patches/0003`, see below) | `LibChemDiagr` (compiled into `webpoc/web/engine.js`) |
-| SED and Predom calculations | upstream, moved out of the window classes (branch `calc-split`) | `SedCalc`, `PredomCalc`; `patches/0001` |
+| SED and Predom calculations | upstream, moved out of the window classes (branch `calc-split`); Predom can calculate a part of the columns of a diagram (`patches/0005`, see below) | `SedCalc`, `PredomCalc`; `patches/0001` |
 | Database search | upstream, moved out of the DataBase window, with one correction for other temperatures than 25 °C (`patches/0004`, see below) | `DBSearch`; `patches/0002` |
 | PlotPS, PlotPDF, ModChemSyst, ModReaction, EC, database library | upstream, with the message boxes replaced by text output at build time | `webpoc/patch_*.py` |
 | Bridge between the engine and JavaScript | new, Java, about 2,700 lines | `webpoc/src/`, `webpoc/src-db/`, `webpoc/adapters/` |
@@ -75,6 +75,10 @@ Data files and the user's database files are kept in IndexedDB in the browser (`
 
 A diagram is drawn by the page from the plot file that SED or Predom writes (`diagram.js`). With the default style the labels are text in a font, formatted as chemical formulas by `chemtext.js`, which reproduces the rules of the desktop `chemF` routine and is tested against it on 178 labels; the axes are redrawn from the axis data of the plot file, which allows other tick marks, a grid and a frame. With the "plotter" style the strokes of the plot file are drawn as the desktop programs draw them. The PDF is written by the page from the same model as the screen; EPS and PS files come from the upstream PlotPS.
 
+A predominance diagram with many steps is the one calculation that takes seconds: Predom makes (steps + 1)² equilibrium calculations, about a million with 1000 steps. From 300 steps on the diagram page shares them among several engines (`EqDiagrEngine.runShared`), one for each processor core that the browser tells of (`navigator.hardwareConcurrency`) and at most eight (four on a phone and on a computer that tells of 4 GB of memory or less, since every engine takes memory), each in a worker of its own. This is possible because `PredomCalc` starts every column of the diagram with `cont = false`, so the points of a column do not depend on those of the columns before it. `patches/0005` adds four fields to `PredomCalc`: with `firstColumn`, `lastColumn` and `pointsOut` an instance calculates a part of the columns and hands over the result of each point (the predominating species and the error flags of HaltaFall), and with `pointsIn` an instance takes such results in place of its own calculations and then finds the area limits and writes the plot file as it always did. The adapter `PredomWeb` reads and writes the results as a small text file (`-cols`, `-colsOut`, `-colsIn`). The workers take blocks of columns until none is left, since the columns of a diagram do not take the same time, and the engine of the page then puts the results together. The messages that HaltaFall prints while it calculates are put back in the order of the columns, so the program messages are those of one engine too. If a worker cannot do its part, the diagram is made by one engine, and the debugging output of Predom is always made by one engine.
+
+The plot file is the same, byte for byte, as with one engine: for the six Predom test inputs against their references, and for seventeen inputs with and without activity coefficients, at 50 to 333 steps, with the columns made in 1, 2, 3 or 7 parts and with a new instance for every column (on the Java machine, where the messages were compared as well). Measured on an Apple M2 Max (8 performance and 4 efficiency cores) with eight engines and 1000 steps, for the first diagram, which also starts the engines: the Fe Eh-pH test input takes 0.67 s in Chromium (2.5 s with one engine), 0.93 s in WebKit (2.1 s) and 1.1 s in Firefox (4.3 s), and the Au diagram at 250 °C of the examples 1.8 s (11.0 s), 1.7 s (7.6 s) and 2.5 s (13.6 s). A later diagram is made in 0.5 to 0.9 s and 1.3 to 2.3 s. With 300 steps the first diagram gains little for a small system (0.21 s against 0.24 s in Chromium, 0.30 s against 0.27 s in WebKit), which is why fewer steps are left to one engine. The engines are kept for two minutes after the last diagram and then ended.
+
 `APP_OVERVIEW.md` describes all of this in detail: the menus with their handlers, the form fields, the state and where it is stored, and the known issues. Its last section quotes the menu configuration, the theme file, the app window and one form from the code; `python3 -I webpoc/make_overview_appendix.py` writes that section again after a change to those files, and with `--check` it only tells whether the section is as the files.
 
 ## Verification
@@ -83,9 +87,9 @@ The claim that the browser version calculates as the desktop programs do rests o
 
 | Test | What it compares | Result (2026-11-29) |
 |---|---|---|
-| `node webpoc/tests/test-engine.js` | EC against the reference outputs of upstream, and HaltaFall against PHREEQC and the Fortran EC (test cases of the upstream haltaFall repository); SED and Predom plot files, database searches, plot conversions and data-file changes against files written by the desktop jars; the drawing of labels against the desktop formula routine | 249 of 249 |
+| `node webpoc/tests/test-engine.js` | EC against the reference outputs of upstream, and HaltaFall against PHREEQC and the Fortran EC (test cases of the upstream haltaFall repository); SED and Predom plot files, database searches, plot conversions and data-file changes against files written by the desktop jars; the drawing of labels against the desktop formula routine | 257 of 257 |
 | `node webpoc/tests/test-examples.js` | the plot files of the 17 example files of the release against those of the desktop jars, byte for byte | 17 of 17 |
-| `npm run test:ui` | 47 steps through the app in Chromium, WebKit and Firefox with Playwright, each with an empty profile | 47 of 47 in each |
+| `npm run test:ui` | 48 steps through the app in Chromium, WebKit and Firefox with Playwright, each with an empty profile | 48 of 48 in each |
 
 The engine tests run the worker code in Node (`tests/node-engine.js`), so they need neither a browser nor Java. They include tests of `engine-client.js` alone with a stand-in for the worker (`tests/client/tests.js`): a failed write, a worker that fails, a worker that does not start. The example test uses the desktop jars (`build-cli.sh`) and Java where they are present, and checks that the plots kept in `tests/examples-ref/` are still what the jars make; elsewhere, as in the workflow on GitHub, the kept plots are the reference (`--save` writes them again). Both are fast enough (about 30 s) to run after every change of the engine or of `diagram.js`.
 
@@ -111,7 +115,7 @@ To run the app, serve `webpoc/web/` with any static file server (`python3 webpoc
 
 To rebuild the engine after a change of the bridge or of upstream:
 
-1. Clone eq-diagr into `eq-diagr/` and apply `patches/0001` to `patches/0004` (or check out a branch that has them).
+1. Clone eq-diagr into `eq-diagr/` and apply `patches/0001` to `patches/0005` (or check out a branch that has them).
 2. Put the TeaVM 0.14.1 jars (`teavm-cli` with its dependencies, and the `classlib`, `jso`, `jso-apis`, `jso-impl`, `interop`, `platform`, `core` and `metaprogramming-api` jars) from Maven Central into `webpoc/teavm-lib/`.
 3. Run `webpoc/build-web.sh`. It needs a JDK (11 was used) and Python 3.
 4. Run the engine tests and the example test. A difference in a plot file after an upstream update is either a change of upstream, in which case the reference files in `webpoc/tests/` are regenerated with the desktop jars, or a new difference between TeaVM and the JVM, which needs a remedy of the kind listed above.

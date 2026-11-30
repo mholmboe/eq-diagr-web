@@ -9,8 +9,9 @@ module.exports = async function (record) {
   // "messageerror": the worker fails; "hang": no answer
   let answer = () => ({ ok: true });
   class FakeWorker {
-    constructor() { this.ops = []; this.terminated = false; workers.push(this); }
+    constructor() { this.ops = []; this.msgs = []; this.terminated = false; workers.push(this); }
     postMessage(msg) {
+      this.msgs.push(msg);
       this.ops.push(msg.op + (msg.args && msg.args.paths ? ":" + msg.args.paths.join("+") : msg.args && msg.args.program ? ":" + msg.args.program : ""));
       const a = answer(msg.op, msg.args, this);
       setImmediate(() => {
@@ -116,6 +117,74 @@ module.exports = async function (record) {
       const r3 = await e.run("sed", ["-d=/w/a.dat"], { outputs: ["/w/a.plt"], onProgress: () => { throw new Error("no"); } });
       return r.ok && r.log === "done" && r.files["/w/a.plt"] === "plot" && got.join(" ") === "0/51 30/51" && r2.ok && r2.log === "done" && r3.ok && r3.log === "done" ? ""
         : JSON.stringify([r, got, r2, r3]);
+    });
+    // ---- runShared: a Predom diagram whose columns are calculated by several engines
+    // (a worker that answers as PredomWeb does: the file of the columns asked for, and the two marks in the messages)
+    const M = "#predom-columns#\n";
+    const predom = (steps, said) => (op, args, w) => {
+      if (op === "run") {
+        const cols = (args.args.find(a => a.startsWith("-cols=")) || "").slice(6).split(":").map(Number);
+        if (cols.length === 2) { w.cols = cols; return { ok: true, log: "start\n" + M + (said ? `said ${cols[0]}\n` : "") + M + "end\n", info: { steps, points: (cols[1] - cols[0] + 1) * (steps + 1) } }; }
+        return { ok: true, log: "start\n" + M + "--- Calculated, wall-clock time=00:00:00.001\n", info: { steps, points: (steps + 1) * (steps + 1), calcMillis: 1 } };
+      }
+      if (op === "read") return { ok: true, files: Object.fromEntries(args.paths.map(p => [p, /_columns/.test(p) ? `${w.cols[0]}-${w.cols[1]};` : "plot"])) };
+      return { ok: true };
+    };
+    const runs = () => workers.flatMap((w, k) => w.msgs.filter(m => m.op === "run").map(m => ({ k, args: m.args.args })));
+    await test("runShared: every column is given to one engine once, and this engine puts the results together in the order of the columns", async () => {
+      const e = fresh(), got = [];
+      answer = predom(100, true);
+      const r = await e.runShared(["-d=/w/a.dat", "-n=100"], { files: { "/w/a.dat": "x" }, outputs: ["/w/a.plt"], steps: 100, workers: 4, onProgress: p => got.push(p) });
+      const parts = runs().filter(x => x.args.some(a => a.startsWith("-cols="))).map(x => x.args.find(a => a.startsWith("-cols=")).slice(6).split(":").map(Number)).sort((a, b) => a[0] - b[0]);
+      const covered = parts.length > 4 && parts[0][0] === 0 && parts[parts.length - 1][1] === 100 && parts.every((c, i) => c[0] <= c[1] && (i === 0 || c[0] === parts[i - 1][1] + 1));
+      const last = runs().filter(x => x.args.some(a => a.startsWith("-colsIn=")));
+      const written = workers[0].msgs.filter(m => m.op === "write" && m.args.paths.some(p => /_columns_all/.test(p))).map(m => m.args.texts[m.args.paths.findIndex(p => /_columns_all/.test(p))])[0];
+      const engines = new Set(runs().filter(x => x.args.some(a => a.startsWith("-cols="))).map(x => x.k));
+      e.endHelpers();
+      return r.ok && r.files["/w/a.plt"] === "plot" && r.info.workers === 4 && r.info.points === 101 * 101 && workers.length === 4 && engines.size === 4 && covered &&
+        last.length === 1 && last[0].k === 0 && written === parts.map(c => `${c[0]}-${c[1]};`).join("") &&
+        r.log === "start\n" + parts.map(c => `said ${c[0]}\n`).join("") + `--- Calculated, wall-clock time=${r.log.slice(-13, -1)}\n` && /=\d\d:\d\d:\d\d\.\d\d\d\n$/.test(r.log) &&
+        got.length > 0 && got.every(p => p.total === 101 && p.workers === 4) && got[got.length - 1].done === 101 && workers.slice(1).every(w => w.terminated) ? ""
+        : JSON.stringify([r, parts, written, got.slice(-1), workers.length]);
+    });
+    await test("runShared: Stop ends every engine, the diagram is answered as stopped, and nothing is run after it", async () => {
+      const e = fresh();
+      const base = predom(100);
+      answer = (op, args, w) => op === "run" ? "hang" : base(op, args, w);
+      const p = e.runShared(["-d=/w/a.dat", "-n=100"], { files: { "/w/a.dat": "x" }, outputs: ["/w/a.plt"], steps: 100, workers: 3 });
+      for (let i = 0; i < 6; i++) await tick();
+      const first = workers.slice(0, 3), waiting = first.every(w => w.msgs.some(m => m.op === "run"));
+      answer = base;
+      await e.stop();
+      const r = await p;
+      for (let i = 0; i < 6; i++) await tick();
+      const after = workers.slice(3).every(w => !w.msgs.some(m => m.op === "run"));
+      // the engines work again
+      const r2 = await e.runShared(["-d=/w/a.dat", "-n=100"], { files: { "/w/a.dat": "x" }, outputs: ["/w/a.plt"], steps: 100, workers: 3 });
+      e.endHelpers();
+      return waiting && !r.ok && r.stopped && first.every(w => w.terminated) && workers.length === 6 && after && r2.ok && r2.info.workers === 3 ? ""
+        : JSON.stringify([waiting, r, workers.map(w => w.terminated), after, r2]);
+    });
+    await test("runShared: an engine that cannot do its part, or another number of steps: the diagram is made by this engine alone", async () => {
+      const results = [];
+      for (const how of ["fails", "steps", "no file"]) {
+        const e = fresh();
+        const base = predom(how === "steps" ? 50 : 100);
+        answer = (op, args, w) => {
+          const part = op === "run" && args.args.some(a => a.startsWith("-cols="));
+          if (how === "fails" && part && w !== workers[0]) return { ok: false, log: "no", info: {} };
+          if (how === "no file" && op === "read" && /_columns/.test(args.paths[0]) && w !== workers[0]) return { ok: true, files: {} };
+          return base(op, args, w);
+        };
+        const r = await e.runShared(["-d=/w/a.dat", "-n=100"], { files: { "/w/a.dat": "x" }, outputs: ["/w/a.plt"], steps: 100, workers: 3 });
+        const whole = workers[0].msgs.filter(m => m.op === "run" && !m.args.args.some(a => /^-cols/.test(a)));
+        results.push(r.ok && r.files["/w/a.plt"] === "plot" && !r.info.workers && whole.length === 1 && !runs().some(x => x.args.some(a => a.startsWith("-colsIn="))) && workers.slice(1).every(w => w.terminated) && e.helpers.length === 0);
+      }
+      // one engine asked for, or one step for each of two: no other engine is started
+      const e = fresh();
+      answer = predom(100);
+      const r = await e.runShared(["-d=/w/a.dat", "-n=100"], { files: { "/w/a.dat": "x" }, outputs: ["/w/a.plt"], steps: 100, workers: 1 });
+      return results.every(Boolean) && r.ok && workers.length === 1 && !r.info.workers ? "" : JSON.stringify([results, r, workers.length]);
     });
   } finally { globalThis.Worker = realWorker; }
 };
