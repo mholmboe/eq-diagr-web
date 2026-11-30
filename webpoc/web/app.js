@@ -365,15 +365,11 @@
     advanced = !!on;
     if (keep) store.set(ADV_KEY, advanced ? "advanced" : "normal");
     document.documentElement.classList.toggle("adv", advanced);
-    $("modeNormal").setAttribute("aria-pressed", String(!advanced));
-    $("modeAdv").setAttribute("aria-pressed", String(advanced));
     $("sbMode").textContent = advanced ? "Advanced mode" : "Normal mode";
     for (const t of tabs) { const v = view(t); if (v) v.setAdvanced(advanced); }
     if (!advanced && active && active.kind === "maint") activate(find("chem"));
     drawTabs();
   }
-  $("modeNormal").addEventListener("click", () => setAdvanced(false));
-  $("modeAdv").addEventListener("click", () => setAdvanced(true));
 
   // ---------------------------------------------------------------- menus
   // an item: {label, cmd} runs a command of the active view; {label, act} runs
@@ -432,7 +428,10 @@
       { label: "Literature references", act: () => maint("refs"), adv: true }
     ] },
     { label: "View", items: [
-      { label: "Advanced mode", check: () => advanced, act: () => setAdvanced(!advanced) },
+      { group: "Mode" },
+      { label: "Normal mode", check: () => !advanced, act: () => setAdvanced(false) },
+      { label: "Advanced mode", check: () => advanced, act: () => setAdvanced(true) },
+      "-",
       { label: "Diagram style…", cmd: "plotStyle" },
       { label: "File list", check: () => !document.body.classList.contains("noside") && (!matchMedia("(max-width: 760px)").matches || document.body.classList.contains("sideopen")), act: toggleSidebar },
       "-",

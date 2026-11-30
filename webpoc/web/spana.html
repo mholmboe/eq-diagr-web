@@ -122,8 +122,16 @@
   #exportBar .zoomgrp button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
   #exportBar .zoomgrp button:last-child { border-radius: 0 6px 6px 0; }
   #exportBar #zoomPct { min-width: 58px; }
-  #plot svg.zoomed { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
-  #plot.panning svg { cursor: grabbing; }
+  /* the pointer over the diagram is a cross, so that the point read is not covered; the hand
+     is shown only while "Pan" is on (a drag then moves the zoomed diagram) */
+  #plot svg { cursor: crosshair; user-select: none; -webkit-user-select: none; }
+  #plot svg.zoomed { touch-action: none; }
+  #plot.pantool svg.zoomed { cursor: grab; }
+  #plot.panning svg, #plot.pantool.panning svg.zoomed { cursor: grabbing; }
+  #panBtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  /* the rectangle dragged to zoom in on a part of the diagram */
+  .zoombox { position: fixed; z-index: 40; pointer-events: none; border: 1px dashed var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  @media print { .zoombox { display: none; } }
   /* Hold: coloured while diagrams are held */
   #keepBtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
   /* the plot keeps its own proportions and is as large as the pane allows */
@@ -200,7 +208,7 @@
   html.plotfull, html.plotfull body, html.plotfull main, html.plotfull .grid { height: 100%; overflow: hidden; }
   html.plotfull .grid { display: block; }
   html.plotfull #plotPane { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--bg); padding: var(--space-4); overflow: auto; max-height: none; border: 0; }
-  html.plotfull #exportBar > :not(#fullBtn):not(.zoomgrp) { display: none !important; }
+  html.plotfull #exportBar > :not(#fullBtn):not(.zoomgrp):not(#panBtn) { display: none !important; }
   html.plotfull #fullBtn { display: inline-block !important; }   /* the way out, whatever the width */
   html.plotfull #plot { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; }
   html.plotfull #plot svg { width: auto; max-width: 100%; height: auto; max-height: calc(100vh - 96px); }
@@ -386,8 +394,9 @@
         <span class="zoomgrp" role="group" aria-label="Zoom of the diagram">
           <button id="zoomOut" type="button" disabled title="Zoom out" aria-label="Zoom out">−</button>
           <button id="zoomPct" type="button" disabled title="The magnification of the diagram on the screen; click to see the whole diagram again (also a double click on the diagram)">100 %</button>
-          <button id="zoomIn" type="button" disabled title="Zoom in, to read values off the diagram more exactly. Also Ctrl or ⌘ with the mouse wheel, at the pointer; drag the zoomed diagram to move it." aria-label="Zoom in">+</button>
+          <button id="zoomIn" type="button" disabled title="Zoom in, to read values off the diagram more exactly. Also: drag a rectangle over the part to see, or Ctrl or ⌘ with the mouse wheel, at the pointer." aria-label="Zoom in">+</button>
         </span>
+        <button id="panBtn" type="button" aria-pressed="false" disabled title="Pan: while this is on, a drag moves the zoomed diagram. Off, the pointer is a cross for reading values and a drag marks a part to zoom in on. (Shift with a drag also moves the diagram.)">Pan</button>
         <button id="keepBtn" type="button" aria-pressed="false" disabled title="Hold this diagram in the drawing, with broken lines, while the next ones are plotted over it (what if…); click again to let the held diagrams go">Hold</button>
         <button id="styleBtn" title="Font, text size, colours and lines of the diagrams">Style…</button>
       </div>

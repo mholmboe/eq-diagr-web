@@ -177,7 +177,7 @@ Menus are **hard-coded** in one array, `MENUS` in `webpoc/web/app.js` (verbatim 
 | Database > Wateq4F / MintEQ v4 / Medusa-Hydra / Soltherm | advanced | same | same |
 | Database > Statistics and checks / Data for a single component / Convert binary to text / Merge / Add data / Literature references | advanced | `maint(cmd)` opens the Database tools tab and the section | `dbStats`, `dbSingle*`, `dbToText`, `dbMerge`, `add*` |
 | Database tools tab: Save session… / Open session… (buttons, no menu item) | advanced | maintenance.js `#sessSave` (all database files of the list as one file, `databases.eqsession`), `#sessOpen` (the files of a session take the place of those in the list) | `write` |
-| View > Advanced mode | both | `setAdvanced(!advanced)` (`localStorage eqdiagr.mode`, written on a choice only; advanced without one) | — |
+| View > Normal mode, Advanced mode | both | `setAdvanced(false)`, `setAdvanced(true)` (`localStorage eqdiagr.mode`, written on a choice only; advanced without one) | — |
 | View > Diagram style… | diagram tab | spana.js `openStyle` → dialog `#styleDlg` (labels, curve colours, texts above the diagram, width, axes, PNG size, PDF and PostScript page; `localStorage eqdiagr.plotStyle`, shared by all tabs) | — |
 | View > File list | both | `toggleSidebar` (`localStorage eqdiagr.sidebar`) | — |
 | View > Colours: As the computer / Light / Dark / Original | both | `EqTheme.set(name)` (theme.js; `localStorage eqdiagr.theme`; sets `data-theme` on `<html>` of the window and of every view) | — |
@@ -244,7 +244,7 @@ Manual input tab (`webpoc/web/byhand.html`, handlers `byhand-ui.js`, conversions
 
 ## 6. UI and design
 
-**Layout regions** (`webpoc/web/app.html`, styles `app.css`): menu bar (38 px; brand, menus, Normal/Advanced switch), left sidebar 210 px (Data files from IndexedDB, Databases, note; its border `#sideSplit` can be dragged, 140 to 480 px, app.js), work area with a tab strip and stacked `<iframe>` views, status bar (status text of the active tab, mode). Inside a tab, pages use a two-column grid (`.grid`: settings 300 to 380 px, 42 % of the tab | diagram/results) that stacks below 701 px. The border between the two columns can be dragged (`.splitter`, made by app-view.js for every view with two columns, also the help: at least 240 px for the left column and 260 px for the right one; `--split-w` and the class `split-set` on `<html>`); a double click or Home takes back the width from the start. In the diagram tab the tables of components and reactions (`.scroll`) have `resize: vertical`, and the diagram can be zoomed on the screen (`zoom`, `applyZoom`, `zoomBy` in spana.js: the viewBox of the SVG, 100 to 3200 %, with the buttons − 100 % +, Ctrl/⌘ + wheel at the pointer, a drag to pan, a double click for the whole; the stroke widths are divided by the magnification and each label is scaled down about its own point, so that lines and labels keep their size on the screen, and the readout gains decimals). Below 761 px the sidebar becomes a drawer (☰); below 521 px the mode switch is hidden (View menu remains). In live mode below 861 px the diagram tab is split: the diagram stays in the upper part (at most 52 % of the height) and the settings scroll under it. The diagram itself is always black on white (`.paper`), in every theme, and the help pages stay light.
+**Layout regions** (`webpoc/web/app.html`, styles `app.css`): menu bar (38 px; brand, menus; the mode is chosen in the View menu), left sidebar 210 px (Data files from IndexedDB, Databases, note; its border `#sideSplit` can be dragged, 140 to 480 px, app.js), work area with a tab strip and stacked `<iframe>` views, status bar (status text of the active tab, mode). Inside a tab, pages use a two-column grid (`.grid`: settings 300 to 380 px, 42 % of the tab | diagram/results) that stacks below 701 px. The border between the two columns can be dragged (`.splitter`, made by app-view.js for every view with two columns, also the help: at least 240 px for the left column and 260 px for the right one; `--split-w` and the class `split-set` on `<html>`); a double click or Home takes back the width from the start. In the diagram tab the tables of components and reactions (`.scroll`) have `resize: vertical`, and the diagram can be zoomed on the screen (`zoom`, `applyZoom`, `zoomBy` in spana.js: the viewBox of the SVG, 100 to 3200 %, with the buttons − 100 % +, Ctrl/⌘ + wheel at the pointer, a drag to pan, a double click for the whole; the stroke widths are divided by the magnification and each label is scaled down about its own point, so that lines and labels keep their size on the screen, and the readout gains decimals). Below 761 px the sidebar becomes a drawer (☰); below 521 px the mode switch is hidden (View menu remains). In live mode below 861 px the diagram tab is split: the diagram stays in the upper part (at most 52 % of the height) and the settings scroll under it. The diagram itself is always black on white (`.paper`), in every theme, and the help pages stay light.
 
 **Styling approach:** plain CSS with custom properties. Tokens are defined once in `webpoc/web/theme.css` `:root` (Appendix B): colours `--fg --muted --line --bg --panel --accent --fail --ok --warn` (four themes: without `data-theme` the page follows `prefers-color-scheme`; `data-theme="light"`, `"dark"` and `"original"` fix one. The original theme has the greys `#ececec`/`#e0e0e0`, navy `#000099` titles and accent, purple `#990099` warnings, square gradient buttons, Tahoma, and the periodic table on the yellow `#ffff99` panel of the desktop DataBase; `--on-accent` is the text colour on accent backgrounds), spacing `--space-1..6` (2, 4, 6, 8, 12, 16 px), text `--text-xs/-sm/-md/-base/-lg/-xl` (11, 12, 13, 14, 15, 22 px), and `--font-sans` (system UI stack) and `--font-mono` (`ui-monospace, Menlo, Consolas`). `theme.css`, `app.css` and every page `<style>` block (`database.html`, `spana.html`, `maintenance.html`, `index.html`, `ec-tests.html`, and `help.html` via `make_help.py`) use the tokens; borders, widths and sizes above 16 px stay in px, as do inline `style` attributes. Fields use the sans font; textareas and fields with the class `formula` or `code` use the monospaced one. Mode visibility: classes `adv-only` and `standalone-only` (`theme.css`) toggled by `html.adv` / `html.embedded` from `app-view.js`. The diagram itself is drawn on a white "paper" (`.paper`) with the upstream plot palette (`diagram.js` `PALETTE`); labels are SVG text in the font of the diagram style, formatted by `chemtext.js` (or the plot file's line strokes in the "plotter" style); `PLOT_PALETTES` and `PLOT_FONTS` in `diagram.js` define the curve colours and fonts. Help pages use upstream `help/1_.css` plus `help-web/1_web.css`.
 
@@ -337,7 +337,7 @@ Unsure
 
 Written by `webpoc/make_overview_appendix.py` from the files as they are; run it again after a change to them.
 
-### A. Menu configuration: `webpoc/web/app.js`, lines 379–458
+### A. Menu configuration: `webpoc/web/app.js`, lines 375–457
 
 ```js
   // an item: {label, cmd} runs a command of the active view; {label, act} runs
@@ -396,7 +396,10 @@ Written by `webpoc/make_overview_appendix.py` from the files as they are; run it
       { label: "Literature references", act: () => maint("refs"), adv: true }
     ] },
     { label: "View", items: [
-      { label: "Advanced mode", check: () => advanced, act: () => setAdvanced(!advanced) },
+      { group: "Mode" },
+      { label: "Normal mode", check: () => !advanced, act: () => setAdvanced(false) },
+      { label: "Advanced mode", check: () => advanced, act: () => setAdvanced(true) },
+      "-",
       { label: "Diagram style…", cmd: "plotStyle" },
       { label: "File list", check: () => !document.body.classList.contains("noside") && (!matchMedia("(max-width: 760px)").matches || document.body.classList.contains("sideopen")), act: toggleSidebar },
       "-",
@@ -458,7 +461,7 @@ Written by `webpoc/make_overview_appendix.py` from the files as they are; run it
   --font-sans: Tahoma, "Segoe UI", Verdana, "DejaVu Sans", Arial, sans-serif;
   color-scheme: light;
 }
-:root[data-theme="original"] :is(button, select, input, textarea, details, pre, dialog, .menu, .paper, .chip, .mode) { border-radius: 2px !important; }
+:root[data-theme="original"] :is(button, select, input, textarea, details, pre, dialog, .menu, .paper, .chip) { border-radius: 2px !important; }
 :root[data-theme="original"] :is(select, textarea, input:not([type=checkbox], [type=radio], [type=range], [type=file])) { background: #ffffff !important; }
 :root[data-theme="original"] button:not(.primary, [aria-pressed="true"], [role^="menuitem"], [aria-haspopup], .sidetoggle, .item, .t, .x, .rm, .picked, .none) { background: linear-gradient(#fbfbfb, #dedede); border-color: #8c8c8c; }
 :root[data-theme="original"] :is(h1, h2, h3, summary, .side-h) { color: #000099; }
@@ -594,10 +597,6 @@ dialog.eqdlg .btns { display: flex; flex-direction: row-reverse; gap: var(--spac
   <span class="brand">Eq-Diagr</span>
   <nav class="menus" id="menus" role="menubar" aria-label="Menu"></nav>
   <span class="spacer"></span>
-  <div class="mode" role="group" aria-label="Mode">
-    <button id="modeNormal" title="Normal mode: the options needed for most diagrams">Normal</button>
-    <button id="modeAdv" title="Advanced mode: all the options of the programs">Advanced</button>
-  </div>
 </header>
 <div class="appbody">
   <aside id="sidebar" class="sidebar" aria-label="Files">

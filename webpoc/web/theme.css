@@ -31,7 +31,7 @@
   --font-sans: Tahoma, "Segoe UI", Verdana, "DejaVu Sans", Arial, sans-serif;
   color-scheme: light;
 }
-:root[data-theme="original"] :is(button, select, input, textarea, details, pre, dialog, .menu, .paper, .chip, .mode) { border-radius: 2px !important; }
+:root[data-theme="original"] :is(button, select, input, textarea, details, pre, dialog, .menu, .paper, .chip) { border-radius: 2px !important; }
 :root[data-theme="original"] :is(select, textarea, input:not([type=checkbox], [type=radio], [type=range], [type=file])) { background: #ffffff !important; }
 :root[data-theme="original"] button:not(.primary, [aria-pressed="true"], [role^="menuitem"], [aria-haspopup], .sidetoggle, .item, .t, .x, .rm, .picked, .none) { background: linear-gradient(#fbfbfb, #dedede); border-color: #8c8c8c; }
 :root[data-theme="original"] :is(h1, h2, h3, summary, .side-h) { color: #000099; }

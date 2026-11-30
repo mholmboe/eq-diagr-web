@@ -162,19 +162,24 @@ const STEPS = [
   ["without a choice in this browser the app starts in advanced mode; a choice is remembered", async t => {
     // (the other steps start in normal mode, chosen before the app is loaded)
     const ctx = await t.page.context().browser().newContext({ viewport: { width: 1360, height: 860 } }), p = await ctx.newPage();
-    const state = () => p.evaluate(() => [document.documentElement.classList.contains("adv"), document.getElementById("modeAdv").getAttribute("aria-pressed"),
-      document.getElementById("sbMode").textContent, localStorage.getItem("eqdiagr.mode")]);
+    // (the mode in use has the check mark in the View menu)
+    const state = async () => {
+      await p.click('#menus > div > button:text-is("View")');
+      const marked = await p.$$eval(".menu:not([hidden]) button", b => b.filter(x => / mode$/.test(x.textContent.trim().replace(/^✓\s*/, ""))).map(x => [x.textContent.replace(/^[^A-Z]*/, "").trim(), x.getAttribute("aria-checked")]));
+      await p.keyboard.press("Escape");
+      return [await p.evaluate(() => document.documentElement.classList.contains("adv")), JSON.stringify(marked), await p.textContent("#sbMode"), await p.evaluate(() => localStorage.getItem("eqdiagr.mode"))];
+    };
     const start = async () => { await p.goto(new URL("app.html", t.page.url()).href); await p.waitForFunction(() => document.querySelectorAll("#menus > div").length === 5 && document.getElementById("sbMode").textContent); };
     try {
       await start();
-      assert.deepEqual(await state(), [true, "true", "Advanced mode", null], "advanced, and nothing is written without a choice");
-      await p.click("#modeNormal");
-      assert.deepEqual(await state(), [false, "false", "Normal mode", "normal"]);
+      assert.deepEqual(await state(), [true, ON_ADV, "Advanced mode", null], "advanced, and nothing is written without a choice");
+      await setMode(p, false);
+      assert.deepEqual(await state(), [false, ON_NORMAL, "Normal mode", "normal"]);
       await start();
-      assert.deepEqual(await state(), [false, "false", "Normal mode", "normal"], "normal mode is remembered");
-      await p.click("#modeAdv");
+      assert.deepEqual(await state(), [false, ON_NORMAL, "Normal mode", "normal"], "normal mode is remembered");
+      await setMode(p, true);
       await start();
-      assert.deepEqual(await state(), [true, "true", "Advanced mode", "advanced"]);
+      assert.deepEqual(await state(), [true, ON_ADV, "Advanced mode", "advanced"]);
     } finally { await ctx.close(); }
   }],
   ["advanced mode shows the advanced options and exports", async t => {
@@ -182,7 +187,7 @@ const STEPS = [
     await sp.click("#make");
     await sp.waitForFunction(() => document.getElementById("staleBadge").hidden && !document.getElementById("make").disabled);
     await t.page.waitForFunction(() => !document.querySelector("#tabs .tab.active .dirty"));   // made, so saved
-    await t.page.click("#modeAdv");
+    await t.mode(true);
     sp = await t.spana();
     await sp.waitForFunction(() => getComputedStyle(document.getElementById("dlEps")).display !== "none");
     assert.ok(await sp.$eval("#nsteps", e => e.offsetParent !== null || getComputedStyle(e.closest(".adv-only")).display !== "none"));
@@ -376,7 +381,7 @@ const STEPS = [
     await wait(150);
     assert.equal(await sp.$eval("#plot svg .cross", g => g.getAttribute("visibility")), "hidden");
   }],
-  ["the diagram is zoomed with the buttons and the wheel, dragged, and shown whole again; the readout is finer", async t => {
+  ["the diagram is zoomed with the buttons, the wheel and a rectangle, moved with Pan, and shown whole again; the readout is finer", async t => {
     const sp = await t.spana();
     const vb = () => sp.$eval("#plot svg", s => s.getAttribute("viewBox").split(/\s+/).map(v => Math.round(+v)));
     const box = await sp.$eval("#plot svg", s => { const r = s.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
@@ -385,6 +390,9 @@ const STEPS = [
     const whole = await vb();
     assert.equal(await sp.textContent("#zoomPct"), "100 %");
     assert.ok(await sp.$eval("#zoomOut", b => b.disabled), "nothing to zoom out of");
+    assert.ok(await sp.$eval("#panBtn", b => b.disabled && b.getAttribute("aria-pressed") === "false"), "nothing to move at 100 %");
+    const cursor = () => sp.$eval("#plot svg", s => getComputedStyle(s).cursor);
+    assert.equal(await cursor(), "crosshair", "the pointer is a cross over the diagram");
     const digits = async () => { await t.page.mouse.move(px + 1, py); await t.page.mouse.move(px, py); await wait(120); return ((await sp.textContent("#readout")).match(/pH = \d+\.(\d+)/) || [0, ""])[1].length; };
     const d0 = await digits();
     // (the heights of the labels on the screen, and where the first one is)
@@ -399,13 +407,50 @@ const STEPS = [
     const h1 = await labels();
     assert.ok(n0 > 5 && h1.length === n0 && h1.every((h, i) => Math.abs(h - h0[i]) <= 1), "the labels keep their size on the screen");
     assert.equal(await digits(), d0 + 1, "the readout has one more decimal");
-    // a drag moves the part shown
-    await t.page.mouse.move(px, py); await t.page.mouse.down(); await t.page.mouse.move(px - 60, py - 30, { steps: 4 }); await t.page.mouse.up();
+    // zoomed, the pointer is still a cross (the point read is not covered); with Pan on it is a hand and a drag moves the part shown
+    const drag = async (dx, dy, mod) => {
+      if (mod) await t.page.keyboard.down(mod);
+      await t.page.mouse.move(px, py); await t.page.mouse.down(); await t.page.mouse.move(px + dx, py + dy, { steps: 4 });
+      const marked = await sp.$(".zoombox") !== null;
+      await t.page.mouse.up();
+      if (mod) await t.page.keyboard.up(mod);
+      return marked;
+    };
+    assert.equal(await cursor(), "crosshair");
+    await sp.click("#panBtn");
+    assert.deepEqual([await sp.$eval("#panBtn", b => b.getAttribute("aria-pressed")), await cursor()], ["true", "grab"]);
+    assert.equal(await drag(-60, -30), false, "no rectangle while Pan is on");
     const moved = await vb();
-    assert.ok(moved[0] > z[0] && moved[1] > z[1], "dragged to the left and upwards: the part shown lies further right and down");
+    assert.ok(moved[0] > z[0] && moved[1] > z[1] && moved[2] === z[2], "dragged to the left and upwards: the part shown lies further right and down");
+    assert.equal(await sp.textContent("#zoomPct"), "759 %");
+    await sp.click("#panBtn");
+    assert.deepEqual([await sp.$eval("#panBtn", b => b.getAttribute("aria-pressed")), await cursor()], ["false", "crosshair"]);
+    // Pan off: Shift with a drag moves it too
+    assert.equal(await drag(40, 20, "Shift"), false);
+    const back = await vb();
+    assert.ok(back[0] < moved[0] && back[1] < moved[1] && back[2] === z[2], "Shift with a drag moves the part shown");
+    // Pan off: a drag marks a rectangle, and the part inside it fills the diagram
+    await sp.click("#zoomPct");
+    assert.deepEqual(await vb(), whole);
+    assert.equal(await drag(box.w * 0.2, box.h * 0.2), true, "a rectangle is drawn during the drag");
+    assert.equal(await sp.$(".zoombox"), null, "and removed after it");
+    const part = await vb();
+    // (a fifth of the width and of the height of the drawing on the screen, which has a margin beside the diagram or above it)
+    const k = parseInt(await sp.textContent("#zoomPct")) / 100;
+    assert.ok(k > 4.5 && k <= 5.01, `about 500 %: ${k}`);
+    assert.ok(Math.abs(part[2] - whole[2] / k) < 3 && Math.abs(part[0] + part[2] / 2 - (whole[0] + whole[2] * 0.65)) < whole[2] * 0.03 && Math.abs(part[1] + part[3] / 2 - (whole[1] + whole[3] * 0.6)) < whole[3] * 0.03,
+      `the rectangle (about 65 % along and 60 % down) fills the diagram: ${part} of ${whole}`);
+    assert.equal(await drag(2, 2), false, "a click marks nothing");
+    await drag(5, 5);
+    assert.deepEqual(await vb(), part, "a rectangle of a few pixels (a slip of the hand) does not zoom");
+    assert.equal(await sp.$(".zoombox"), null);
+    await sp.click("#zoomIn");
+    const pct = parseInt(await sp.textContent("#zoomPct"));
+    assert.ok(Math.abs(pct - k * 150) <= 2, "zoomed in further with the button");
     // Ctrl + wheel zooms at the pointer; a double click shows the whole diagram
+    await t.page.mouse.move(px, py);
     await t.page.keyboard.down("Control"); await t.page.mouse.wheel(0, 100); await t.page.keyboard.up("Control");
-    await sp.waitForFunction(() => parseInt(document.getElementById("zoomPct").textContent) < 759);
+    await sp.waitForFunction(n => parseInt(document.getElementById("zoomPct").textContent) < n, pct);
     await t.page.mouse.dblclick(px, py);
     assert.equal(await sp.textContent("#zoomPct"), "100 %");
     assert.deepEqual(await vb(), whole);
@@ -529,9 +574,9 @@ const STEPS = [
     await sp.click("#editCancel");
     await sp.waitForFunction(() => !document.getElementById("editDlg").open);
     // normal mode has no editor
-    await t.page.click("#modeNormal");
+    await t.mode(false);
     await sp.waitForFunction(() => getComputedStyle(document.getElementById("editDat2").closest(".adv-only")).display === "none");
-    await t.page.click("#modeAdv");
+    await t.mode(true);
   }],
   ["the diagram is copied as an image of the chosen size; its plot file opens on its own", async t => {
     const sp = await t.spana();
@@ -762,7 +807,7 @@ const STEPS = [
     await t.shot("26-manual-input-redox-diagram");
   }],
   ["manual input: pKb values, pKw, water and temperature; the file downloaded, replaced, used as a database; the page on its own", async t => {
-    await t.page.click("#modeAdv");
+    await t.mode(true);
     const form = async () => { await t.menu("File", "New chemical system (manual input)"); return t.frame("byhand.html"); };
     let h = await form();
     const rows = () => h.$$eval("#preview tbody tr", r => r.map(x => [(x.cells[0].querySelector("input") || {}).value || x.cells[0].textContent, x.cells[2].textContent.replace("−", "-")]));
@@ -878,8 +923,8 @@ const STEPS = [
       await alone.waitForFunction(() => document.getElementById("fileName").textContent === "Alone.dat" && !document.getElementById("make").disabled);
     } finally { await alone.close(); await t.page.bringToFront(); }
     // a new page starts in normal mode (the init script of this test), which the stored setting follows: back to advanced
-    await t.page.click("#modeNormal");
-    await t.page.click("#modeAdv");
+    await t.mode(false);
+    await t.mode(true);
   }],
   ["a database in the CHESS format (.tdb) is converted when it is loaded, and searched", async t => {
     await t.page.click("#tabs .tab .t");
@@ -1030,8 +1075,8 @@ const STEPS = [
     assert.ok(await sp.$eval("#linkNote", n => n.hidden), "a link without options sets none");
   }],
   ["a copied link also carries the options of the calculation and the database; they hold in normal mode and can be dropped", async t => {
-    const wasAdv = await t.page.$eval("#modeAdv", b => b.getAttribute("aria-pressed") === "true");
-    await t.page.click("#modeAdv");
+    const wasAdv = await t.page.evaluate(() => document.documentElement.classList.contains("adv"));
+    await t.mode(true);
     const sp0 = await t.spana();
     const made = f => f.waitForFunction(() => document.getElementById("staleBadge").hidden && !document.getElementById("make").disabled && !document.getElementById("plot").classList.contains("stale") && !!document.querySelector("#plot svg"));
     await sp0.evaluate(() => { document.querySelectorAll("details.panel").forEach(d => { d.open = true; }); });
@@ -1055,7 +1100,7 @@ const STEPS = [
     const url = await t.page.evaluate(async ([text, o]) => EqApp.shareUrl("fromlink.dat", text, o, "release"), [d.text, d.options]);
     assert.match(url, /app\.html\?db=release#dat=fromlink\.dat&[zt]=[A-Za-z0-9_-]+&o=[A-Za-z0-9_-]+$/);
     // opened in normal mode, where steps and activity coefficients are not shown
-    await t.page.click("#modeNormal");
+    await t.mode(false);
     await t.page.evaluate(u => { location.hash = u.slice(u.indexOf("#")); }, url);
     await t.page.waitForFunction(() => document.querySelector("#tabs .tab.active .t").textContent === "fromlink");
     const sp = await t.spana();
@@ -1076,11 +1121,11 @@ const STEPS = [
     assert.equal(await sp.textContent("#linkText"), "Options from the link: text height 2.");
     await sp.click("#linkDrop");
     await sp.click("#make"); await made(sp);
-    await t.page.click(wasAdv ? "#modeAdv" : "#modeNormal");
+    await t.mode(wasAdv);
   }],
   ["temperature correction: log K at the temperature of the Options, shown above the settings, and off again", async t => {
-    const wasAdv = await t.page.$eval("#modeAdv", b => b.getAttribute("aria-pressed") === "true");
-    await t.page.click("#modeAdv");
+    const wasAdv = await t.page.evaluate(() => document.documentElement.classList.contains("adv"));
+    await t.mode(true);
     await t.menu("File", "Open an example");
     await t.page.click('#exList [data-ex="04-Log conc diagr"]');
     await t.page.waitForFunction(() => document.querySelector("#tabs .tab.active .t").textContent === "04-Log conc diagr");
@@ -1119,11 +1164,11 @@ const STEPS = [
     assert.equal(await curves(), at25);
     await sp.fill("#temp", ""); await sp.dispatchEvent("#temp", "change");
     await sp.click("#make"); await made();
-    await t.page.click(wasAdv ? "#modeAdv" : "#modeNormal");
+    await t.mode(wasAdv);
   }],
   ["the SIT model: a fixed ionic strength is refused in the form, and with a calculated one the coefficients of the release are used", async t => {
-    const wasAdv = await t.page.$eval("#modeAdv", b => b.getAttribute("aria-pressed") === "true");
-    await t.page.click("#modeAdv");
+    const wasAdv = await t.page.evaluate(() => document.documentElement.classList.contains("adv"));
+    await t.mode(true);
     const sp = await t.spana();
     const made = () => sp.waitForFunction(() => document.getElementById("staleBadge").hidden && !document.getElementById("make").disabled && !document.getElementById("plot").classList.contains("stale") && !!document.querySelector("#plot svg"));
     await sp.evaluate(() => { document.querySelectorAll("details.panel").forEach(d => { d.open = true; }); });
@@ -1144,7 +1189,7 @@ const STEPS = [
     assert.ok(f.length >= 2 && new Set(f.map(v => v.toFixed(4))).size >= 2, "activity coefficients are calculated: " + f.join(", "));
     await sp.selectOption("#model", ""); await sp.fill("#ionic", ""); await sp.dispatchEvent("#ionic", "change");
     await sp.click("#make"); await made();
-    await t.page.click(wasAdv ? "#modeAdv" : "#modeNormal");
+    await t.mode(wasAdv);
   }],
   ["unticked reactions are deleted for good; diagram name, no table, saved defaults", async t => {
     await t.menu("File", "Open an example");
@@ -1414,6 +1459,12 @@ const STEPS = [
   }]
 ];
 
+// normal or advanced mode, chosen in the View menu
+async function setMode(page, adv) {
+  await page.click('#menus > div > button:text-is("View")');
+  await page.click(`.menu:not([hidden]) button:has-text("${adv ? "Advanced mode" : "Normal mode"}")`);
+}
+const ON_ADV = JSON.stringify([["Normal mode", "false"], ["Advanced mode", "true"]]), ON_NORMAL = JSON.stringify([["Normal mode", "true"], ["Advanced mode", "false"]]);
 const RUN = ONLY ? STEPS.filter(x => x[0].includes(ONLY)) : STEPS;
 
 async function runBrowser(name, url) {
@@ -1447,6 +1498,7 @@ async function runBrowser(name, url) {
       }
       throw new Error("no diagram tab");
     },
+    mode(adv) { return setMode(page, adv); },
     async menu(top, item) {
       await page.click(`#menus > div > button:text-is("${top}")`);
       if (item) await page.click(`.menu:not([hidden]) button:has-text("${item}")`);

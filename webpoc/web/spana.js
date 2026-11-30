@@ -1146,14 +1146,17 @@
   // ---------------------------------------------------------------- zoom
   // The diagram on the screen can be magnified, to read values off it more
   // exactly: the buttons − and + above it, Ctrl or ⌘ with the mouse wheel (or
-  // a pinch on a trackpad) at the pointer, a drag to move the zoomed diagram,
-  // and a click on the percentage or a double click for the whole diagram.
+  // a pinch on a trackpad) at the pointer, a rectangle dragged over the part
+  // to see, and a click on the percentage or a double click for the whole
+  // diagram. Reading and moving are kept apart: the pointer is a cross that
+  // leaves the point under it free, and a drag moves the zoomed diagram only
+  // while "Pan" is on (or with Shift, the middle button, or a finger).
   // The lines keep their width, and the labels their size, on the screen. The
   // exported files are made from the plot file and always show the whole diagram.
   function applyZoom() {
     const svg = $("plot").querySelector("svg");
     for (const id of ["zoomOut", "zoomPct", "zoomIn"]) $(id).disabled = !svg;
-    if (!svg) { $("zoomPct").textContent = "100 %"; return; }
+    if (!svg) { $("zoomPct").textContent = "100 %"; $("panBtn").disabled = true; return; }
     if (!svg.dataset.base) svg.dataset.base = svg.getAttribute("viewBox");
     // another drawing (other proportions): the whole of it
     if (svg.dataset.base !== zoom.base) { zoom.base = svg.dataset.base; zoom.k = 1; zoom.x = zoom.y = 0; }
@@ -1182,7 +1185,7 @@
       });
     }
     $("zoomPct").textContent = Math.round(zoom.k * 100) + " %";
-    $("zoomOut").disabled = $("zoomPct").disabled = zoom.k === 1;
+    $("zoomOut").disabled = $("zoomPct").disabled = $("panBtn").disabled = zoom.k === 1;
     $("zoomIn").disabled = zoom.k >= ZOOM_MAX;
   }
   // magnified by a factor about a point of the screen (without one: the middle of the part shown)
@@ -1211,17 +1214,54 @@
     zoomBy(Math.exp(-Math.max(-50, Math.min(50, e.deltaY)) * 0.006), e.clientX, e.clientY);
   }, { passive: false });
   $("plot").addEventListener("dblclick", e => { if (zoom.k > 1) { e.preventDefault(); zoomReset(); } });
-  // a drag moves the zoomed diagram
-  let pan = null;
+  // "Pan" is on: a drag moves the zoomed diagram, and the pointer is a hand
+  let panTool = false;
+  function setPan(on) {
+    panTool = !!on;
+    $("panBtn").setAttribute("aria-pressed", panTool ? "true" : "false");
+    $("plot").classList.toggle("pantool", panTool);
+  }
+  $("panBtn").addEventListener("click", () => setPan(!panTool));
+  // the part of the drawing under a rectangle of the screen fills the diagram
+  function zoomTo(x1, y1, x2, y2) {
+    const svg = $("plot").querySelector("svg"), m = svg && svg.getScreenCTM();
+    if (!m || !zoom.base) return;
+    const inv = m.inverse(), a = new DOMPoint(x1, y1).matrixTransform(inv), b = new DOMPoint(x2, y2).matrixTransform(inv);
+    const [bx, by, bw, bh] = zoom.base.split(/[\s,]+/).map(Number);
+    const w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
+    if (!(w > 0 && h > 0)) return;
+    const k = Math.min(bw / w, bh / h, ZOOM_MAX);
+    zoom.k = k;
+    zoom.x = ((a.x + b.x) / 2 - bw / k / 2 - bx) / bw; zoom.y = ((a.y + b.y) / 2 - bh / k / 2 - by) / bh;
+    applyZoom();
+  }
+  // A drag over the diagram. With "Pan" on (or Shift, the middle button, or a
+  // finger) it moves the zoomed diagram; otherwise it marks a rectangle, and
+  // the part inside it is zoomed in on when the button is let go.
+  let pan = null, box = null;
   $("plot").addEventListener("pointerdown", e => {
     const svg = e.target.closest && e.target.closest("svg");
-    if (!svg || zoom.k === 1 || e.button) return;
-    const m = svg.getScreenCTM();
-    if (!m) return;
-    pan = { id: e.pointerId, x: e.clientX, y: e.clientY, zx: zoom.x, zy: zoom.y, a: m.a, d: m.d, moved: false };
+    if (!svg) return;
+    const touch = e.pointerType === "touch";
+    if (zoom.k > 1 && (e.button === 1 || (e.button === 0 && (touch || panTool || e.shiftKey)))) {
+      const m = svg.getScreenCTM();
+      if (!m) return;
+      if (e.button === 1) e.preventDefault();          // (no scrolling with the middle button)
+      pan = { id: e.pointerId, x: e.clientX, y: e.clientY, zx: zoom.x, zy: zoom.y, a: m.a, d: m.d, moved: false };
+    } else if (!touch && e.button === 0 && zoom.k < ZOOM_MAX) box = { id: e.pointerId, x: e.clientX, y: e.clientY, el: null, r: svg.getBoundingClientRect() };
+    else return;
     try { $("plot").setPointerCapture(e.pointerId); } catch (x) {}
   });
   $("plot").addEventListener("pointermove", e => {
+    if (box && e.pointerId === box.id) {
+      // (inside the drawing; shown once the pointer has moved a little, so that a click marks nothing)
+      const x = Math.min(Math.max(e.clientX, box.r.left), box.r.right), y = Math.min(Math.max(e.clientY, box.r.top), box.r.bottom);
+      if (!box.el && Math.abs(x - box.x) + Math.abs(y - box.y) < 6) return;
+      if (!box.el) { box.el = document.createElement("div"); box.el.className = "zoombox"; document.body.appendChild(box.el); }
+      box.x2 = x; box.y2 = y;
+      Object.assign(box.el.style, { left: Math.min(box.x, x) + "px", top: Math.min(box.y, y) + "px", width: Math.abs(x - box.x) + "px", height: Math.abs(y - box.y) + "px" });
+      return;
+    }
     if (!pan || e.pointerId !== pan.id) return;
     const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
     if (!pan.moved && Math.abs(dx) + Math.abs(dy) < 3) return;
@@ -1232,6 +1272,14 @@
   });
   for (const ev of ["pointerup", "pointercancel"]) $("plot").addEventListener(ev, e => {
     if (pan && e.pointerId === pan.id) { pan = null; $("plot").classList.remove("panning"); }
+    if (box && e.pointerId === box.id) {
+      const b = box; box = null;
+      if (b.el) {
+        b.el.remove();
+        // (a rectangle of a few pixels is a slip of the hand, not a part to zoom in on)
+        if (ev === "pointerup" && Math.abs(b.x2 - b.x) >= 8 && Math.abs(b.y2 - b.y) >= 8) zoomTo(b.x, b.y, b.x2, b.y2);
+      }
+    }
   });
   // printed: the whole diagram
   let zoomPrint = null;
