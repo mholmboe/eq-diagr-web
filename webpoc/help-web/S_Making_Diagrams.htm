@@ -179,7 +179,10 @@ logK-files</a>.</p>
 <h4>Making the diagram</h4>
 <p><span class="ui">Plot the diagram</span> writes the settings into the data file, saves it in this browser (as the
 desktop Spana saves the data file before it runs SED or PREDOM), and runs SED or PREDOM. The status line reports the
-number of equilibrium calculations; <span class="ui">Stop</span> interrupts a long calculation. If some points
+number of equilibrium calculations; <span class="ui">Stop</span> interrupts a long calculation. A calculation
+that lasts more than half a second, for example a predominance diagram with many steps, shows its progress in a box
+over the diagram: the part done in per cent, the point (SED) or the column of the diagram (PREDOM) that is being
+calculated, and a <span class="ui">Stop</span> button of its own. If some points
 fail, or nothing is drawn, see <span class="ui">Program messages</span> below the diagram, and
 <a href="SP_Failures.htm">the programs fail?</a></p>
 

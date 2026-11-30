@@ -159,6 +159,51 @@ const STEPS = [
     assert.deepEqual(await sp.$$eval('[data-low="0"], [data-high="0"]', i => i.map(x => x.value)), ["1", "12"]);
     assert.ok(!(await sp.$eval("#make", b => b.disabled)));
   }],
+  ["a calculation that takes a while shows its progress over the diagram, and can be stopped there", async t => {
+    // a predominance diagram with 1000 steps, the most there are: 1001 x 1001 equilibrium calculations
+    const own = fs.readFileSync(path.join(ROOT, "webpoc", "tests", "predom", "in", "Fe_Eh-pH.dat"));
+    const wasAdv = await t.page.evaluate(() => document.documentElement.classList.contains("adv"));
+    await t.mode(true);
+    await t.page.setInputFiles("#openDat", { name: "slow.dat", mimeType: "text/plain", buffer: own });
+    await t.page.waitForFunction(() => document.querySelector("#tabs .tab.active .t").textContent === "slow");
+    const sp = await t.spana();
+    await sp.waitForFunction(() => !document.getElementById("make").disabled);
+    await sp.evaluate(() => { for (const d of document.querySelectorAll("#settings details")) d.open = true; });
+    // (this file has no temperature: the field shows 25, the temperature the programs use, and the summary says so)
+    assert.equal(await sp.inputValue("#temp"), "25");
+    assert.match(await sp.textContent("#sysSummary"), /no temperature in the file \(25 °C is used\)$/);
+    assert.match(await sp.textContent("#tempNote"), /those of the data file \(none given: 25 °C\)/);
+    // a diagram with few steps is made without the box
+    await sp.fill("#nsteps", "20"); await sp.dispatchEvent("#nsteps", "change");
+    await sp.evaluate(() => { window.__boxes = 0; new MutationObserver(() => { if (document.querySelector(".progressbox")) window.__boxes++; }).observe(document.getElementById("plot"), { childList: true }); });
+    await sp.click("#make");
+    await sp.waitForFunction(() => /^Predom: /.test(document.getElementById("status").textContent));
+    assert.equal(await sp.evaluate(() => window.__boxes), 0, "no progress box for a quick diagram");
+    await sp.fill("#nsteps", "1000"); await sp.dispatchEvent("#nsteps", "change");
+    await sp.click("#make");
+    await sp.waitForSelector("#plot .progressbox", { timeout: 30000 }).catch(async e => { throw new Error("no progress box; status: " + await sp.textContent("#status") + "; steps " + await sp.inputValue("#nsteps") + "; make disabled " + await sp.$eval("#make", b => b.disabled) + "; stop hidden " + await sp.$eval("#stop", b => b.hidden)); });
+    const now = () => sp.$eval("#plot .progressbox", b => [b.querySelector("progress").value, b.querySelector("progress").max, b.querySelector("[data-text]").textContent]).catch(() => null);
+    const first = await now();
+    assert.ok(first && first[1] === 1001 && /^Calculating: \d+ % \(column \d+ of 1001\)$/.test(first[2]), `the box tells how far the calculation has come: ${first}`);
+    assert.ok(await sp.$eval("#plot .progressbox", b => { const r = b.getBoundingClientRect(), q = document.getElementById("plot").getBoundingClientRect(); return r.left >= q.left && r.right <= q.right && r.top >= q.top && r.bottom <= q.bottom; }), "inside the diagram box");
+    await sp.waitForFunction(v => { const b = document.querySelector("#plot .progressbox progress"); return !b || b.value > v; }, first[0], { timeout: 60000 });
+    await sp.waitForFunction(() => /^Predom: /.test(document.getElementById("status").textContent) && !document.getElementById("make").disabled, null, { timeout: 180000 });
+    assert.equal(await sp.$(".progressbox"), null, "the box goes when the diagram is made");
+    assert.match(await sp.textContent("#status"), /^Predom: 1\D?002\D?001 equilibrium calculations/);
+    assert.ok(await sp.$$eval("#plot svg path", x => x.length) > 3, "the diagram is drawn");
+    // stopped from the box
+    await sp.fill("#nsteps", "999"); await sp.dispatchEvent("#nsteps", "change");
+    await sp.click("#make");
+    await sp.waitForSelector("#plot .progressbox", { timeout: 30000 }).catch(async e => { throw new Error("no progress box; status: " + await sp.textContent("#status") + "; steps " + await sp.inputValue("#nsteps") + "; make disabled " + await sp.$eval("#make", b => b.disabled) + "; stop hidden " + await sp.$eval("#stop", b => b.hidden)); });
+    await sp.click("#plot .progressbox [data-stop]");
+    await sp.waitForFunction(() => document.getElementById("status").textContent === "Stopped." && !document.querySelector(".progressbox") && !document.getElementById("make").disabled);
+    await t.page.click('#tabs .tab:has(.t:text-is("slow")) .x');
+    // (the tab asks only when the file has changes that are not saved in this browser)
+    const ask = await t.page.waitForSelector('dialog[open] button:text-is("Don\'t save")', { timeout: 1500 }).catch(() => null);
+    if (ask) await ask.click();
+    await t.page.waitForFunction(() => !document.querySelector("dialog[open]") && ![...document.querySelectorAll("#tabs .tab .t")].some(e => e.textContent === "slow"));
+    await t.mode(wasAdv);
+  }],
   ["without a choice in this browser the app starts in advanced mode; a choice is remembered", async t => {
     // (the other steps start in normal mode, chosen before the app is loaded)
     const ctx = await t.page.context().browser().newContext({ viewport: { width: 1360, height: 860 } }), p = await ctx.newPage();

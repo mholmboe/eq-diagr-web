@@ -17,7 +17,11 @@ module.exports = async function (record) {
         if (this.terminated) return;
         if (a === "error") { if (this.onerror) this.onerror({ message: "out of memory" }); }
         else if (a === "messageerror") { if (this.onmessageerror) this.onmessageerror({}); }
-        else if (a !== "hang" && this.onmessage) this.onmessage({ data: { id: msg.id, result: a } });
+        else if (a !== "hang" && this.onmessage) {
+          // (a.progress: messages on how far the calculation has come, before the answer)
+          for (const p of a.progress || []) this.onmessage({ data: { id: msg.id, progress: p } });
+          this.onmessage({ data: { id: msg.id, result: a.progress ? a.result : a } });
+        }
       });
     }
     terminate() { this.terminated = true; }
@@ -101,6 +105,17 @@ module.exports = async function (record) {
       const r4 = await e.list("/");
       return !r1.ok && n === 1 && !r2.ok && !r3.ok && /reload the page/.test(r2.error) && /reload the page/.test(r3.error) && quiet && r4.ok && workers.length === 2 ? ""
         : JSON.stringify([r1, r2, r3, r4, n, workers.length]);
+    });
+    await test("progress of a run: given to onProgress, and the run ends with its answer only", async () => {
+      const e = fresh(), got = [];
+      answer = op => op === "run" ? { progress: [{ done: 0, total: 51 }, { done: 30, total: 51 }], result: { ok: true, log: "done" } }
+        : op === "read" ? { ok: true, files: { "/w/a.plt": "plot" } } : { ok: true };
+      const r = await e.run("sed", ["-d=/w/a.dat"], { files: { "/w/a.dat": "x" }, outputs: ["/w/a.plt"], onProgress: p => got.push(p.done + "/" + p.total) });
+      // without onProgress, and with one that fails, the run is as before
+      const r2 = await e.run("sed", ["-d=/w/a.dat"], { outputs: ["/w/a.plt"] });
+      const r3 = await e.run("sed", ["-d=/w/a.dat"], { outputs: ["/w/a.plt"], onProgress: () => { throw new Error("no"); } });
+      return r.ok && r.log === "done" && r.files["/w/a.plt"] === "plot" && got.join(" ") === "0/51 30/51" && r2.ok && r2.log === "done" && r3.ok && r3.log === "done" ? ""
+        : JSON.stringify([r, got, r2, r3]);
     });
   } finally { globalThis.Worker = realWorker; }
 };

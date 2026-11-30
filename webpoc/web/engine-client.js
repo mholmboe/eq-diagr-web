@@ -39,6 +39,8 @@
       worker.onmessage = e => {
         if (worker !== this.worker) return;                    // (an answer of a worker that was replaced)
         const p = this.pending.get(e.data.id);
+        // (how far a calculation has come: not an answer, the operation goes on)
+        if (e.data.progress) { if (p && p.onProgress) { try { p.onProgress(e.data.progress); } catch (x) {} } return; }
         if (p) { this.pending.delete(e.data.id); p.resolve(e.data.result); }
         this.answered = true;
       };
@@ -60,12 +62,13 @@
       if (this.persistent.size) this._writeMap(this.persistent);
     }
 
-    /** One engine operation (see WebEngine.java); resolves to the engine's answer. */
-    call(op, args) {
+    /** One engine operation (see WebEngine.java); resolves to the engine's answer.
+     * onProgress, if given, is called with {done, total} while SED or Predom calculates. */
+    call(op, args, onProgress) {
       if (this.dead) return Promise.resolve({ ok: false, error: this.dead, log: "", engineFailed: true });
       const id = this.nextId++;
       return new Promise(resolve => {
-        this.pending.set(id, { resolve });
+        this.pending.set(id, { resolve, onProgress });
         try { this.worker.postMessage({ id, op, args: args || {} }); }
         catch (e) { this.pending.delete(id); resolve({ ok: false, error: "The operation could not be sent to the engine: " + (e && e.message || e), log: "" }); }
       });
@@ -119,7 +122,9 @@
     /** Runs a program (ec, sed, predom, plotpdf, plotps, modchemsyst, modreaction)
      * with its command-line arguments. opts.files: input files to write first;
      * opts.outputs / opts.binaryOutputs: files to read afterwards (and to delete
-     * before the run, so that stale results are not returned). */
+     * before the run, so that stale results are not returned). opts.onProgress:
+     * called with {done, total} while SED or Predom calculates (the points of
+     * SED, the steps along the X-axis of Predom), at most about 12 times a second. */
     async run(program, args, opts) {
       opts = opts || {};
       const outs = (opts.outputs || []).concat(opts.binaryOutputs || []);
@@ -132,7 +137,7 @@
         const d = await this.remove(outs);
         if (!d.ok) return Object.assign({}, d, { ok: false, log: d.log || "", files: {}, error: "The earlier results could not be removed in the engine: " + (d.error || "unknown error") });
       }
-      const r = await this.call("run", { program, args });
+      const r = await this.call("run", { program, args }, opts.onProgress);
       r.files = {};
       if (opts.outputs && opts.outputs.length) Object.assign(r.files, await this.readFiles(opts.outputs));
       if (opts.binaryOutputs && opts.binaryOutputs.length) Object.assign(r.files, await this.readFiles(opts.binaryOutputs, { binary: true }));

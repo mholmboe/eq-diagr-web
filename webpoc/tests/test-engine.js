@@ -148,6 +148,20 @@ function csvProblems(ref, cur) {
       { files: { [`${base}.dat`]: read(path.join(T, "predom/in", name + ".dat")) }, outputs: [`${base}.plt`] });
     record("Predom", name, r.ok && r.files[`${base}.plt`] === read(path.join(T, "predom/ref", name + ".plt")));
   }
+  // ---- progress of a calculation (WebEngine.progress, engine-worker.js): the steps done and their number
+  {
+    const [name, ...args] = lines(path.join(T, "predom/cases.txt"))[0].trim().split(/\s+/), base = `/predom/${name}`, got = [];
+    const run = (program, n, onProgress) => engine.run(program, [`-d=${base}.dat`, ...args.filter(a => !a.startsWith("-n=")), `-n=${n}`],
+      { files: { [`${base}.dat`]: read(path.join(T, "predom/in", name + ".dat")) }, outputs: [`${base}.plt`], onProgress });
+    const r = await run("predom", 250, p => got.push(p));
+    const plain = await run("predom", 250);
+    const rising = got.every((p, i) => p.total === 251 && p.done >= 0 && p.done < 251 && (i === 0 || p.done > got[i - 1].done));
+    record("Setup", "Predom tells how far it has come: the columns done, of the number of steps + 1; the diagram is the same without a listener",
+      r.ok && got.length >= 2 && got[0].done === 0 && rising && r.files[`${base}.plt`] === plain.files[`${base}.plt`], JSON.stringify([got.length, got.slice(0, 3), got.slice(-1)]));
+    const sgot = [], sname = lines(path.join(T, "sed/cases.txt"))[0].trim().split(/\s+/)[0];
+    const rs = await engine.run("sed", [`-d=/sed/${sname}.dat`, "-n=80"], { files: { [`/sed/${sname}.dat`]: read(path.join(T, "sed/in", sname + ".dat")) }, outputs: [`/sed/${sname}.plt`], onProgress: p => sgot.push(p) });
+    record("Setup", "SED tells how far it has come: the points done, of the number of steps + 1", rs.ok && sgot.length >= 1 && sgot[0].done === 0 && sgot.every(p => p.total === 81), JSON.stringify(sgot.slice(0, 3)));
+  }
   // ---- database search (databases written once, persistent)
   const dbFiles = {};
   for (const dir of [INSTALL, path.join(INSTALL, "other_databases"), path.join(WEB, "data", "kth")])

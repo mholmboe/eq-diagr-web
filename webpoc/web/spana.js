@@ -45,7 +45,9 @@
   let linked = new Set();
   // the temperature of the data file, and 25 C when the file has none; the
   // value the program last put in the temperature field of the Options
-  const fileTemp = () => model && isFinite(model.temperature) ? +model.temperature : 25;
+  // (a file without a temperature has model.temperature null, which isFinite would take for 0)
+  const hasTemp = () => !!model && typeof model.temperature === "number" && isFinite(model.temperature);
+  const fileTemp = () => hasTemp() ? model.temperature : 25;
   let tempAuto = "";
   // "Hold" is on: the diagram shown is held when the next one is plotted
   let holding = false;
@@ -161,7 +163,7 @@
     const tf = $("temp");
     if (!tf.value.trim() || tf.value === tempAuto) { tf.value = String(fileTemp()); tempAuto = tf.value; }
     tf.placeholder = String(fileTemp());
-    $("tempFile").textContent = isFinite(model.temperature) ? ` (${model.temperature} °C)` : "";
+    $("tempFile").textContent = hasTemp() ? ` (${model.temperature} °C)` : " (none given: 25 °C)";
     syncOptSlides();
     drawSystem(); drawDiagramForm(); drawConcs();
     $("datText").textContent = dat;
@@ -182,7 +184,7 @@
   function drawSystem() {
     const comps = model.components, sp = model.species;
     $("sysSummary").textContent = `${model.na} components, ${model.nx} complexes, ${model.nSolids} solids; ` +
-      `t = ${model.temperature} °C, p = ${model.pressure} bar (from the file)`;
+      (hasTemp() ? `t = ${model.temperature} °C, p = ${typeof model.pressure === "number" ? model.pressure : 1} bar (from the file)` : "no temperature in the file (25 °C is used)");
     // components move up or down within the soluble ones, or within the solid ones (as Spana)
     const nSolub = model.na - model.solidC;
     const canUp = i => i !== 0 && i !== nSolub, canDown = i => i !== nSolub - 1 && i !== model.na - 1;
@@ -530,7 +532,7 @@
     return isProton(n) ? "pH" : isElectron(n) ? (form.Eh ? "Eh" : "pe") : isGas(n) ? "logP" : "";
   };
   const fEh = () => {    // Eh = pe · fEh (volts)
-    const t = parseFloat($("temp").value), T = isFinite(t) ? t : isFinite(model.temperature) ? model.temperature : 25;
+    const t = parseFloat($("temp").value), T = isFinite(t) ? t : fileTemp();
     return Math.LN10 * 8.31446 * (T + 273.15) / 96484.56;
   };
   const round = (x, d) => Number(x.toFixed(d));
@@ -774,7 +776,7 @@
     if (v("nsteps")) a.push(`-n=${v("nsteps")}`);
     // (the temperature of the file is the one the programs use without "-t"; a file without
     // a temperature needs it for the activity coefficients)
-    if (v("temp") && !(isFinite(model.temperature) && parseFloat(v("temp")) === +model.temperature)) a.push(`-t=${v("temp")}`);
+    if (v("temp") && !(hasTemp() && parseFloat(v("temp")) === model.temperature)) a.push(`-t=${v("temp")}`);
     if (v("ionic")) a.push(`-i=${v("ionic")}`);
     if (v("model")) a.push(`-m=${v("model")}`);
     if (v("tol")) a.push(`-tol=${v("tol")}`);
@@ -926,7 +928,8 @@
     const corr = await correctedDat();
     if (corr.fail) { setBusy(false); lastRun = null; drawTcorr(null, corr.fail); status("fail", "The diagram was not made: " + corr.fail); return; }
     if (!(await sitReady())) { setBusy(false); lastRun = null; status("fail", "The coefficients of the SIT model (SIT-coefficients.dta) could not be loaded, so the diagram was not made. Choose another model for the activity coefficients, or try again."); return; }
-    const r = await engine.run(program, [`-d=${base}.dat`, ...args()], { files: { [`${base}.dat`]: corr.dat }, outputs });
+    progress.t0 = performance.now(); progress.program = program;
+    const r = await engine.run(program, [`-d=${base}.dat`, ...args()], { files: { [`${base}.dat`]: corr.dat }, outputs, onProgress: showProgress });
     setBusy(false);
     const ms = Math.round(performance.now() - t0), info = r.info || {};
     lastMs = ms;
@@ -1489,10 +1492,32 @@
   // ---------------------------------------------------------------- helpers and events
   function status(cls, text) { $("status").className = cls; $("status").textContent = text; }
   function showLog(text) { $("log").textContent = text || ""; }
+  // The progress of a calculation. SED tells the number of each point and
+  // Predom of each step along the X-axis (engine-worker.js); once the
+  // calculation has lasted PROGRESS_AFTER ms, a box over the diagram shows how
+  // far it has come, with a Stop button. A diagram made in less time shows
+  // nothing, so that nothing flickers in live mode.
+  const PROGRESS_AFTER = 500;
+  const progress = { t0: 0, program: "", el: null };
+  function showProgress(p) {
+    if (!busy || !(p && p.total > 0) || performance.now() - progress.t0 < PROGRESS_AFTER) return;
+    if (!progress.el) {
+      const el = progress.el = document.createElement("div");
+      el.className = "progressbox"; el.setAttribute("role", "group"); el.setAttribute("aria-label", "Progress of the calculation");
+      el.innerHTML = `<div class="row"><span data-text></span><button type="button" data-stop title="Stop the calculation">Stop</button></div><progress max="1" value="0" aria-label="Progress of the calculation"></progress>`;
+      el.querySelector("[data-stop]").addEventListener("click", () => engine.stop());
+    }
+    const el = progress.el, done = Math.min(Math.max(p.done, 0), p.total);
+    if (!el.isConnected) $("plot").appendChild(el);
+    el.querySelector("progress").max = p.total; el.querySelector("progress").value = done;
+    el.querySelector("[data-text]").textContent = `Calculating: ${Math.floor(100 * done / p.total)} % (${progress.program === "predom" ? "column" : "point"} ${Math.min(done + 1, p.total)} of ${p.total})`;
+  }
+  function hideProgress() { if (progress.el) progress.el.remove(); }
   // quiet (live mode): the Stop button and "Calculating…" appear only when
   // the calculation takes a while
   function setBusy(b, text, quiet) {
     busy = b; updateMake();
+    if (!b) hideProgress();
     clearTimeout(stopTimer);
     if (b && quiet) stopTimer = setTimeout(() => { $("stop").hidden = false; updateMake(); status("", "Calculating…"); }, 400);
     else $("stop").hidden = !b;
@@ -1819,7 +1844,7 @@
   function syncOptSlides() {
     for (const sl of document.querySelectorAll(".optslide")) {
       const v = parseFloat($(sl.dataset.for).value);
-      const none = sl.dataset.for === "temp" ? (model && isFinite(model.temperature) ? model.temperature : 25) : 0;
+      const none = sl.dataset.for === "temp" ? fileTemp() : 0;
       sl.value = isFinite(v) ? Math.min(+sl.max, Math.max(+sl.min, v)) : none;
     }
   }

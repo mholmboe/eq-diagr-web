@@ -62,6 +62,12 @@ module.exports = async function (engine, record) {
     return r.ok && r.rows.length + r.uncorrected.length === m.species.length && r.rows.length > 20 && names.includes("CO2(g)") && names.some(n => /\((cr|s|am)\)$/.test(n)) &&
       r.uncorrected.every(u => u.why === "data") && r.rows.every(x => isFinite(x.shift) && Math.abs(x.shift) < 20) ? "" : JSON.stringify([r.error, r.rows.length, r.uncorrected.length, m.species.length]);
   });
+  await test("a file without a temperature is taken to be at 25 C", async () => {
+    // (the model of such a file has temperature null, which must not be read as 0 C)
+    const r = await TempCorr.shifts(engine, { databases: DB, model: Object.assign({}, phos, { temperature: null }), t: 60 });
+    const r0 = await TempCorr.shifts(engine, { databases: DB, model: phos, t: 60 });
+    return r.ok && r0.ok && r.tRef === 25 && r.rows.length > 0 && JSON.stringify(r.rows) === JSON.stringify(r0.rows) ? "" : JSON.stringify([r.tRef, r.error, r0.tRef]);
+  });
   await test("the whole database: every shift at 60 C is that of the enthalpy and heat capacity of the reaction", async () => {
     // (also the reactions that the search writes with other components through a redox reaction:
     // eq-diagr 0.4.0 lost the heat capacity of the redox reaction there, patches/0004)

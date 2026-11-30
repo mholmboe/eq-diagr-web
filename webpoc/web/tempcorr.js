@@ -102,7 +102,7 @@
   }
 
   async function shifts(engine, opts) {
-    const model = opts.model, t = +opts.t, tRef = isFinite(+opts.tRef) ? +opts.tRef : (isFinite(model.temperature) ? +model.temperature : 25);
+    const model = opts.model, t = +opts.t, tRef = isFinite(+opts.tRef) ? +opts.tRef : (typeof model.temperature === "number" && isFinite(model.temperature) ? model.temperature : 25);
     if (!isFinite(t)) return { ok: false, error: "no temperature" };
     const fileComps = model.components.map(c => c.name.trim());
     const active = model.species.map((x, k) => ({ k, name: bare(x.name), logK: x.logK, a: coeffs(x.a, fileComps), off: x.name.trim().startsWith("*") })).filter(x => !x.off);

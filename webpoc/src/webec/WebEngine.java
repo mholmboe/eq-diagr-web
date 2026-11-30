@@ -59,6 +59,12 @@ public class WebEngine {
   @JSBody(params = {"json"}, script = "globalThis.engineReport(json);")
   static native void report(String json);
 
+  /** How far a calculation has come: SED and Predom (adapters/SedWeb, PredomWeb)
+   * give the number of steps done and their total; the worker passes it on to
+   * the page, which shows a progress bar when the calculation takes a while. */
+  @JSBody(params = {"done", "total"}, script = "if (typeof globalThis.engineProgress === 'function') globalThis.engineProgress(done, total);")
+  public static native void progress(int done, int total);
+
   @JSBody(params = {"msg"}, script = "return typeof globalThis.confirm === 'function' ? globalThis.confirm(msg) : true;")
   static native boolean confirm(String msg);
 

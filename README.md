@@ -83,6 +83,7 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 - **Manual input**: p*K*a or p*K*b values, stepwise or cumulative stability constants, solubility products and standard potentials from a textbook, written as a data file or as a text database.
 - **Diagram tabs** (Spana, SED, Predom): diagram type, axes and concentrations, with pH, pe or Eh entered directly; logarithmic, fraction, solubility, predominance (Pourbaix) and titration diagrams; exchange of components and switching reactions off.
 - **Live mode**: with "Live" ticked the diagram follows every change, and each fixed concentration has a slider.
+- **Progress:** a calculation that lasts more than half a second shows a bar over the diagram with the part done, and a Stop button.
 - **Reading the diagram**: the coordinates at the pointer, and for most SED diagrams the species at that X-value; the diagram can be zoomed up to 3200 % to read a point more exactly.
 - **Diagram style**: font, text size, curve colours, line widths, tick marks, grid and frame; tick steps per diagram.
 - **Output**: one Export menu with SVG, PNG, PDF, EPS, the plot file, the table of results and the data file; printing; and a link that carries the data file, the options of the calculation and the database (see "Sharing with a class").
@@ -133,7 +134,7 @@ The app does not evaluate the equation itself. It searches the eq-diagr database
 node webpoc/tests/test-engine.js
 ```
 
-245 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
+249 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
 
 ```bash
 node webpoc/tests/test-examples.js
@@ -149,7 +150,7 @@ npm install && npm run install-browsers
 npm run test:ui
 ```
 
-46 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
+47 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
 
 ## Documentation
 
