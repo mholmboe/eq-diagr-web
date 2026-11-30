@@ -107,7 +107,7 @@ temperature, which needs a database with enthalpy data such as the eq-diagr data
 with the constants of the data file changed to the temperature above. For each reaction the change of
 log&nbsp;<i>K</i> from the temperature of the file is taken from the eq-diagr database, which has the enthalpy and
 often the heat capacity of the reaction: the van't Hoff equation, with a constant heat capacity where the database
-gives one. The change is added to the constant of the file, so a constant from another database, or one you have
+gives one (see <a href="#TCorrHow">how it is calculated</a>). The change is added to the constant of the file, so a constant from another database, or one you have
 changed, keeps its value at the temperature of the file. While the correction is on, a marked line above the
 settings says so, for how many reactions, and names the reactions that are left as they are: those without
 temperature data in the database, and those the database does not have as that reaction.
@@ -145,6 +145,36 @@ programs. The temperature, the title and the tick steps belong to a diagram and 
 <tr><td><b>Debugging</b></td><td>more output from SED, PREDOM and HaltaFall under <span class="ui">Program
 messages</span>.</td></tr>
 </table>
+
+<h4 id="TCorrHow">How the temperature correction is calculated</h4>
+<p>The <a href="#TCorr">temperature correction</a> takes its values from the database search (the desktop DATABASE)
+and the eq-diagr database, which holds log&nbsp;<i>K</i> at 25&nbsp;&deg;C and, where they are known, the enthalpy
+&Delta;<i>H</i>&deg; and the heat capacity &Delta;<i>C</i><sub>p</sub>&deg; of the reaction. From these the
+search calculates the constant at the absolute temperature <i>T</i> as</p>
+<p style="margin-left:2em">log&nbsp;<i>K</i>(<i>T</i>) = log&nbsp;<i>K</i>(<i>T</i><sub>0</sub>)
++ {&Delta;<i>H</i>&deg; / (<i>R</i>&nbsp;ln&nbsp;10)} &times; {1/<i>T</i><sub>0</sub> &minus; 1/<i>T</i>}
++ {&Delta;<i>C</i><sub>p</sub>&deg; / (<i>R</i>&nbsp;ln&nbsp;10)} &times;
+{<i>T</i><sub>0</sub>/<i>T</i> &minus; 1 + ln(<i>T</i>/<i>T</i><sub>0</sub>)}</p>
+<p>where <i>T</i><sub>0</sub> = 298.15&nbsp;K and <i>R</i> is the gas constant. This is the van't Hoff equation with
+a constant heat capacity of reaction. What is used for a reaction depends on the data that the database has for
+it:</p>
+<table class="opts">
+<tr><td><b>Enthalpy only</b></td><td>the last term is left out, which gives the van't Hoff equation with a constant
+enthalpy. The search uses it up to 100&nbsp;&deg;C.</td></tr>
+<tr><td><b>Enthalpy and heat capacity</b></td><td>the whole expression, up to 300&nbsp;&deg;C.</td></tr>
+<tr><td><b>An analytic expression or a table of log&nbsp;<i>K</i></b></td><td>the expression or the table of the
+database, in place of the equation.</td></tr>
+<tr><td><b>No enthalpy</b></td><td>the reaction is not corrected. It keeps the constant of the data file and is
+named in the marked line above the settings, as is a reaction whose data do not reach the temperature asked
+for.</td></tr>
+</table>
+<p>The app does not evaluate the equation itself. It searches the eq-diagr database twice with the components of
+the data file, at the temperature of the file and at the temperature of the Options, both at the saturation
+pressure of water (at least 1&nbsp;bar), and adds the difference in log&nbsp;<i>K</i> of each reaction to the
+constant of the file. A constant that you have changed, or one that comes from another database, therefore keeps
+its own value at the temperature of the file and gets the change with temperature of the eq-diagr database. For
+the temperature data of the databases, see <a href="DB_logK_file_T.htm">temperature effects in the
+logK-files</a>.</p>
 
 <h4>Making the diagram</h4>
 <p><span class="ui">Plot the diagram</span> writes the settings into the data file, saves it in this browser (as the

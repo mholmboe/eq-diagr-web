@@ -88,13 +88,30 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 - **Output**: one Export menu with SVG, PNG, PDF, EPS, the plot file, the table of results and the data file; printing; and a link that carries the data file, the options of the calculation and the database (see "Sharing with a class").
 - **Colours** of the program: as the computer, light, dark, or "original" after the desktop programs. The borders between the panels can be dragged.
 - **What if:** with Hold on, up to six earlier diagrams stay in the drawing with broken lines, named by what differs; in live mode the concentrations, the log *K* values, the ionic strength and the temperature have sliders.
-- **Temperature correction** (advanced mode): the diagram can be made with the log *K* of the data file changed to another temperature, with the enthalpy and heat capacity data of the eq-diagr database (the van't Hoff equation with a constant heat capacity). A marked line says that the correction is on and names the reactions it could not correct.
+- **Temperature correction** (advanced mode): the diagram can be made with the log *K* of the data file changed to another temperature, with the enthalpy and heat capacity data of the eq-diagr database (the van't Hoff equation with a constant heat capacity). A marked line says that the correction is on and names the reactions it could not correct. See "The temperature correction" below.
 - **pKa or log K:** the constants of the reactions are shown as the accumulated log *K* of the data file or as the stepwise pKa or pKb of each acid, and can be changed in either form.
 - **Phones:** the elements as large buttons, explanations on tap, and the diagram in full screen.
 - **Plot files and images:** a plot file (`.plt`) opens on its own; the diagram is copied to the clipboard as an image; the PNG size is chosen in the diagram style.
 - **Data file as text** (advanced mode): the open data file can be edited in a text box and is read again by the programs, with their error messages.
 - **Database tools** (advanced mode): statistics and checks, conversion, merging, adding data, references, and all database files saved as one session file.
 - **Help**: the help system of the desktop programs with a search field, and with the pages on using the programs rewritten for the browser (`webpoc/help-web/`).
+
+## The temperature correction
+
+A data file holds log *K* for one temperature, that of the database search it was made with, and the temperature in the Options of a diagram changes the activity coefficients and the Eh scale only. With **Temperature correction** ticked (advanced mode), the diagram is made with the constants changed to that temperature. The values come from the database search of eq-diagr (DataBase) and the eq-diagr database, which holds log *K* at 25 °C and, where they are known, the enthalpy Δ*H*° and the heat capacity Δ*C*p° of the reaction. The search calculates the constant at the absolute temperature *T* as
+
+log *K*(*T*) = log *K*(*T*₀) + Δ*H*°/(*R* ln 10) · (1/*T*₀ − 1/*T*) + Δ*C*p°/(*R* ln 10) · (*T*₀/*T* − 1 + ln(*T*/*T*₀))
+
+where *T*₀ = 298.15 K, which is the van't Hoff equation with a constant heat capacity of reaction. What is used for a reaction depends on the data that the database has for it:
+
+| Data of the reaction | What the search uses |
+|---|---|
+| enthalpy only | the equation without its last term (van't Hoff with a constant enthalpy), up to 100 °C |
+| enthalpy and heat capacity | the whole expression, up to 300 °C |
+| an analytic expression or a table of log *K* | that expression or table, in place of the equation |
+| no enthalpy | nothing: the reaction keeps the constant of the data file |
+
+The app does not evaluate the equation itself. It searches the eq-diagr database twice with the components of the data file, at the temperature of the file and at the one of the Options, and adds the difference in log *K* of each reaction to the constant of the file (`webpoc/web/tempcorr.js`). A constant changed by the user, or one from another database, therefore keeps its own value at the temperature of the file and gets the change with temperature of the eq-diagr database. The reactions that could not be corrected (no enthalpy, data that do not reach the temperature, or a reaction that the eq-diagr database does not have) are named in a marked line above the settings, since a diagram with some constants corrected and others not is not consistent. The test suite checks the changes for the whole database against the equation above (`webpoc/tests/tempcorr/tests.js`).
 
 ## Layout of the repository
 
