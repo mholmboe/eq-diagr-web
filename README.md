@@ -82,6 +82,7 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 - **Chemical system tab** (DataBase): choose components in a periodic table, search the database (the KTH course database KD1280 by default; the eq-diagr database and others can be chosen or loaded, also databases in the CHESS format, `.tdb`), leave species out, and make a data file (`.dat`). A click on a species shows its reaction with log *K*, the enthalpy data and the references. Three databases come with the app: the KTH course database (log *K* at 25 °C only), the database of the eq-diagr release (with its literature references and data for other temperatures) and a small sample. The name of each database in the list tells the temperature of its log *K* values and how far its temperature data reach. A database of your own is loaded as a `.db` file with its `.elb` file, or as a text database (`.txt` or `.skv`) with its `.elt` or `.elm` file, and a references file (`References.txt`) shows the literature references.
 - **Manual input**: p*K*a or p*K*b values, stepwise or cumulative stability constants, solubility products and standard potentials from a textbook, written as a data file or as a text database.
 - **Diagram tabs** (Spana, SED, Predom): diagram type, axes and concentrations, with pH, pe or Eh entered directly; logarithmic, fraction, solubility, predominance (Pourbaix) and titration diagrams; exchange of components and switching reactions off.
+- **Curves shown**: under the axes of a diagram of SED, a list of the species (in a solubility diagram: of the components) where the curves not wanted in the diagram are unticked, for example H⁺ and OH⁻ in the diagram of an acid. The calculation and the table of results are those of all species.
 - **Live mode**: with "Live" ticked the diagram follows every change, and each fixed concentration has a slider.
 - **Progress:** a calculation that lasts more than half a second shows a bar over the diagram with the part done, and a Stop button.
 - **Several processor cores:** a predominance diagram with 300 steps or more is calculated by several engines at once, one for each core that the browser tells of and at most eight. The plot file and the program messages are the same as with one engine. With 1000 steps and eight engines the Fe Eh-pH test diagram takes 0.7 s in place of 2.5 s in Chromium, and the Au diagram at 250 °C 1.8 s in place of 11 s.
@@ -124,7 +125,7 @@ The app does not evaluate the equation itself. It searches the eq-diagr database
 | `webpoc/build-web.sh` | rebuilds `engine.js`; needs the eq-diagr sources with the patches in `patches/` and the TeaVM 0.14.1 jars (both git-ignored) |
 | `webpoc/help-web/`, `webpoc/make_help.py` | help pages for the web app, and the script that overlays them on the upstream help |
 | `webpoc/tests/` | engine tests, example tests and the UI test |
-| `patches/` | the changes to upstream eq-diagr: two that separate the calculations from the Swing windows, one that applies a fixed ionic strength again, one for the database search at other temperatures, and one that lets Predom calculate a part of the columns of a diagram |
+| `patches/` | the changes to upstream eq-diagr: two that separate the calculations from the Swing windows, one that applies a fixed ionic strength again, one for the database search at other temperatures, one that lets Predom calculate a part of the columns of a diagram, and one that gives the chemical system of SED to a subclass |
 | `APP_OVERVIEW.md` | a detailed description of the app for a reviewer: architecture, menus, state, tests, known issues |
 | `REVIEW.md` | review feedback: what was done in each batch, deviations and open questions |
 | `eq-diagr-review.md`, `eq-diagr-split-proposal.md` | engineering notes and the proposal for upstream |
@@ -135,7 +136,7 @@ The app does not evaluate the equation itself. It searches the eq-diagr database
 node webpoc/tests/test-engine.js
 ```
 
-257 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
+259 tests of the engine through the worker code in Node: EC and HaltaFall against reference results, SED and Predom plot files against the desktop jars, the database search, the plot converters, data-file edits, the diagram rendering, the conversion of CHESS databases and the manual input.
 
 ```bash
 node webpoc/tests/test-examples.js
@@ -151,7 +152,7 @@ npm install && npm run install-browsers
 npm run test:ui
 ```
 
-48 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
+49 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
 
 ## Documentation
 

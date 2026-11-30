@@ -259,6 +259,91 @@ const STEPS = [
     await t.page.waitForFunction(() => !document.querySelector("dialog[open]") && ![...document.querySelectorAll("#tabs .tab .t")].some(e => e.textContent === "shared"));
     await t.mode(wasAdv);
   }],
+  ["the curves of chosen species are left out of a diagram, with the calculation and the table of all species", async t => {
+    const own = fs.readFileSync(path.join(ROOT, "webpoc", "tests", "sed", "in", "H3PO4_log.dat"));
+    const wasAdv = await t.page.evaluate(() => document.documentElement.classList.contains("adv"));
+    await t.mode(true);
+    await t.page.setInputFiles("#openDat", { name: "curves.dat", mimeType: "text/plain", buffer: own });
+    await t.page.waitForFunction(() => document.querySelector("#tabs .tab.active .t").textContent === "curves");
+    const sp = await t.spana();
+    await sp.waitForFunction(() => !document.getElementById("make").disabled);
+    const made = async () => {
+      await sp.click("#make");
+      await sp.evaluate(() => { document.getElementById("status").textContent = ""; });
+      await sp.waitForFunction(() => /^(SED: |Predom: |The diagram was not made)/.test(document.getElementById("status").textContent) && !document.getElementById("make").disabled, null, { timeout: 60000 });
+      return { status: await sp.textContent("#status"), svg: await sp.$eval("#plot svg", e => e.outerHTML), text: await sp.$eval("#plot svg", e => e.textContent),
+               table: await sp.textContent("#csv"), log: await sp.textContent("#log") };
+    };
+    const list = () => sp.$$eval("#curvesList input", x => x.map(e => (e.checked ? "" : "-") + e.dataset.curve));
+    const tick = (name, on) => sp.$eval(`#curvesList input[data-curve="${name}"]`, (e, on) => { if (e.checked !== on) e.click(); }, on);
+    // all species at first
+    assert.equal(await sp.textContent("#curvesSum"), "all");
+    assert.deepEqual(await list(), ["H+", "PO4 3-", "HPO4 2-", "H2PO4-", "H3PO4", "OH-"]);
+    const all = await made();
+    assert.match(all.status, /^SED: /);
+    assert.match(all.text, /OH/);
+    // without H+ and OH-: a change that dims the diagram, then a diagram without their curves and labels
+    await sp.$eval("#curvesBox", e => { e.open = true; });
+    await tick("H+", false); await tick("OH-", false);
+    assert.equal(await sp.textContent("#curvesSum"), "4 of 6");
+    await sp.waitForFunction(() => !document.getElementById("staleBadge").hidden);
+    const some = await made();
+    assert.match(some.status, /^SED: /);
+    assert.ok(!/OH/.test(some.text) && /PO/.test(some.text), "no label of OH-");
+    assert.ok(some.svg.length < all.svg.length, "fewer curves");
+    const values = t => t.replace(/^.*file written.*$/m, "");
+    assert.equal(values(some.table), values(all.table), "the table has all species");
+    assert.ok(!/hide/.test(some.log), "the programs are not told of an argument they do not know");
+    // the readout at the pointer names the species shown: at pH 13, where OH- is 0.1 mol/kg
+    const box = await sp.$eval("#plot svg", e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+    const fb = await (await sp.frameElement()).boundingBox();
+    await t.page.mouse.move(fb.x + box.x + box.w * 0.88, fb.y + box.y + box.h * 0.4);
+    await wait(150);
+    const at = await sp.textContent("#readout");
+    assert.ok(/At this pH/.test(at) && /PO/.test(at) && !/OH/.test(at), "the readout: " + at);
+    await t.page.mouse.move(fb.x + box.x + 4, fb.y + box.y + 4);
+    // a held diagram is named by the curves it has not
+    await sp.click("#keepBtn");
+    await sp.waitForSelector("#kept .k");
+    await sp.click("#curvesAll");
+    const over = await made();
+    assert.ok(over.svg.includes("stroke-dasharray"), "the held diagram is under the new one");
+    assert.match(await sp.$eval("#kept .k .nm", e => e.textContent), /^without the curves of H\+, OH.$/);
+    await sp.click("#keepBtn");
+    await sp.waitForFunction(() => !document.querySelector("#kept .k"));
+    await tick("H+", false); await tick("OH-", false);
+    // the link to the diagram carries the choice, and brings it back
+    assert.deepEqual((await sp.evaluate(() => EqView.shareData())).options.hide, ["H+", "OH-"]);
+    assert.ok(await sp.evaluate(() => EqView.applyLinkOptions({ hide: ["PO4 3-", 7, "x".repeat(80), "not there"] })));
+    assert.deepEqual(await list(), ["H+", "-PO4 3-", "HPO4 2-", "H2PO4-", "H3PO4", "OH-"]);
+    assert.equal(await sp.textContent("#curvesSum"), "5 of 6");
+    await sp.click("#linkDrop").catch(() => {});
+    // none, and all again: the first diagram
+    await sp.click("#curvesNone");
+    assert.equal(await sp.textContent("#curvesSum"), "none");
+    const none = await made();
+    assert.ok(!/PO/.test(none.text.replace(/\[PO.*?TOT/, "")), "no curve labels");
+    await sp.click("#curvesAll");
+    assert.equal(await sp.textContent("#curvesSum"), "all");
+    assert.equal((await made()).svg, all.svg, "all curves again");
+    // fractions: the species of the component; a predominance diagram has no such list
+    await tick("OH-", false);
+    await sp.selectOption("#ptype", { label: "Fractions" });
+    await sp.selectOption("#compY", { label: "PO4 3-" });
+    assert.deepEqual(await list(), ["PO4 3-", "HPO4 2-", "H2PO4-", "H3PO4"]);
+    assert.equal(await sp.textContent("#curvesSum"), "all");
+    await tick("H3PO4", false);
+    const fr = await made();
+    assert.match(fr.status, /^SED: /);
+    assert.ok(/HPO/.test(fr.text) && !/H3PO4|H₃PO₄/.test(fr.text.replace(/\s/g, "")) , "no label of H3PO4");
+    await sp.selectOption("#ptype", { label: "Predominance area diagram (Predom)" }).catch(() => sp.selectOption("#ptype", "0"));
+    assert.ok(await sp.$eval("#curvesBox", e => getComputedStyle(e).display === "none"), "no list of curves for Predom");
+    await t.page.click('#tabs .tab:has(.t:text-is("curves")) .x');
+    const ask = await t.page.waitForSelector('dialog[open] button:text-is("Don\'t save")', { timeout: 1500 }).catch(() => null);
+    if (ask) await ask.click();
+    await t.page.waitForFunction(() => !document.querySelector("dialog[open]") && ![...document.querySelectorAll("#tabs .tab .t")].some(e => e.textContent === "curves"));
+    await t.mode(wasAdv);
+  }],
   ["without a choice in this browser the app starts in advanced mode; a choice is remembered", async t => {
     // (the other steps start in normal mode, chosen before the app is loaded)
     const ctx = await t.page.context().browser().newContext({ viewport: { width: 1360, height: 860 } }), p = await ctx.newPage();

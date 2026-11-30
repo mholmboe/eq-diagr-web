@@ -21,7 +21,7 @@ The alternative, a rewrite of the calculations in JavaScript, was not pursued, s
 | Part | Origin | Where |
 |---|---|---|
 | HaltaFall, activity coefficients, water properties, data-file reader and writer, plot library | upstream, with one correction: a fixed ionic strength is applied (`patches/0003`, see below) | `LibChemDiagr` (compiled into `webpoc/web/engine.js`) |
-| SED and Predom calculations | upstream, moved out of the window classes (branch `calc-split`); Predom can calculate a part of the columns of a diagram (`patches/0005`, see below) | `SedCalc`, `PredomCalc`; `patches/0001` |
+| SED and Predom calculations | upstream, moved out of the window classes (branch `calc-split`); Predom can calculate a part of the columns of a diagram (`patches/0005`, see below); `SedCalc` has a method that gives the chemical system to a subclass (`patches/0006`), which the browser build uses to leave the curves of chosen species out of a diagram (`adapters/SedWeb.java`, the argument `-hide`) | `SedCalc`, `PredomCalc`; `patches/0001` |
 | Database search | upstream, moved out of the DataBase window, with one correction for other temperatures than 25 °C (`patches/0004`, see below) | `DBSearch`; `patches/0002` |
 | PlotPS, PlotPDF, ModChemSyst, ModReaction, EC, database library | upstream, with the message boxes replaced by text output at build time | `webpoc/patch_*.py` |
 | Bridge between the engine and JavaScript | new, Java, about 2,700 lines | `webpoc/src/`, `webpoc/src-db/`, `webpoc/adapters/` |
@@ -87,9 +87,9 @@ The claim that the browser version calculates as the desktop programs do rests o
 
 | Test | What it compares | Result (2026-11-29) |
 |---|---|---|
-| `node webpoc/tests/test-engine.js` | EC against the reference outputs of upstream, and HaltaFall against PHREEQC and the Fortran EC (test cases of the upstream haltaFall repository); SED and Predom plot files, database searches, plot conversions and data-file changes against files written by the desktop jars; the drawing of labels against the desktop formula routine | 257 of 257 |
+| `node webpoc/tests/test-engine.js` | EC against the reference outputs of upstream, and HaltaFall against PHREEQC and the Fortran EC (test cases of the upstream haltaFall repository); SED and Predom plot files, database searches, plot conversions and data-file changes against files written by the desktop jars; the drawing of labels against the desktop formula routine | 259 of 259 |
 | `node webpoc/tests/test-examples.js` | the plot files of the 17 example files of the release against those of the desktop jars, byte for byte | 17 of 17 |
-| `npm run test:ui` | 48 steps through the app in Chromium, WebKit and Firefox with Playwright, each with an empty profile | 48 of 48 in each |
+| `npm run test:ui` | 49 steps through the app in Chromium, WebKit and Firefox with Playwright, each with an empty profile | 49 of 49 in each |
 
 The engine tests run the worker code in Node (`tests/node-engine.js`), so they need neither a browser nor Java. They include tests of `engine-client.js` alone with a stand-in for the worker (`tests/client/tests.js`): a failed write, a worker that fails, a worker that does not start. The example test uses the desktop jars (`build-cli.sh`) and Java where they are present, and checks that the plots kept in `tests/examples-ref/` are still what the jars make; elsewhere, as in the workflow on GitHub, the kept plots are the reference (`--save` writes them again). Both are fast enough (about 30 s) to run after every change of the engine or of `diagram.js`.
 
@@ -115,7 +115,7 @@ To run the app, serve `webpoc/web/` with any static file server (`python3 webpoc
 
 To rebuild the engine after a change of the bridge or of upstream:
 
-1. Clone eq-diagr into `eq-diagr/` and apply `patches/0001` to `patches/0005` (or check out a branch that has them).
+1. Clone eq-diagr into `eq-diagr/` and apply `patches/0001` to `patches/0006` (or check out a branch that has them).
 2. Put the TeaVM 0.14.1 jars (`teavm-cli` with its dependencies, and the `classlib`, `jso`, `jso-apis`, `jso-impl`, `interop`, `platform`, `core` and `metaprogramming-api` jars) from Maven Central into `webpoc/teavm-lib/`.
 3. Run `webpoc/build-web.sh`. It needs a JDK (11 was used) and Python 3.
 4. Run the engine tests and the example test. A difference in a plot file after an upstream update is either a change of upstream, in which case the reference files in `webpoc/tests/` are regenerated with the desktop jars, or a new difference between TeaVM and the JVM, which needs a remedy of the kind listed above.

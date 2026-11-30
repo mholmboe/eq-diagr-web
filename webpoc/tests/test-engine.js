@@ -93,6 +93,29 @@ function csvProblems(ref, cur) {
     record("SED", name, r.ok && same("plt") && same(tbl), `points ${r.info && r.info.points}`);
   }
   {
+    // -hide (browser build): the curves of the named species are not drawn, with their labels;
+    // the calculation and the table are those of all species
+    const named = (plt, name) => plt.split(/\r?\n/).some(l => l.trimEnd().endsWith(" " + name));
+    const dat = { "/sed/hide.dat": read(path.join(T, "sed/in", "H3PO4_log.dat")) }, out = { files: dat, outputs: ["/sed/hide.plt", "/sed/hide.csv"] };
+    const all = await engine.run("sed", ["-d=/sed/hide.dat", "-n=40", "-tbl"], out);
+    const some = await engine.run("sed", ["-d=/sed/hide.dat", "-n=40", "-tbl", "-hide=H+\tOH-\tnot there"], out);
+    const pa = all.files["/sed/hide.plt"] || "", ps = some.files["/sed/hide.plt"] || "";
+    record("SED", "curves left out (-hide)", all.ok && some.ok && named(pa, "OH-") && named(pa, "H+") && !named(ps, "OH-") && !named(ps, "H+") &&
+           ["PO4 3-", "HPO4 2-", "H2PO4-", "H3PO4"].every(n => named(ps, n)) && some.files["/sed/hide.csv"] != null &&
+           without(some.files["/sed/hide.csv"], /file written/) === without(all.files["/sed/hide.csv"], /file written/) && !/-hide=/.test(some.log),
+           `plot file ${pa.length} -> ${ps.length} characters`);
+    // a solubility diagram has a curve for each component: these are left out by the names of the components
+    const sol = { "/sed/sol.dat": read(path.join(WEB, "data/examples", "08-Solubility calcite.dat")) }, o2 = { files: sol, outputs: ["/sed/sol.plt"] };
+    const s0 = await engine.run("sed", ["-d=/sed/sol.dat", "-n=40"], o2), s1 = await engine.run("sed", ["-d=/sed/sol.dat", "-n=40", "-hide=CO2(g)"], o2);
+    const q0 = s0.files["/sed/sol.plt"] || "", q1 = s1.files["/sed/sol.plt"] || "";
+    // a diagram with one curve (calculated pH) is drawn as without the argument
+    const ti = { "/sed/ti.dat": read(path.join(T, "sed/in", "titration_SED.dat")) }, o3 = { files: ti, outputs: ["/sed/ti.plt"] };
+    const t0 = await engine.run("sed", ["-d=/sed/ti.dat", "-n=40"], o3), t1 = await engine.run("sed", ["-d=/sed/ti.dat", "-n=40", "-hide=H+"], o3);
+    record("SED", "curves left out: solubility by component, one curve as it is", s0.ok && s1.ok && named(q0, "CO2(g)") && named(q0, "CaCO3(cr)") &&
+           !named(q1, "CO2(g)") && named(q1, "CaCO3(cr)") && t0.ok && t1.ok && t1.files["/sed/ti.plt"] === t0.files["/sed/ti.plt"],
+           `solubility plot ${q0.length} -> ${q1.length} characters`);
+  }
+  {
     // debugging output (-dbg, and the HaltaFall level -dbg=N) does not change the diagram
     const dat = { "/sed/dbg.dat": read(path.join(T, "sed/in", "CO3_fract.dat")) };
     const plain = await engine.run("sed", ["-d=/sed/dbg.dat", "-n=10"], { files: dat, outputs: ["/sed/dbg.plt"] });

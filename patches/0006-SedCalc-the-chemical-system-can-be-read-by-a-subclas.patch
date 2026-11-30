@@ -1,0 +1,32 @@
+From e68a7f2a2fb711f5ecc3d26b8f28225b6ae82b3d Mon Sep 17 00:00:00 2001
+From: Michael Holmboe <michael.holmboe@umu.se>
+Date: Mon, 30 Nov 2026 17:37:40 +0100
+Subject: [PATCH] SedCalc: the chemical system can be read by a subclass
+
+A package-private method chem() gives the chemical system and the diagram
+information that SedCalc read from the data file. The browser build uses
+it to leave the curves of chosen species out of the plot (the names of
+the species are needed to shorten Plot.speciesInPlot before drawPlot).
+Nothing else is changed: SED calculates and draws as before.
+---
+ SED/src/simpleEquilibriumDiagrams/SedCalc.java | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/SED/src/simpleEquilibriumDiagrams/SedCalc.java b/SED/src/simpleEquilibriumDiagrams/SedCalc.java
+index fa9ecb4..95ec1b0 100644
+--- a/SED/src/simpleEquilibriumDiagrams/SedCalc.java
++++ b/SED/src/simpleEquilibriumDiagrams/SedCalc.java
+@@ -1499,6 +1499,10 @@ void showMsg(Exception ex) {
+   /** @return true if the last calculations finished without errors */
+   boolean calculationsOK() {return getHaltaInstanceOK && !haltaError;}
+ 
++  /** @return the chemical system and the diagram information of the data file
++   * (null before the file is read): for a subclass that changes what is plotted */
++  Chem chem() {return ch;}
++
+   /** @return the number of points where HaltaFall failed in the last calculations */
+   public int failedPoints() {return nbrHaltaErrors;}
+ 
+-- 
+2.50.0
+

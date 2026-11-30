@@ -60,6 +60,10 @@
   #specTable tr.slide input[type=range] { max-width: 210px; }
   /* the table of components is as wide as its contents, not as the panel */
   #compTable { width: auto; max-width: 100%; }
+  .curves { margin-top: 8px; }
+  .curves > summary { cursor: pointer; font-size: var(--text-base); color: var(--fg); }
+  .curves-list { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 6px; max-height: 11em; overflow: auto; }
+  .curves-list .check { white-space: nowrap; }
   #compTable td.exch select { min-width: 12em; max-width: 18em; }
   /* one or two characters: the comment marks of the table of results */
   #tblCs, #tblCe { max-width: 6em; }
@@ -281,6 +285,15 @@
         <!-- the range of the Y-axis: shown in the Y-axis row of the table of concentrations (spana.js drawConcs) -->
         <div id="yHolder" hidden><input id="yLow" type="number" step="any" aria-label="Y-axis, from" title="Y-axis, from"><input id="yHigh" type="number" step="any" aria-label="Y-axis, to" title="Y-axis, to"></div>
         <label class="check" id="ehBox" style="margin-top:8px"><input id="eh" type="checkbox"> show Eh instead of pe</label>
+        <!-- which curves a diagram of SED shows (spana.js drawCurves); the calculation is the same -->
+        <details id="curvesBox" class="curves">
+          <summary title="Untick a species to leave its curve out of the diagram. The calculation, and the table of results, are those of all species.">Curves shown: <span id="curvesSum">all</span></summary>
+          <div class="row tight" style="margin-top:4px">
+            <button type="button" id="curvesAll">Show all</button>
+            <button type="button" id="curvesNone">Show none</button>
+          </div>
+          <div id="curvesList" class="curves-list"></div>
+        </details>
         <div class="adv-only"><label for="title">Title</label>
         <input id="title" class="txt" type="text"></div>
         <div class="adv-only"><label for="diagName" title="The name of the exported files (SVG, PNG, PDF, table); empty: the name of the data file">Diagram name</label>

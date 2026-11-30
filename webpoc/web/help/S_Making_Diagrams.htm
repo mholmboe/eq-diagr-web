@@ -133,6 +133,18 @@ units; empty for the program's choice. Changes the drawing only, see
 <a href="S_Diagram_Window.htm#Ticks">the diagram</a>.</td></tr>
 <tr><td><b>Fraction threshold</b></td><td>SED: the smallest fraction for which a curve is drawn (default 0.03).
 Lower it to show minor species.</td></tr>
+<tr id="Curves"><td><b>Curves shown</b> (in the Diagram section)</td><td>SED draws a curve for every species of the
+system, and in a solubility diagram for every component. Open <span class="ui">Curves shown</span> under the axes
+and untick the species you do not want in the diagram: H<sup>+</sup> and OH<sup>&minus;</sup> in the diagram of an
+acid, for example, or the ligand in the solubility diagram of a metal sulfide. Their curves and labels are left
+out; <span class="ui">Show all</span> and <span class="ui">Show none</span> tick or untick the whole list, and the
+heading tells how many are shown (&quot;4 of 6&quot;). In a fraction diagram the list has the species of the chosen
+component only. The calculation is not changed: it is that of the whole system, the table of results has all
+species, and the other curves are where they were. This is the difference to unticking a reaction in the
+<a href="S_Modify_Chem_System.htm">chemical system</a>, which takes the species out of the calculation. The choice
+holds for the file of the tab and goes with a <a href="S_Interacting_w_Windows.htm#Class">link to the diagram</a>;
+it is not written to the data file. A predominance diagram has no such list, and the desktop programs do not have
+this option.</td></tr>
 <tr><td><b>aqueous species only</b>, <b>neutral pH line</b></td><td>PREDOM: leave out the solids (to show the
 aqueous speciation below them), and draw the line of neutral pH.</td></tr>
 <tr><td><b>Table of results</b></td><td>SED writes the values of the curves as a table; here you choose its name

@@ -5672,10 +5672,10 @@ var main;
     };
     function lkh_HaltaFall$TooManyIterationsException() {
         jl_Exception.call(this);
-        this.$this$039 = null;
+        this.$this$040 = null;
     }
     let lkh_HaltaFall$TooManyIterationsException__init_0 = (var$0, var$1) => {
-        var$0.$this$039 = var$1;
+        var$0.$this$040 = var$1;
         jl_Exception__init_1(var$0);
     },
     lkh_HaltaFall$TooManyIterationsException__init_ = var_0 => {
@@ -11612,6 +11612,9 @@ var main;
         }
         return $m;
     },
+    ju_HashMap_isEmpty = $this => {
+        return $this.$elementCount ? 0 : 1;
+    },
     ju_HashMap_keySet = $this => {
         if ($this.$cachedKeySet === null)
             $this.$cachedKeySet = ju_HashMap$1__init_0($this);
@@ -13195,10 +13198,10 @@ var main;
     };
     function jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart$1() {
         jur_AbstractCharClass.call(this);
-        this.$this$021 = null;
+        this.$this$022 = null;
     }
     let jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart$1__init_ = ($this, $this$0) => {
-        $this.$this$021 = $this$0;
+        $this.$this$022 = $this$0;
         jur_AbstractCharClass__init_($this);
     },
     jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart$1__init_0 = var_0 => {
@@ -20015,10 +20018,10 @@ var main;
     };
     function jur_AbstractCharClass$LazyJavaJavaIdentifierPart$1() {
         jur_AbstractCharClass.call(this);
-        this.$this$020 = null;
+        this.$this$021 = null;
     }
     let jur_AbstractCharClass$LazyJavaJavaIdentifierPart$1__init_ = ($this, $this$0) => {
-        $this.$this$020 = $this$0;
+        $this.$this$021 = $this$0;
         jur_AbstractCharClass__init_($this);
     },
     jur_AbstractCharClass$LazyJavaJavaIdentifierPart$1__init_0 = var_0 => {
@@ -20109,11 +20112,11 @@ var main;
         a.$jWater = 0;
         a.$chemConcs = null;
         a.$namn = null;
-        a.$this$054 = null;
+        a.$this$055 = null;
     }
     let lkc_Chem$ChemSystem__init_ = (var$0, var$1, var$2, var$3, var$4, var$5) => {
         let var$6;
-        var$0.$this$054 = var$1;
+        var$0.$this$055 = var$1;
         jl_Object__init_(var$0);
         var$0.$solidC = 0;
         var$0.$jWater = (-1);
@@ -23997,10 +24000,10 @@ var main;
     };
     function jur_AbstractCharClass$LazyJavaJavaIdentifierStart$1() {
         jur_AbstractCharClass.call(this);
-        this.$this$030 = null;
+        this.$this$031 = null;
     }
     let jur_AbstractCharClass$LazyJavaJavaIdentifierStart$1__init_ = ($this, $this$0) => {
-        $this.$this$030 = $this$0;
+        $this.$this$031 = $this$0;
         jur_AbstractCharClass__init_($this);
     },
     jur_AbstractCharClass$LazyJavaJavaIdentifierStart$1__init_0 = var_0 => {
@@ -24700,10 +24703,10 @@ var main;
     function jur_CharClass$1() {
         let a = this; jur_AbstractCharClass.call(a);
         a.$val$cc3 = null;
-        a.$this$050 = null;
+        a.$this$051 = null;
     }
     let jur_CharClass$1__init_ = ($this, $this$0, var$2) => {
-        $this.$this$050 = $this$0;
+        $this.$this$051 = $this$0;
         $this.$val$cc3 = var$2;
         jur_AbstractCharClass__init_($this);
     },
@@ -24757,10 +24760,10 @@ var main;
         let a = this; jur_AbstractCharClass.call(a);
         a.$val$clazz4 = null;
         a.$val$curAlt6 = 0;
-        a.$this$013 = null;
+        a.$this$014 = null;
     }
     let jur_CharClass$8__init_ = ($this, $this$0, var$2, var$3) => {
-        $this.$this$013 = $this$0;
+        $this.$this$014 = $this$0;
         $this.$val$clazz4 = var$2;
         $this.$val$curAlt6 = var$3;
         jur_AbstractCharClass__init_($this);
@@ -24771,17 +24774,17 @@ var main;
         return var_3;
     },
     jur_CharClass$8_contains = ($this, $ch) => {
-        return !$this.$val$clazz4.$contains0($ch) && !($this.$val$curAlt6 ^ $this.$this$013.$bits.$get5($ch)) ? 1 : 0;
+        return !$this.$val$clazz4.$contains0($ch) && !($this.$val$curAlt6 ^ $this.$this$014.$bits.$get5($ch)) ? 1 : 0;
     };
     function jur_CharClass$5() {
         let a = this; jur_AbstractCharClass.call(a);
         a.$val$curAlt10 = 0;
         a.$val$nb0 = null;
         a.$val$cc = null;
-        a.$this$042 = null;
+        a.$this$043 = null;
     }
     let jur_CharClass$5__init_ = ($this, $this$0, var$2, var$3, var$4) => {
-        $this.$this$042 = $this$0;
+        $this.$this$043 = $this$0;
         $this.$val$curAlt10 = var$2;
         $this.$val$nb0 = var$3;
         $this.$val$cc = var$4;
@@ -24798,10 +24801,10 @@ var main;
     function jur_CharClass$6() {
         let a = this; jur_AbstractCharClass.call(a);
         a.$val$clazz9 = null;
-        a.$this$043 = null;
+        a.$this$044 = null;
     }
     let jur_CharClass$6__init_ = ($this, $this$0, var$2) => {
-        $this.$this$043 = $this$0;
+        $this.$this$044 = $this$0;
         $this.$val$clazz9 = var$2;
         jur_AbstractCharClass__init_($this);
     },
@@ -25508,10 +25511,10 @@ var main;
         let a = this; jur_AbstractCharClass.call(a);
         a.$val$clazz3 = null;
         a.$val$curAlt4 = 0;
-        a.$this$015 = null;
+        a.$this$016 = null;
     }
     let jur_CharClass$9__init_ = ($this, $this$0, var$2, var$3) => {
-        $this.$this$015 = $this$0;
+        $this.$this$016 = $this$0;
         $this.$val$clazz3 = var$2;
         $this.$val$curAlt4 = var$3;
         jur_AbstractCharClass__init_($this);
@@ -25522,7 +25525,7 @@ var main;
         return var_3;
     },
     jur_CharClass$9_contains = ($this, $ch) => {
-        return !$this.$val$clazz3.$contains0($ch) && !($this.$val$curAlt4 ^ $this.$this$015.$bits.$get5($ch)) ? 0 : 1;
+        return !$this.$val$clazz3.$contains0($ch) && !($this.$val$curAlt4 ^ $this.$this$016.$bits.$get5($ch)) ? 0 : 1;
     },
     ju_Collections$4 = $rt_classWithoutFields(),
     ju_Collections$4__init_ = $this => {
@@ -26373,10 +26376,10 @@ var main;
     };
     function lkr_ReadDataLib$ReadDataLibException() {
         jl_Exception.call(this);
-        this.$this$032 = null;
+        this.$this$033 = null;
     }
     let lkr_ReadDataLib$ReadDataLibException__init_ = (var$0, var$1, var$2) => {
-        var$0.$this$032 = var$1;
+        var$0.$this$033 = var$1;
         jl_Exception__init_(var$0, var$2);
     },
     lkr_ReadDataLib$ReadDataLibException__init_0 = (var_0, var_1) => {
@@ -26445,10 +26448,10 @@ var main;
     };
     function jur_AbstractCharClass$LazyJavaTitleCase$1() {
         jur_AbstractCharClass.call(this);
-        this.$this$055 = null;
+        this.$this$056 = null;
     }
     let jur_AbstractCharClass$LazyJavaTitleCase$1__init_ = ($this, $this$0) => {
-        $this.$this$055 = $this$0;
+        $this.$this$056 = $this$0;
         jur_AbstractCharClass__init_($this);
     },
     jur_AbstractCharClass$LazyJavaTitleCase$1__init_0 = var_0 => {
@@ -28629,10 +28632,10 @@ var main;
     };
     function jur_AbstractCharClass$LazyJavaMirrored$1() {
         jur_AbstractCharClass.call(this);
-        this.$this$026 = null;
+        this.$this$027 = null;
     }
     let jur_AbstractCharClass$LazyJavaMirrored$1__init_ = ($this, $this$0) => {
-        $this.$this$026 = $this$0;
+        $this.$this$027 = $this$0;
         jur_AbstractCharClass__init_($this);
     },
     jur_AbstractCharClass$LazyJavaMirrored$1__init_0 = var_0 => {
@@ -28741,10 +28744,10 @@ var main;
     };
     function jur_AbstractCharClass$LazyJavaISOControl$1() {
         jur_AbstractCharClass.call(this);
-        this.$this$028 = null;
+        this.$this$029 = null;
     }
     let jur_AbstractCharClass$LazyJavaISOControl$1__init_ = ($this, $this$0) => {
-        $this.$this$028 = $this$0;
+        $this.$this$029 = $this$0;
         jur_AbstractCharClass__init_($this);
     },
     jur_AbstractCharClass$LazyJavaISOControl$1__init_0 = var_0 => {
@@ -35183,10 +35186,10 @@ var main;
     };
     function jur_AbstractCharClass$LazyJavaDigit$1() {
         jur_AbstractCharClass.call(this);
-        this.$this$053 = null;
+        this.$this$054 = null;
     }
     let jur_AbstractCharClass$LazyJavaDigit$1__init_ = ($this, $this$0) => {
-        $this.$this$053 = $this$0;
+        $this.$this$054 = $this$0;
         jur_AbstractCharClass__init_($this);
     },
     jur_AbstractCharClass$LazyJavaDigit$1__init_0 = var_0 => {
@@ -35506,10 +35509,10 @@ var main;
     };
     function jur_AbstractCharClass$LazyJavaSpaceChar$1() {
         jur_AbstractCharClass.call(this);
-        this.$this$027 = null;
+        this.$this$028 = null;
     }
     let jur_AbstractCharClass$LazyJavaSpaceChar$1__init_ = ($this, $this$0) => {
-        $this.$this$027 = $this$0;
+        $this.$this$028 = $this$0;
         jur_AbstractCharClass__init_($this);
     },
     jur_AbstractCharClass$LazyJavaSpaceChar$1__init_0 = var_0 => {
@@ -38256,10 +38259,10 @@ var main;
     };
     function lkr_ReadDataLib$DataFileException() {
         lkr_ReadDataLib$ReadDataLibException.call(this);
-        this.$this$023 = null;
+        this.$this$024 = null;
     }
     let lkr_ReadDataLib$DataFileException__init_0 = (var$0, var$1, var$2) => {
-        var$0.$this$023 = var$1;
+        var$0.$this$024 = var$1;
         lkr_ReadDataLib$ReadDataLibException__init_(var$0, var$1, var$2);
     },
     lkr_ReadDataLib$DataFileException__init_ = (var_0, var_1) => {
@@ -39606,10 +39609,10 @@ var main;
     };
     function jur_AbstractCharClass$LazyJavaWhitespace$1() {
         jur_AbstractCharClass.call(this);
-        this.$this$045 = null;
+        this.$this$046 = null;
     }
     let jur_AbstractCharClass$LazyJavaWhitespace$1__init_ = ($this, $this$0) => {
-        $this.$this$045 = $this$0;
+        $this.$this$046 = $this$0;
         jur_AbstractCharClass__init_($this);
     },
     jur_AbstractCharClass$LazyJavaWhitespace$1__init_0 = var_0 => {
@@ -39657,10 +39660,10 @@ var main;
     };
     function lkr_ReadDataLib$DataEofException() {
         lkr_ReadDataLib$ReadDataLibException.call(this);
-        this.$this$048 = null;
+        this.$this$049 = null;
     }
     let lkr_ReadDataLib$DataEofException__init_ = (var$0, var$1, var$2) => {
-        var$0.$this$048 = var$1;
+        var$0.$this$049 = var$1;
         lkr_ReadDataLib$ReadDataLibException__init_(var$0, var$1, var$2);
     },
     lkr_ReadDataLib$DataEofException__init_2 = (var_0, var_1) => {
@@ -41211,11 +41214,11 @@ var main;
         a.$hur = null;
         a.$cLow = null;
         a.$cHigh = null;
-        a.$this$018 = null;
+        a.$this$019 = null;
     }
     let lkc_Chem$DiagrConcs__init_ = (var$0, var$1, var$2) => {
         let var$3;
-        var$0.$this$018 = var$1;
+        var$0.$this$019 = var$1;
         jl_Object__init_(var$0);
         if (var$2 < 0)
             $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((jl_StringBuilder__init_()).$append1($rt_s(2517))).$append2(var$2)).$append1($rt_s(2518))).$toString()));
@@ -41237,7 +41240,7 @@ var main;
     },
     lkc_Chem$DiagrConcs_toString = var$0 => {
         let var$1, var$2, var$3, var$4, var$5;
-        var$1 = var$0.$this$018.$chemSystem.$Na;
+        var$1 = var$0.$this$019.$chemSystem.$Na;
         var$2 = $rt_s(2519);
         var$3 = $rt_createArray(jl_String, 6).data;
         var$3[0] = $rt_s(2520);
@@ -42034,10 +42037,10 @@ var main;
         let a = this; jur_AbstractCharClass.call(a);
         a.$val$lHS0 = null;
         a.$val$thisClass = null;
-        a.$this$031 = null;
+        a.$this$032 = null;
     }
     let jur_AbstractCharClass$2__init_ = ($this, $this$0, var$2, var$3) => {
-        $this.$this$031 = $this$0;
+        $this.$this$032 = $this$0;
         $this.$val$lHS0 = var$2;
         $this.$val$thisClass = var$3;
         jur_AbstractCharClass__init_($this);
@@ -42857,10 +42860,10 @@ var main;
     function jur_CharClass$18() {
         let a = this; jur_AbstractCharClass.call(a);
         a.$val$bs = null;
-        a.$this$038 = null;
+        a.$this$039 = null;
     }
     let jur_CharClass$18__init_ = ($this, $this$0, var$2) => {
-        $this.$this$038 = $this$0;
+        $this.$this$039 = $this$0;
         $this.$val$bs = var$2;
         jur_AbstractCharClass__init_($this);
     },
@@ -42984,10 +42987,10 @@ var main;
     function jur_CharClass$13() {
         let a = this; jur_AbstractCharClass.call(a);
         a.$val$clazz6 = null;
-        a.$this$025 = null;
+        a.$this$026 = null;
     }
     let jur_CharClass$13__init_ = ($this, $this$0, var$2) => {
-        $this.$this$025 = $this$0;
+        $this.$this$026 = $this$0;
         $this.$val$clazz6 = var$2;
         jur_AbstractCharClass__init_($this);
     },
@@ -43022,10 +43025,10 @@ var main;
         a.$val$curAlt3 = 0;
         a.$val$nb4 = null;
         a.$val$clazz5 = null;
-        a.$this$022 = null;
+        a.$this$023 = null;
     }
     let jur_CharClass$11__init_ = ($this, $this$0, var$2, var$3, var$4) => {
-        $this.$this$022 = $this$0;
+        $this.$this$023 = $this$0;
         $this.$val$curAlt3 = var$2;
         $this.$val$nb4 = var$3;
         $this.$val$clazz5 = var$4;
@@ -44704,6 +44707,9 @@ var main;
     s_SedCalc_calculationsOK = var$0 => {
         return var$0.$getHaltaInstanceOK0 && !var$0.$haltaError0 ? 1 : 0;
     },
+    s_SedCalc_chem = var$0 => {
+        return var$0.$ch0;
+    },
     s_SedCalc_failedPoints = var$0 => {
         return var$0.$nbrHaltaErrors;
     },
@@ -44958,10 +44964,10 @@ var main;
         a.$val$curAlt9 = 0;
         a.$val$nb = null;
         a.$val$clazz = null;
-        a.$this$024 = null;
+        a.$this$025 = null;
     }
     let jur_CharClass$10__init_ = ($this, $this$0, var$2, var$3, var$4) => {
-        $this.$this$024 = $this$0;
+        $this.$this$025 = $this$0;
         $this.$val$curAlt9 = var$2;
         $this.$val$nb = var$3;
         $this.$val$clazz = var$4;
@@ -44980,10 +44986,10 @@ var main;
         a.$val$curAlt8 = 0;
         a.$val$nb2 = null;
         a.$val$clazz2 = null;
-        a.$this$041 = null;
+        a.$this$042 = null;
     }
     let jur_CharClass$17__init_ = ($this, $this$0, var$2, var$3, var$4) => {
-        $this.$this$041 = $this$0;
+        $this.$this$042 = $this$0;
         $this.$val$curAlt8 = var$2;
         $this.$val$nb2 = var$3;
         $this.$val$clazz2 = var$4;
@@ -45042,10 +45048,10 @@ var main;
         a.$val$curAlt7 = 0;
         a.$val$nb1 = null;
         a.$val$clazz8 = null;
-        a.$this$044 = null;
+        a.$this$045 = null;
     }
     let jur_CharClass$16__init_ = ($this, $this$0, var$2, var$3, var$4) => {
-        $this.$this$044 = $this$0;
+        $this.$this$045 = $this$0;
         $this.$val$curAlt7 = var$2;
         $this.$val$nb1 = var$3;
         $this.$val$clazz8 = var$4;
@@ -45063,10 +45069,10 @@ var main;
         let a = this; jur_AbstractCharClass.call(a);
         a.$val$clazz10 = null;
         a.$val$curAlt2 = 0;
-        a.$this$019 = null;
+        a.$this$020 = null;
     }
     let jur_CharClass$15__init_ = ($this, $this$0, var$2, var$3) => {
-        $this.$this$019 = $this$0;
+        $this.$this$020 = $this$0;
         $this.$val$clazz10 = var$2;
         $this.$val$curAlt2 = var$3;
         jur_AbstractCharClass__init_($this);
@@ -45077,14 +45083,14 @@ var main;
         return var_3;
     },
     jur_CharClass$15_contains = ($this, $ch) => {
-        return $this.$val$clazz10.$contains0($ch) && $this.$val$curAlt2 ^ $this.$this$019.$bits.$get5($ch) ? 1 : 0;
+        return $this.$val$clazz10.$contains0($ch) && $this.$val$curAlt2 ^ $this.$this$020.$bits.$get5($ch) ? 1 : 0;
     };
     function jur_AbstractCharClass$LazyJavaDefined$1() {
         jur_AbstractCharClass.call(this);
-        this.$this$034 = null;
+        this.$this$035 = null;
     }
     let jur_AbstractCharClass$LazyJavaDefined$1__init_ = ($this, $this$0) => {
-        $this.$this$034 = $this$0;
+        $this.$this$035 = $this$0;
         jur_AbstractCharClass__init_($this);
     },
     jur_AbstractCharClass$LazyJavaDefined$1__init_0 = var_0 => {
@@ -45100,10 +45106,10 @@ var main;
         let a = this; jur_AbstractCharClass.call(a);
         a.$val$clazz7 = null;
         a.$val$curAlt5 = 0;
-        a.$this$014 = null;
+        a.$this$015 = null;
     }
     let jur_CharClass$14__init_ = ($this, $this$0, var$2, var$3) => {
-        $this.$this$014 = $this$0;
+        $this.$this$015 = $this$0;
         $this.$val$clazz7 = var$2;
         $this.$val$curAlt5 = var$3;
         jur_AbstractCharClass__init_($this);
@@ -45114,7 +45120,7 @@ var main;
         return var_3;
     },
     jur_CharClass$14_contains = ($this, $ch) => {
-        return $this.$val$clazz7.$contains0($ch) && $this.$val$curAlt5 ^ $this.$this$014.$bits.$get5($ch) ? 0 : 1;
+        return $this.$val$clazz7.$contains0($ch) && $this.$val$curAlt5 ^ $this.$this$015.$bits.$get5($ch) ? 0 : 1;
     },
     jl_StringBuilder = $rt_classWithoutFields(jl_AbstractStringBuilder),
     jl_StringBuilder__init_2 = ($this, $capacity) => {
@@ -45556,10 +45562,10 @@ var main;
     };
     function ju_Hashtable$3() {
         ju_AbstractSet.call(this);
-        this.$this$017 = null;
+        this.$this$018 = null;
     }
     let ju_Hashtable$3__init_ = ($this, $this$0) => {
-        $this.$this$017 = $this$0;
+        $this.$this$018 = $this$0;
         ju_AbstractSet__init_($this);
     },
     ju_Hashtable$3__init_0 = var_0 => {
@@ -45568,7 +45574,7 @@ var main;
         return var_1;
     },
     ju_Hashtable$3_iterator = $this => {
-        return ju_Hashtable$HashIterator__init_0($this.$this$017, ju_Hashtable$3$iterator$lambda$_5_0__init_0());
+        return ju_Hashtable$HashIterator__init_0($this.$this$018, ju_Hashtable$3$iterator$lambda$_5_0__init_0());
     },
     ju_Hashtable$3_lambda$iterator$0 = $entry => {
         return $entry;
@@ -45869,11 +45875,11 @@ var main;
     function lkh_Factor$SITeps() {
         let a = this; jl_Object.call(a);
         a.$eps00 = null;
-        a.$this$052 = null;
+        a.$this$053 = null;
     }
     let lkh_Factor$SITeps__init_0 = (var$0, var$1, var$2) => {
         let var$3, var$4;
-        var$0.$this$052 = var$1;
+        var$0.$this$053 = var$1;
         jl_Object__init_(var$0);
         if (var$2 <= 0)
             $rt_throw(lkh_Factor$SITdataException__init_0(((((jl_StringBuilder__init_()).$append1($rt_s(2579))).$append2(var$2)).$append1($rt_s(2580))).$toString()));
@@ -50527,10 +50533,10 @@ var main;
     };
     function jur_AbstractCharClass$LazyJavaUpperCase$1() {
         jur_AbstractCharClass.call(this);
-        this.$this$051 = null;
+        this.$this$052 = null;
     }
     let jur_AbstractCharClass$LazyJavaUpperCase$1__init_ = ($this, $this$0) => {
-        $this.$this$051 = $this$0;
+        $this.$this$052 = $this$0;
         jur_AbstractCharClass__init_($this);
     },
     jur_AbstractCharClass$LazyJavaUpperCase$1__init_0 = var_0 => {
@@ -51569,10 +51575,10 @@ var main;
     };
     function jur_AbstractCharClass$LazyJavaIdentifierIgnorable$1() {
         jur_AbstractCharClass.call(this);
-        this.$this$036 = null;
+        this.$this$037 = null;
     }
     let jur_AbstractCharClass$LazyJavaIdentifierIgnorable$1__init_ = ($this, $this$0) => {
-        $this.$this$036 = $this$0;
+        $this.$this$037 = $this$0;
         jur_AbstractCharClass__init_($this);
     },
     jur_AbstractCharClass$LazyJavaIdentifierIgnorable$1__init_0 = var_0 => {
@@ -51612,10 +51618,10 @@ var main;
     };
     function jur_AbstractCharClass$LazyJavaLetter$1() {
         jur_AbstractCharClass.call(this);
-        this.$this$033 = null;
+        this.$this$034 = null;
     }
     let jur_AbstractCharClass$LazyJavaLetter$1__init_ = ($this, $this$0) => {
-        $this.$this$033 = $this$0;
+        $this.$this$034 = $this$0;
         jur_AbstractCharClass__init_($this);
     },
     jur_AbstractCharClass$LazyJavaLetter$1__init_0 = var_0 => {
@@ -54694,6 +54700,9 @@ var main;
     ju_HashSet_contains = ($this, $object) => {
         return $this.$backingMap.$containsKey($object);
     },
+    ju_HashSet_isEmpty = $this => {
+        return $this.$backingMap.$isEmpty();
+    },
     ju_HashSet_iterator = $this => {
         return ($this.$backingMap.$keySet()).$iterator();
     },
@@ -54702,10 +54711,10 @@ var main;
     };
     function s_SedWeb$1() {
         s_SedCalc.call(this);
-        this.$this$056 = null;
+        this.$this$012 = null;
     }
     let s_SedWeb$1__init_ = (var$0, var$1, var$2, var$3, var$4) => {
-        var$0.$this$056 = var$1;
+        var$0.$this$012 = var$1;
         s_SedCalc__init_(var$0, var$2, var$3, var$4);
     },
     s_SedWeb$1__init_0 = (var_0, var_1, var_2, var_3) => {
@@ -54717,6 +54726,34 @@ var main;
         if (var$1 === null)
             var$1 = s_SedWeb$1$1__init_0(var$0);
         return s_SedCalc_calculate(var$0, var$1);
+    },
+    s_SedWeb$1_finishCalculations = var$0 => {
+        let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9;
+        var$1 = var$0.$chem();
+        var$2 = var$1 === null ? 0 : var$1.$diag0.$plotType;
+        if (!(s_SedWeb_access$000(var$0.$this$012)).$isEmpty() && var$0.$calculationsOK() && var$1 !== null) {
+            s_Plot_$callClinit();
+            if (s_Plot_speciesInPlot !== null && var$2 != 5 && var$2 != 6 && var$2 != 8) {
+                var$3 = var$1.$chemSystem.$namn;
+                var$4 = 0;
+                var$5 = 0;
+                while (var$5 < s_Plot_nbrSpeciesInPlot) {
+                    var$6 = s_Plot_speciesInPlot.data[var$5];
+                    var$7 = var$2 != 2 ? var$3.$ident.data[var$6] : var$3.$identC.data[var$6];
+                    if (var$7 !== null && (s_SedWeb_access$000(var$0.$this$012)).$contains1(var$7.$trim()))
+                        var$8 = var$4;
+                    else {
+                        var$9 = s_Plot_speciesInPlot.data;
+                        var$8 = var$4 + 1 | 0;
+                        var$9[var$4] = var$6;
+                    }
+                    var$5 = var$5 + 1 | 0;
+                    var$4 = var$8;
+                }
+                s_Plot_nbrSpeciesInPlot = var$4;
+            }
+        }
+        s_SedCalc_finishCalculations(var$0);
     },
     jnc_BufferUnderflowException = $rt_classWithoutFields(jl_RuntimeException),
     jnc_BufferUnderflowException__init_ = $this => {
@@ -55156,10 +55193,10 @@ var main;
     function ju_Properties$MyReader() {
         let a = this; jl_Object.call(a);
         a.$reader = null;
-        a.$this$029 = null;
+        a.$this$030 = null;
     }
     let ju_Properties$MyReader__init_ = ($this, $this$0, $reader) => {
-        $this.$this$029 = $this$0;
+        $this.$this$030 = $this$0;
         jl_Object__init_($this);
         $this.$reader = ji_BufferedReader__init_($reader);
     },
@@ -56924,10 +56961,10 @@ var main;
         a.$i2 = 0;
         a.$i3 = 0;
         a.$i4 = 0;
-        a.$this$037 = null;
+        a.$this$038 = null;
     }
     let lkg_GraphLib$CodeData__init_0 = (var$0, var$1) => {
-        var$0.$this$037 = var$1;
+        var$0.$this$038 = var$1;
         jl_Object__init_(var$0);
         var$0.$c0 = 0;
         var$0.$i1 = 0;
@@ -57494,12 +57531,12 @@ var main;
     function w_JdkTreeSet$1() {
         let a = this; jl_Object.call(a);
         a.$next7 = null;
-        a.$this$016 = null;
+        a.$this$017 = null;
     }
     let w_JdkTreeSet$1__init_ = (var$0, var$1) => {
-        var$0.$this$016 = var$1;
+        var$0.$this$017 = var$1;
         jl_Object__init_(var$0);
-        var$0.$next7 = w_JdkTreeSet_access$000(var$0.$this$016);
+        var$0.$next7 = w_JdkTreeSet_access$000(var$0.$this$017);
     },
     w_JdkTreeSet$1__init_0 = var_0 => {
         let var_1 = new w_JdkTreeSet$1();
@@ -58474,10 +58511,10 @@ var main;
     };
     function jur_AbstractCharClass$LazyJavaLowerCase$1() {
         jur_AbstractCharClass.call(this);
-        this.$this$047 = null;
+        this.$this$048 = null;
     }
     let jur_AbstractCharClass$LazyJavaLowerCase$1__init_ = ($this, $this$0) => {
-        $this.$this$047 = $this$0;
+        $this.$this$048 = $this$0;
         jur_AbstractCharClass__init_($this);
     },
     jur_AbstractCharClass$LazyJavaLowerCase$1__init_0 = var_0 => {
@@ -58512,10 +58549,10 @@ var main;
     lkh_FactorInterface = $rt_classWithoutFields(0);
     function ld_LibSearch$LibSearchException() {
         jl_Exception.call(this);
-        this.$this$035 = null;
+        this.$this$036 = null;
     }
     let ld_LibSearch$LibSearchException__init_0 = (var$0, var$1, var$2) => {
-        var$0.$this$035 = var$1;
+        var$0.$this$036 = var$1;
         jl_Exception__init_(var$0, var$2);
     },
     ld_LibSearch$LibSearchException__init_ = (var_0, var_1) => {
@@ -58935,11 +58972,13 @@ var main;
         return;
     };
     function s_SedWeb() {
-        jl_Object.call(this);
-        this.$calc = null;
+        let a = this; jl_Object.call(a);
+        a.$calc = null;
+        a.$hide = null;
     }
     let s_SedWeb__init_ = (var$0, var$1, var$2) => {
         jl_Object__init_(var$0);
+        var$0.$hide = ju_HashSet__init_();
         s_SedCalc_$callClinit();
         s_SedCalc_pathApp = $rt_s(124);
         var$0.$calc = s_SedWeb$1__init_0(var$0, var$1, var$2, null);
@@ -58951,7 +58990,29 @@ var main;
         return var_2;
     },
     s_SedWeb_run = (var$0, var$1) => {
-        return var$0.$calc.$run1(var$1);
+        let var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9;
+        var$1 = var$1.data;
+        var$2 = ju_ArrayList__init_();
+        var$3 = var$1.length;
+        var$4 = 0;
+        while (var$4 < var$3) {
+            var$5 = var$1[var$4];
+            if (!var$5.$startsWith($rt_s(3248)))
+                var$2.$add(var$5);
+            else {
+                var$6 = ((var$5.$substring0(6)).$split($rt_s(2542))).data;
+                var$7 = var$6.length;
+                var$8 = 0;
+                while (var$8 < var$7) {
+                    var$9 = var$6[var$8];
+                    if ((var$9.$trim()).$length() > 0)
+                        var$0.$hide.$add(var$9.$trim());
+                    var$8 = var$8 + 1 | 0;
+                }
+            }
+            var$4 = var$4 + 1 | 0;
+        }
+        return var$0.$calc.$run1(var$2.$toArray($rt_createArray(jl_String, 0)));
     },
     s_SedWeb_calcMillis = var$0 => {
         return var$0.$calc.$calculationMillis();
@@ -58962,9 +59023,12 @@ var main;
     s_SedWeb_pointsFailed = var$0 => {
         return var$0.$calc.$failedPoints();
     },
+    s_SedWeb_access$000 = var$1 => {
+        return var$1.$hide;
+    },
     w_WebSupport$Quit = $rt_classWithoutFields(jl_Error),
     w_WebSupport$Quit__init_ = var$0 => {
-        jl_Throwable__init_(var$0, $rt_s(3248), null, 0, 0);
+        jl_Throwable__init_(var$0, $rt_s(3249), null, 0, 0);
     },
     w_WebSupport$Quit__init_0 = () => {
         let var_0 = new w_WebSupport$Quit();
@@ -59183,7 +59247,7 @@ var main;
             return (jm_Multiplication_bigFivePows.data[1].$pow1($intExp)).$shiftLeft1($intExp);
         $byteArraySize = Long_add(Long_fromInt(1), Long_fromNumber(Long_toNumber($exp) / 2.4082399653118496));
         if (Long_gt($byteArraySize, Long_fromInt(1000000)))
-            $rt_throw(jl_ArithmeticException__init_($rt_s(3249)));
+            $rt_throw(jl_ArithmeticException__init_($rt_s(3250)));
         if (Long_le($exp, Long_fromInt(2147483647)))
             return (jm_Multiplication_bigFivePows.data[1].$pow1($intExp)).$shiftLeft1($intExp);
         $powerOfFive = jm_Multiplication_bigFivePows.data[1].$pow1(2147483647);
@@ -59233,10 +59297,10 @@ var main;
     };
     function lkg_GraphLib$AxesDataException() {
         jl_Exception.call(this);
-        this.$this$040 = null;
+        this.$this$041 = null;
     }
     let lkg_GraphLib$AxesDataException__init_ = (var$0, var$1, var$2) => {
-        var$0.$this$040 = var$1;
+        var$0.$this$041 = var$1;
         jl_Exception__init_(var$0, var$2);
     },
     lkg_GraphLib$AxesDataException__init_0 = (var_0, var_1) => {
@@ -59291,7 +59355,7 @@ var main;
         return 0;
     },
     jur_WordBoundary_getName = $this => {
-        return $rt_s(3250);
+        return $rt_s(3251);
     },
     jur_WordBoundary_isSpace = ($this, $ch, $index, $leftBound, $testString) => {
         let var$5;
@@ -59364,7 +59428,7 @@ var main;
         let $inMemory;
         $inMemory = $this.$findInMemory();
         if ($inMemory === null)
-            $rt_throw(ji_IOException__init_($rt_s(3251)));
+            $rt_throw(ji_IOException__init_($rt_s(3252)));
         return $inMemory.$createFile($fileName) === null ? 0 : 1;
     },
     otrfm_VirtualFileImpl_createDirectory = ($this, $fileName) => {
@@ -59735,7 +59799,7 @@ var main;
                     }
                 }
             }
-            $rt_throw(jl_Exception__init_0(((((jl_StringBuilder__init_()).$append1($rt_s(3252))).$append1(var$1)).$append1($rt_s(7))).$toString()));
+            $rt_throw(jl_Exception__init_0(((((jl_StringBuilder__init_()).$append1($rt_s(3253))).$append1(var$1)).$append1($rt_s(7))).$toString()));
         }
         e: {
             try {
@@ -59812,9 +59876,9 @@ var main;
         var$3 = var$2.$namn;
         var$4 = w_Json__init_();
         var$5 = (var$2.$nx + var$2.$mSol | 0) - var$2.$solidC | 0;
-        var$6 = w_Json_put0(w_Json_put0(w_Json_put0(w_Json_put0(var$4, $rt_s(3253), Long_fromInt(var$2.$Na)), $rt_s(3254), Long_fromInt(var$2.$nx)), $rt_s(3255), Long_fromInt(var$2.$mSol - var$2.$solidC | 0)), $rt_s(3256), Long_fromInt(var$2.$solidC));
+        var$6 = w_Json_put0(w_Json_put0(w_Json_put0(w_Json_put0(var$4, $rt_s(3254), Long_fromInt(var$2.$Na)), $rt_s(3255), Long_fromInt(var$2.$nx)), $rt_s(3256), Long_fromInt(var$2.$mSol - var$2.$solidC | 0)), $rt_s(3257), Long_fromInt(var$2.$solidC));
         var$7 = var$2.$chemConcs.$temperature;
-        w_Json_put2(w_Json_put2(var$6, $rt_s(3257), var$7), $rt_s(3258), var$2.$chemConcs.$pressure);
+        w_Json_put2(w_Json_put2(var$6, $rt_s(3258), var$7), $rt_s(3259), var$2.$chemConcs.$pressure);
         var$6 = jl_StringBuilder__init_0($rt_s(1774));
         var$8 = 0;
         while (var$8 < var$2.$Na) {
@@ -59838,32 +59902,32 @@ var main;
                 var$10 = var$10 + 1 | 0;
             }
             var$11 = w_Json_put2(w_Json_put(w_Json__init_(), $rt_s(2908), var$3.$ident.data[var$2.$Na + var$8 | 0]), $rt_s(2909), var$2.$lBeta.data[var$8]);
-            var$9 = w_Json_put(w_Json_putRaw(var$11, $rt_s(3259), (var$9.$append0(93)).$toString()), $rt_s(3134), var$3.$comment0.data[var$2.$Na + var$8 | 0]);
+            var$9 = w_Json_put(w_Json_putRaw(var$11, $rt_s(3260), (var$9.$append0(93)).$toString()), $rt_s(3134), var$3.$comment0.data[var$2.$Na + var$8 | 0]);
             var$6.$append(var$9);
             var$8 = var$8 + 1 | 0;
         }
-        w_Json_putRaw(var$4, $rt_s(3260), (var$6.$append0(93)).$toString());
+        w_Json_putRaw(var$4, $rt_s(3261), (var$6.$append0(93)).$toString());
         var$3 = var$1.$diag0;
-        var$9 = w_Json_put0(w_Json_put0(w_Json_put0(w_Json__init_(), $rt_s(3261), Long_fromInt(var$3.$plotType)), $rt_s(3262), Long_fromInt(var$3.$compX)), $rt_s(3263), Long_fromInt(var$3.$compY));
+        var$9 = w_Json_put0(w_Json_put0(w_Json_put0(w_Json__init_(), $rt_s(3262), Long_fromInt(var$3.$plotType)), $rt_s(3263), Long_fromInt(var$3.$compX)), $rt_s(3264), Long_fromInt(var$3.$compY));
         var$12 = Long_fromInt(var$3.$compMain);
-        var$9 = w_Json_put1(w_Json_put2(w_Json_put2(w_Json_put0(var$9, $rt_s(3264), var$12), $rt_s(3265), var$3.$yLow), $rt_s(3266), var$3.$yHigh), $rt_s(3267), var$3.$Eh);
+        var$9 = w_Json_put1(w_Json_put2(w_Json_put2(w_Json_put0(var$9, $rt_s(3265), var$12), $rt_s(3266), var$3.$yLow), $rt_s(3267), var$3.$yHigh), $rt_s(3268), var$3.$Eh);
         var$12 = Long_fromInt(var$3.$oneArea);
-        var$9 = w_Json_put1(w_Json_put0(var$9, $rt_s(3268), var$12), $rt_s(3269), var$3.$inputYMinMax);
+        var$9 = w_Json_put1(w_Json_put0(var$9, $rt_s(3269), var$12), $rt_s(3270), var$3.$inputYMinMax);
         var$13 = var$3.$title;
-        var$3 = w_Json_put(w_Json_put(var$9, $rt_s(3270), var$13), $rt_s(3271), var$3.$endLines);
-        w_Json_put3(var$4, $rt_s(3272), var$3);
+        var$3 = w_Json_put(w_Json_put(var$9, $rt_s(3271), var$13), $rt_s(3272), var$3.$endLines);
+        w_Json_put3(var$4, $rt_s(3273), var$3);
         var$3 = jl_StringBuilder__init_0($rt_s(1774));
         var$8 = 0;
         while (var$8 < var$2.$Na) {
             if (var$8 > 0)
                 var$3.$append0(44);
-            var$6 = w_Json_put2(w_Json_put0(w_Json__init_(), $rt_s(3273), Long_fromInt(var$1.$diagrConcs.$hur.data[var$8])), $rt_s(3274), var$1.$diagrConcs.$cLow.data[var$8]);
+            var$6 = w_Json_put2(w_Json_put0(w_Json__init_(), $rt_s(3274), Long_fromInt(var$1.$diagrConcs.$hur.data[var$8])), $rt_s(3275), var$1.$diagrConcs.$cLow.data[var$8]);
             var$7 = var$1.$diagrConcs.$cHigh.data[var$8];
-            var$6 = w_Json_put2(var$6, $rt_s(3275), var$7);
+            var$6 = w_Json_put2(var$6, $rt_s(3276), var$7);
             var$3.$append(var$6);
             var$8 = var$8 + 1 | 0;
         }
-        w_Json_putRaw(var$4, $rt_s(3276), (var$3.$append0(93)).$toString());
+        w_Json_putRaw(var$4, $rt_s(3277), (var$3.$append0(93)).$toString());
         return w_Json_toString(var$4);
     },
     w_DatModel_set = (var$1, var$2, var$3) => {
@@ -59876,18 +59940,18 @@ var main;
                 var$3 = var$5.$next();
                 var$6 = var$3.$indexOf0(61);
                 if (var$6 < 0)
-                    $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3277))).$append1(var$3)).$toString()));
+                    $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3278))).$append1(var$3)).$toString()));
                 var$7 = (var$3.$substring(0, var$6)).$trim();
                 var$8 = var$3.$substring0(var$6 + 1 | 0);
                 var$9 = !var$8.$isEmpty() ? var$8 : null;
-                var$10 = jur_Pattern_matcher(jur_Pattern_compile($rt_s(3278)), var$7);
-                if (var$7.$equals($rt_s(3257)))
+                var$10 = jur_Pattern_matcher(jur_Pattern_compile($rt_s(3279)), var$7);
+                if (var$7.$equals($rt_s(3258)))
                     var$1.$chemConcs.$temperature = w_DatModel_number(var$8, var$7);
-                else if (var$7.$equals($rt_s(3258)))
+                else if (var$7.$equals($rt_s(3259)))
                     var$1.$chemConcs.$pressure = w_DatModel_number(var$8, var$7);
-                else if (!var$7.$startsWith($rt_s(3279))) {
+                else if (!var$7.$startsWith($rt_s(3280))) {
                     if (!jur_Matcher_matches(var$10))
-                        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3280))).$append1(var$7)).$toString()));
+                        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3281))).$append1(var$7)).$toString()));
                     b: {
                         var$11 = jl_Integer_parseInt(jur_Matcher_group(var$10, 2));
                         var$12 = jur_Matcher_group(var$10, 3);
@@ -59895,7 +59959,7 @@ var main;
                         var$6 = (-1);
                         switch (var$3.$hashCode0()) {
                             case -2008465092:
-                                if (!var$3.$equals($rt_s(3260)))
+                                if (!var$3.$equals($rt_s(3261)))
                                     break b;
                                 var$6 = 1;
                                 break b;
@@ -59925,21 +59989,21 @@ var main;
                                     break c;
                                 }
                                 if (!var$12.$equals($rt_s(3134)))
-                                    $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3280))).$append1(var$7)).$toString()));
+                                    $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3281))).$append1(var$7)).$toString()));
                                 var$1.$namn.$comment0.data[var$11] = var$9;
                                 break c;
                             }
                             w_DatModel_check(var$11, var$1.$Na, var$7);
-                            if (var$12.$equals($rt_s(3273))) {
+                            if (var$12.$equals($rt_s(3274))) {
                                 var$4.$diagrConcs.$hur.data[var$11] = w_DatModel_whole(var$8, 0, 5, var$7);
                                 break c;
                             }
-                            if (var$12.$equals($rt_s(3274))) {
+                            if (var$12.$equals($rt_s(3275))) {
                                 var$4.$diagrConcs.$cLow.data[var$11] = w_DatModel_number(var$8, var$7);
                                 break c;
                             }
-                            if (!var$12.$equals($rt_s(3275)))
-                                $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3280))).$append1(var$7)).$toString()));
+                            if (!var$12.$equals($rt_s(3276)))
+                                $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3281))).$append1(var$7)).$toString()));
                             var$4.$diagrConcs.$cHigh.data[var$11] = w_DatModel_number(var$8, var$7);
                             break c;
                         }
@@ -59951,7 +60015,7 @@ var main;
                         else if (var$12.$equals($rt_s(3134)))
                             var$1.$namn.$comment0.data[var$1.$Na + var$11 | 0] = var$9;
                         else {
-                            if (!var$12.$equals($rt_s(3259)))
+                            if (!var$12.$equals($rt_s(3260)))
                                 break a;
                             if (jur_Matcher_group(var$10, 4) === null)
                                 break a;
@@ -59967,57 +60031,57 @@ var main;
                         var$6 = (-1);
                         switch (var$12.$hashCode0()) {
                             case -2020001861:
-                                if (!var$12.$equals($rt_s(3261)))
+                                if (!var$12.$equals($rt_s(3262)))
                                     break f;
                                 var$6 = 0;
                                 break f;
                             case -1321775085:
-                                if (!var$12.$equals($rt_s(3268)))
+                                if (!var$12.$equals($rt_s(3269)))
                                     break f;
                                 var$6 = 4;
                                 break f;
                             case -990067615:
-                                if (!var$12.$equals($rt_s(3269)))
+                                if (!var$12.$equals($rt_s(3270)))
                                     break f;
                                 var$6 = 8;
                                 break f;
                             case -600372888:
-                                if (!var$12.$equals($rt_s(3264)))
+                                if (!var$12.$equals($rt_s(3265)))
                                     break f;
                                 var$6 = 3;
                                 break f;
                             case 2243:
-                                if (!var$12.$equals($rt_s(3267)))
+                                if (!var$12.$equals($rt_s(3268)))
                                     break f;
                                 var$6 = 7;
                                 break f;
                             case 3681307:
-                                if (!var$12.$equals($rt_s(3265)))
+                                if (!var$12.$equals($rt_s(3266)))
                                     break f;
                                 var$6 = 5;
                                 break f;
                             case 94843689:
-                                if (!var$12.$equals($rt_s(3262)))
+                                if (!var$12.$equals($rt_s(3263)))
                                     break f;
                                 var$6 = 1;
                                 break f;
                             case 94843690:
-                                if (!var$12.$equals($rt_s(3263)))
+                                if (!var$12.$equals($rt_s(3264)))
                                     break f;
                                 var$6 = 2;
                                 break f;
                             case 110371416:
-                                if (!var$12.$equals($rt_s(3270)))
+                                if (!var$12.$equals($rt_s(3271)))
                                     break f;
                                 var$6 = 9;
                                 break f;
                             case 113995195:
-                                if (!var$12.$equals($rt_s(3266)))
+                                if (!var$12.$equals($rt_s(3267)))
                                     break f;
                                 var$6 = 6;
                                 break f;
                             case 1707681508:
-                                if (!var$12.$equals($rt_s(3271)))
+                                if (!var$12.$equals($rt_s(3272)))
                                     break f;
                                 var$6 = 10;
                                 break f;
@@ -60059,7 +60123,7 @@ var main;
                                 var$3.$endLines = var$9;
                                 break g;
                             default:
-                                $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3280))).$append1(var$7)).$toString()));
+                                $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3281))).$append1(var$7)).$toString()));
                         }
                         var$3.$title = var$9;
                     }
@@ -60068,7 +60132,7 @@ var main;
             lkr_WriteChemSyst_writeChemSyst(var$4, ji_File__init_(var$2));
             return;
         }
-        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3280))).$append1(var$7)).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3281))).$append1(var$7)).$toString()));
     },
     w_DatModel_defaults = (var$1, var$2) => {
         let var$3, var$4;
@@ -60087,7 +60151,7 @@ var main;
     w_DatModel_check = (var$1, var$2, var$3) => {
         if (var$1 >= 0 && var$1 < var$2)
             return;
-        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(3281))).$append2(var$2 - 1 | 0)).$append1($rt_s(2907))).$append1(var$3)).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(3282))).$append2(var$2 - 1 | 0)).$append1($rt_s(2907))).$append1(var$3)).$toString()));
     },
     w_DatModel_number = (var$1, var$2) => {
         let var$3, $$je;
@@ -60102,11 +60166,11 @@ var main;
                     throw $$e;
                 }
             }
-            $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(3282))).$append1(var$2)).$append1($rt_s(2785))).$append1(var$1)).$toString()));
+            $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(3283))).$append1(var$2)).$append1($rt_s(2785))).$append1(var$1)).$toString()));
         }
         if (!(isNaN(var$3) ? 1 : 0) && !jl_Double_isInfinite(var$3))
             return var$3;
-        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(3283))).$append1(var$2)).$append1($rt_s(2785))).$append1(var$1)).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(3284))).$append1(var$2)).$append1($rt_s(2785))).$append1(var$1)).$toString()));
     },
     w_DatModel_whole = (var$1, var$2, var$3, var$4) => {
         let var$5, $$je;
@@ -60121,11 +60185,11 @@ var main;
                     throw $$e;
                 }
             }
-            $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(3284))).$append1(var$4)).$append1($rt_s(2785))).$append1(var$1)).$toString()));
+            $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(3285))).$append1(var$4)).$append1($rt_s(2785))).$append1(var$1)).$toString()));
         }
         if (var$5 >= var$2 && var$5 <= var$3)
             return var$5;
-        $rt_throw(jl_IllegalArgumentException__init_(((((((((jl_StringBuilder__init_()).$append1($rt_s(3285))).$append2(var$2)).$append1(var$3 == 2147483647 ? $rt_s(3286) : (((jl_StringBuilder__init_()).$append1($rt_s(2830))).$append2(var$3)).$toString())).$append1($rt_s(2907))).$append1(var$4)).$append1($rt_s(2785))).$append1(var$1)).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_(((((((((jl_StringBuilder__init_()).$append1($rt_s(3286))).$append2(var$2)).$append1(var$3 == 2147483647 ? $rt_s(3287) : (((jl_StringBuilder__init_()).$append1($rt_s(2830))).$append2(var$3)).$toString())).$append1($rt_s(2907))).$append1(var$4)).$append1($rt_s(2785))).$append1(var$1)).$toString()));
     },
     jm_Elementary = $rt_classWithoutFields(),
     jm_Elementary_compareArrays = ($a, $b, $size) => {
@@ -60335,12 +60399,12 @@ var main;
                 return;
             }
             var$1 = new lkc_Chem$ChemicalParameterException;
-            var$5 = ((((((jl_StringBuilder__init_()).$append1($rt_s(3287))).$append2(var$2)).$append1($rt_s(3288))).$append2(var$3)).$append1($rt_s(1680))).$append2(var$4);
-            lkc_Chem$ChemicalParameterException__init_0(var$1, ((var$5.$append1(lkc_Chem_access$000())).$append1($rt_s(3289))).$toString());
+            var$5 = ((((((jl_StringBuilder__init_()).$append1($rt_s(3288))).$append2(var$2)).$append1($rt_s(3289))).$append2(var$3)).$append1($rt_s(1680))).$append2(var$4);
+            lkc_Chem$ChemicalParameterException__init_0(var$1, ((var$5.$append1(lkc_Chem_access$000())).$append1($rt_s(3290))).$toString());
             $rt_throw(var$1);
         }
         var$5 = new lkc_Chem$ChemicalParameterException;
-        var$1 = ((((((jl_StringBuilder__init_()).$append1($rt_s(3287))).$append2(var$2)).$append1($rt_s(3288))).$append2(var$3)).$append1($rt_s(1680))).$append2(var$4);
+        var$1 = ((((((jl_StringBuilder__init_()).$append1($rt_s(3288))).$append2(var$2)).$append1($rt_s(3289))).$append2(var$3)).$append1($rt_s(1680))).$append2(var$4);
         lkc_Chem$ChemicalParameterException__init_0(var$5, ((var$1.$append1(lkc_Chem_access$000())).$append1($rt_s(2887))).$toString());
         $rt_throw(var$5);
     },
@@ -60419,7 +60483,7 @@ var main;
         let var$2, var$3, var$4, var$5;
         lkH_IAPWSF95_$callClinit();
         if (isNaN(var$1) ? 1 : 0)
-            $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3290))).$toString()));
+            $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3291))).$toString()));
         if (jl_Math_abs(var$1 - 25.0) < 0.001)
             return 0.031698246;
         if (!(var$1 < 0.0) && !(var$1 >= 373.946)) {
@@ -60433,13 +60497,13 @@ var main;
             var$1 = jl_Math_exp(var$1) * 10.0;
             return var$1;
         }
-        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3291))).$append3(var$1)).$append1($rt_s(3292))).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3292))).$append3(var$1)).$append1($rt_s(3293))).$toString()));
     },
     lkH_IAPWSF95_rho1bar = var$1 => {
         let var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9;
         lkH_IAPWSF95_$callClinit();
         if (isNaN(var$1) ? 1 : 0)
-            $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3293))).$toString()));
+            $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3294))).$toString()));
         if (!(var$1 < (-20.0)) && !(var$1 > 110.0)) {
             var$1 = var$1 + 273.15;
             var$2 = 10.0 / (593.0 - var$1);
@@ -60487,13 +60551,13 @@ var main;
             }
             return 0.1 / (var$7 * 0.46151805 * 10.0);
         }
-        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3294))).$append3(var$1)).$append1($rt_s(3295))).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3295))).$append3(var$1)).$append1($rt_s(3296))).$toString()));
     },
     lkH_IAPWSF95_rhoSat = var$1 => {
         let var$2;
         lkH_IAPWSF95_$callClinit();
         if (isNaN(var$1) ? 1 : 0)
-            $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3296))).$toString()));
+            $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3297))).$toString()));
         if (jl_Math_abs(var$1 - 25.0) < 0.001)
             return 0.9969994;
         if (!(var$1 < 0.0) && !(var$1 >= 373.946)) {
@@ -60503,25 +60567,25 @@ var main;
             var$1 = 322.0 * (var$1 + (-1.75493479) * jl_Math_pow(var$2, 5.333333333333333) + (-45.5170352) * jl_Math_pow(var$2, 14.333333333333334) + (-674694.45) * jl_Math_pow(var$2, 36.666666666666664));
             return var$1 / 1000.0;
         }
-        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3297))).$append3(var$1)).$append1($rt_s(3292))).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3298))).$append3(var$1)).$append1($rt_s(3293))).$toString()));
     },
     lkH_IAPWSF95_rho = (var$1, var$2) => {
         let var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, var$19;
         lkH_IAPWSF95_$callClinit();
         if (isNaN(var$1) ? 1 : 0)
-            $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3298))).$toString()));
+            $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3299))).$toString()));
         if (!(var$1 < (-30.0)) && !(var$1 > 1000.001)) {
             if (isNaN(var$2) ? 1 : 0)
-                $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3299))).$toString()));
+                $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3300))).$toString()));
             if (!(var$2 > 10000.01) && !(var$2 <= 0.0)) {
                 var$3 = 1.0;
                 if (!(var$2 > 0.9999 && var$2 < 1.0001) && !(!(var$1 < 0.0) && !(var$1 > 0.01))) {
                     var$4 = lkH_IAPWSF95_isWaterLiquid(var$1, var$2);
                     if (var$4.$length() > 0)
-                        $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3300))).$append1(var$4)).$toString()));
+                        $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3301))).$append1(var$4)).$toString()));
                 }
                 if (0)
-                    (jl_System_out()).$println((((((jl_StringBuilder__init_()).$append1($rt_s(3301))).$append11(var$1)).$append1($rt_s(3302))).$append11(var$2)).$toString());
+                    (jl_System_out()).$println((((((jl_StringBuilder__init_()).$append1($rt_s(3302))).$append11(var$1)).$append1($rt_s(3303))).$append11(var$2)).$toString());
                 var$5 = 0.01;
                 var$6 = 2.0;
                 var$7 = 0.0;
@@ -60564,14 +60628,14 @@ var main;
                             }
                         }
                         if (0)
-                            (jl_System_out()).$println((((((((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3303))).$append2(var$13)).$append1($rt_s(3304))).$append11(var$3)).$append1($rt_s(3305))).$append11(var$5)).$append1($rt_s(3306))).$append11(var$12)).$append1($rt_s(3307))).$append11(var$9)).$append1($rt_s(3308))).$append11(var$8)).$append1($rt_s(3309))).$append11(var$7)).$append1($rt_s(3310))).$append11(var$6)).$append1($rt_s(3311))).$append3(var$16 * var$5)).$toString());
+                            (jl_System_out()).$println((((((((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3304))).$append2(var$13)).$append1($rt_s(3305))).$append11(var$3)).$append1($rt_s(3306))).$append11(var$5)).$append1($rt_s(3307))).$append11(var$12)).$append1($rt_s(3308))).$append11(var$9)).$append1($rt_s(3309))).$append11(var$8)).$append1($rt_s(3310))).$append11(var$7)).$append1($rt_s(3311))).$append11(var$6)).$append1($rt_s(3312))).$append3(var$16 * var$5)).$toString());
                         if (var$9 !== (-1.0E25) && var$8 !== 1.0E25)
                             var$5 = 0.5 * var$5;
                         var$3 = var$3 + var$16 * var$5;
                         if (var$15 > 0)
                             break;
                     }
-                    $rt_throw(jl_ArithmeticException__init_(((((((((((((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3312))).$append11(var$1)).$append1($rt_s(383))).$append11(var$2)).$append1($rt_s(3313))).$append11(var$7)).$append1($rt_s(3314))).$append11(var$9)).$append1($rt_s(3315))).$append11(var$6)).$append1($rt_s(3316))).$append11(var$8)).$toString()));
+                    $rt_throw(jl_ArithmeticException__init_(((((((((((((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3313))).$append11(var$1)).$append1($rt_s(383))).$append11(var$2)).$append1($rt_s(3314))).$append11(var$7)).$append1($rt_s(3315))).$append11(var$9)).$append1($rt_s(3316))).$append11(var$6)).$append1($rt_s(3317))).$append11(var$8)).$toString()));
                 }
                 var$5 = jl_Math_abs(var$3 * 1.0E-6);
                 var$17 = 0;
@@ -60601,14 +60665,14 @@ var main;
                         if (jl_Math_abs(var$14 - var$3) < var$5 && jl_Math_abs(var$2 - var$12) < var$11)
                             break b;
                         if (var$15 > 0)
-                            $rt_throw(jl_ArithmeticException__init_(((((((((((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3317))).$append11(var$7)).$append1($rt_s(3314))).$append11(var$9)).$append1($rt_s(3315))).$append11(var$6)).$append1($rt_s(3316))).$append11(var$8)).$append1($rt_s(3318))).$append11(var$2)).$toString()));
+                            $rt_throw(jl_ArithmeticException__init_(((((((((((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3318))).$append11(var$7)).$append1($rt_s(3315))).$append11(var$9)).$append1($rt_s(3316))).$append11(var$6)).$append1($rt_s(3317))).$append11(var$8)).$append1($rt_s(3319))).$append11(var$2)).$toString()));
                         if (!0) {
                             var$12 = var$14;
                             var$3 = var$14;
                             var$14 = var$12;
                             continue;
                         }
-                        (jl_System_out()).$println((((((jl_StringBuilder__init_()).$append1($rt_s(3303))).$append2(var$17)).$append1($rt_s(3319))).$append11(var$14)).$toString());
+                        (jl_System_out()).$println((((((jl_StringBuilder__init_()).$append1($rt_s(3304))).$append2(var$17)).$append1($rt_s(3320))).$append11(var$14)).$toString());
                         var$12 = var$14;
                         var$3 = var$14;
                         var$14 = var$12;
@@ -60616,9 +60680,9 @@ var main;
                 }
                 return var$14;
             }
-            $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3320))).$append3(var$2)).$append1($rt_s(3321))).$toString()));
+            $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3321))).$append3(var$2)).$append1($rt_s(3322))).$toString()));
         }
-        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3322))).$append3(var$1)).$append1($rt_s(3321))).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1(lkH_IAPWSF95_nl)).$append1($rt_s(3323))).$append3(var$1)).$append1($rt_s(3322))).$toString()));
     },
     lkH_IAPWSF95_p4rhoT = (var$1, var$2, var$3) => {
         let var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, var$19, var$20, var$21, var$22, var$23, var$24, var$25, var$26, var$27, var$28, var$29, var$30, var$31, var$32, var$33, var$34, var$35, var$36, var$37, var$38;
@@ -60924,7 +60988,7 @@ var main;
         var$29 = var$1 * 1000.0;
         var$30 = var$29 / 322.0;
         if (var$3)
-            (jl_System_out()).$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3323))).$append3(var$27)).$append1($rt_s(3324))).$append11(var$28)).$append1($rt_s(3325))).$append11(var$30)).$toString());
+            (jl_System_out()).$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3324))).$append3(var$27)).$append1($rt_s(3325))).$append11(var$28)).$append1($rt_s(3326))).$append11(var$30)).$toString());
         var$31 = 54;
         while (var$31 < 56) {
             var$2 = var$30 - 1.0;
@@ -60939,7 +61003,7 @@ var main;
             var$1 = var$2 * (var$37 + var$38 * jl_Math_pow(var$32, var$1));
             var$2 = var$7[var$31] * jl_Math_pow(var$35, var$7[var$31] - 1.0) * var$1;
             if (var$3)
-                (jl_System_out()).$println((((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3326))).$append2(var$31)).$append1($rt_s(3327))).$append11(var$34)).$append1($rt_s(3328))).$append11(var$33)).$append1($rt_s(3329))).$append11(var$35)).$append1($rt_s(3330))).$append11(var$36)).$append1($rt_s(3331))).$append11(var$1)).$append1($rt_s(3332))).$append11(var$2)).$toString());
+                (jl_System_out()).$println((((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3327))).$append2(var$31)).$append1($rt_s(3328))).$append11(var$34)).$append1($rt_s(3329))).$append11(var$33)).$append1($rt_s(3330))).$append11(var$35)).$append1($rt_s(3331))).$append11(var$36)).$append1($rt_s(3332))).$append11(var$1)).$append1($rt_s(3333))).$append11(var$2)).$toString());
             var$1 = var$4[var$31];
             var$32 = var$7[var$31];
             var$26 = var$26 + var$1 * (jl_Math_pow(var$35, var$32) * (var$33 + var$30 * var$36) + var$2 * var$30 * var$33);
@@ -60971,7 +61035,7 @@ var main;
         }
         var$1 = var$23 + var$24 + var$25 + var$26;
         if (var$3)
-            (jl_System_out()).$println((((jl_StringBuilder__init_()).$append1($rt_s(3333))).$append11(var$1)).$toString());
+            (jl_System_out()).$println((((jl_StringBuilder__init_()).$append1($rt_s(3334))).$append11(var$1)).$toString());
         var$1 = var$29 * 0.46151805 * var$27 * (1.0 + var$30 * var$1);
         return var$1 / 1000.0;
     },
@@ -60985,9 +61049,9 @@ var main;
                 var$3 = var$2 * 0.1;
                 var$4 = var$1 + 273.15;
                 if (var$2 < 0.00611657)
-                    return ((((jl_StringBuilder__init_()).$append1($rt_s(3334))).$append3(var$2)).$append1($rt_s(3335))).$toString();
+                    return ((((jl_StringBuilder__init_()).$append1($rt_s(3335))).$append3(var$2)).$append1($rt_s(3336))).$toString();
                 if (var$3 <= 22.064 && var$4 >= 273.16 && var$4 <= 647.096 && var$2 * 1.001 < lkH_IAPWSF95_pSat(var$1))
-                    return ((((((jl_StringBuilder__init_()).$append1($rt_s(3336))).$append3(var$1)).$append1($rt_s(3337))).$append3(var$2)).$append1($rt_s(3338))).$toString();
+                    return ((((((jl_StringBuilder__init_()).$append1($rt_s(3337))).$append3(var$1)).$append1($rt_s(3338))).$append3(var$2)).$append1($rt_s(3339))).$toString();
                 if (var$3 < 208.566) {
                     if (var$4 >= 273.16)
                         return $rt_s(124);
@@ -60995,8 +61059,8 @@ var main;
                     if (!(isNaN(var$3) ? 1 : 0) && var$2 >= var$3)
                         return $rt_s(124);
                     if (isNaN(var$3) ? 1 : 0)
-                        return ((((((jl_StringBuilder__init_()).$append1($rt_s(3339))).$append3(var$1)).$append1($rt_s(3337))).$append3(var$2)).$append1($rt_s(3338))).$toString();
-                    return ((((((((jl_StringBuilder__init_()).$append1($rt_s(3339))).$append3(var$1)).$append1($rt_s(3337))).$append3(var$2)).$append1($rt_s(3340))).$append11(var$3)).$append1($rt_s(3341))).$toString();
+                        return ((((((jl_StringBuilder__init_()).$append1($rt_s(3340))).$append3(var$1)).$append1($rt_s(3338))).$append3(var$2)).$append1($rt_s(3339))).$toString();
+                    return ((((((((jl_StringBuilder__init_()).$append1($rt_s(3340))).$append3(var$1)).$append1($rt_s(3338))).$append3(var$2)).$append1($rt_s(3341))).$append11(var$3)).$append1($rt_s(3342))).$toString();
                 }
                 if (var$3 < 350.1) {
                     a: {
@@ -61009,7 +61073,7 @@ var main;
                         }
                         return $rt_s(124);
                     }
-                    return ((((((jl_StringBuilder__init_()).$append1($rt_s(3342))).$append3(var$1)).$append1($rt_s(3337))).$append3(var$2)).$append1($rt_s(3338))).$toString();
+                    return ((((((jl_StringBuilder__init_()).$append1($rt_s(3343))).$append3(var$1)).$append1($rt_s(3338))).$append3(var$2)).$append1($rt_s(3339))).$toString();
                 }
                 if (var$3 < 632.4) {
                     b: {
@@ -61022,7 +61086,7 @@ var main;
                         }
                         return $rt_s(124);
                     }
-                    return ((((((jl_StringBuilder__init_()).$append1($rt_s(3343))).$append3(var$1)).$append1($rt_s(3337))).$append3(var$2)).$append1($rt_s(3338))).$toString();
+                    return ((((((jl_StringBuilder__init_()).$append1($rt_s(3344))).$append3(var$1)).$append1($rt_s(3338))).$append3(var$2)).$append1($rt_s(3339))).$toString();
                 }
                 if (!(var$3 < 2216.0)) {
                     c: {
@@ -61035,7 +61099,7 @@ var main;
                         }
                         return $rt_s(124);
                     }
-                    return ((((((jl_StringBuilder__init_()).$append1($rt_s(3344))).$append3(var$1)).$append1($rt_s(3337))).$append3(var$2)).$append1($rt_s(3338))).$toString();
+                    return ((((((jl_StringBuilder__init_()).$append1($rt_s(3345))).$append3(var$1)).$append1($rt_s(3338))).$append3(var$2)).$append1($rt_s(3339))).$toString();
                 }
                 d: {
                     var$3 = lkH_IAPWSF95_p_melt_ice_VI(var$1);
@@ -61047,11 +61111,11 @@ var main;
                     }
                     return $rt_s(124);
                 }
-                return ((((((jl_StringBuilder__init_()).$append1($rt_s(3345))).$append3(var$1)).$append1($rt_s(3337))).$append3(var$2)).$append1($rt_s(3338))).$toString();
+                return ((((((jl_StringBuilder__init_()).$append1($rt_s(3346))).$append3(var$1)).$append1($rt_s(3338))).$append3(var$2)).$append1($rt_s(3339))).$toString();
             }
-            return ((((jl_StringBuilder__init_()).$append1($rt_s(3346))).$append3(var$2)).$append1($rt_s(3347))).$toString();
+            return ((((jl_StringBuilder__init_()).$append1($rt_s(3347))).$append3(var$2)).$append1($rt_s(3348))).$toString();
         }
-        return ((((jl_StringBuilder__init_()).$append1($rt_s(3348))).$append3(var$1)).$append1($rt_s(3349))).$toString();
+        return ((((jl_StringBuilder__init_()).$append1($rt_s(3349))).$append3(var$1)).$append1($rt_s(3350))).$toString();
     },
     lkH_IAPWSF95_p_melt_ice_Ih = var$1 => {
         let var$2;
@@ -61129,7 +61193,7 @@ var main;
         a.$namn0 = null;
         a.$eps0 = null;
         a.$pathToSITdataFile = null;
-        a.$SIT_FILE = $rt_s(3350);
+        a.$SIT_FILE = $rt_s(3351);
         a.$nIon = 0;
         a.$gas = null;
         a.$lastTemperature = 0.0;
@@ -61160,7 +61224,7 @@ var main;
         var$0.$dataNotSupplied = 1;
         var$0.$eps0 = null;
         var$0.$pathToSITdataFile = $rt_createArray(jl_String, 3);
-        var$0.$SIT_FILE = $rt_s(3350);
+        var$0.$SIT_FILE = $rt_s(3351);
         var$0.$nIon = (-1);
         var$0.$rootI = 0.0;
         var$0.$eps_H2O = NaN;
@@ -61252,7 +61316,7 @@ var main;
                 var$0.$concs.$phi = NaN;
                 var$0.$concs.$sumM = NaN;
                 var$0.$concs.$electricBalance = NaN;
-                $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1($rt_s(3351))).$append2(var$0.$nIon)).$append1($rt_s(3352))).$toString()));
+                $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1($rt_s(3352))).$append2(var$0.$nIon)).$append1($rt_s(3353))).$toString()));
             }
             if (var$0.$namn0.$z.data.length >= var$0.$nIon && var$0.$namn0.$ident.data.length >= var$0.$nIon && var$0.$cs4.$noll.data.length >= var$0.$nIon) {
                 var$6 = 1;
@@ -61277,7 +61341,7 @@ var main;
                         var$10 = var$0.$namn0.$z.data[var$8];
                         var$12[1] = jl_Integer_valueOf(var$10);
                         var$12[2] = jl_Double_valueOf(var$9);
-                        w_Fmt_printf(var$1, var$2, $rt_s(3353), var$11);
+                        w_Fmt_printf(var$1, var$2, $rt_s(3354), var$11);
                     }
                     var$8 = var$8 + 1 | 0;
                 }
@@ -61288,7 +61352,7 @@ var main;
                     var$0.$concs.$phi = NaN;
                     var$0.$concs.$sumM = NaN;
                     var$0.$concs.$electricBalance = NaN;
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(3354)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(3355)));
                 }
                 var$5 = 0;
                 while (var$5 < var$0.$nIon) {
@@ -61311,7 +61375,7 @@ var main;
                             $$je = $rt_wrapException($$e);
                             if ($$je instanceof jl_Exception) {
                                 var$1 = $$je;
-                                $rt_throw(lkh_Factor$SITdataException__init_0(((((jl_StringBuilder__init_()).$append1($rt_s(3355))).$append1(lkh_Factor_nl)).$append1(var$1.$toString())).$toString()));
+                                $rt_throw(lkh_Factor$SITdataException__init_0(((((jl_StringBuilder__init_()).$append1($rt_s(3356))).$append1(lkh_Factor_nl)).$append1(var$1.$toString())).$toString()));
                             } else {
                                 throw $$e;
                             }
@@ -61325,7 +61389,7 @@ var main;
             var$0.$concs.$phi = NaN;
             var$0.$concs.$sumM = NaN;
             var$0.$concs.$electricBalance = NaN;
-            $rt_throw(jl_IllegalArgumentException__init_(((((((((jl_StringBuilder__init_()).$append1($rt_s(3356))).$append2(var$0.$namn0.$z.data.length)).$append1($rt_s(3357))).$append2(var$0.$cs4.$noll.data.length)).$append1($rt_s(3358))).$append2(var$0.$nIon)).$append1($rt_s(3359))).$toString()));
+            $rt_throw(jl_IllegalArgumentException__init_(((((((((jl_StringBuilder__init_()).$append1($rt_s(3357))).$append2(var$0.$namn0.$z.data.length)).$append1($rt_s(3358))).$append2(var$0.$cs4.$noll.data.length)).$append1($rt_s(3359))).$append2(var$0.$nIon)).$append1($rt_s(3360))).$toString()));
         }
         var$0.$concs.$activityCoeffsModel = (-1);
         var$0.$concs.$ionicStr = NaN;
@@ -61342,7 +61406,7 @@ var main;
         var$0.$concs.$phi = 1.0;
         var$0.$firstTime = 0;
         if (var$0.$concs.$dbg >= 3)
-            var$0.$out4.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3360))).$append2(var$0.$c1.$chemSystem.$Na + var$0.$c1.$chemSystem.$nx | 0)).$append1($rt_s(3361))).$append2(var$0.$concs.$activityCoeffsModel)).$toString());
+            var$0.$out4.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3361))).$append2(var$0.$c1.$chemSystem.$Na + var$0.$c1.$chemSystem.$nx | 0)).$append1($rt_s(3362))).$append2(var$0.$concs.$activityCoeffsModel)).$toString());
         if (var$0.$concs.$activityCoeffsModel >= 0 && var$0.$concs.$activityCoeffsModel <= 2) {
             if (var$0.$concs.$ionicStr >= 0.0)
                 var$0.$concs.$ionicStrCalc = jl_Math_min0(var$0.$concs.$ionicStr, 200.0);
@@ -61375,7 +61439,7 @@ var main;
                         var$0.$concs.$phi = NaN;
                         var$0.$concs.$sumM = NaN;
                         var$0.$concs.$electricBalance = NaN;
-                        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3362))).$append1(var$3.$toString())).$toString()));
+                        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3363))).$append1(var$3.$toString())).$toString()));
                     }
                 if (var$0.$concs.$activityCoeffsModel == 2)
                     lkh_Factor_calcHKF(var$0, var$1, var$2, var$0.$namn0.$z);
@@ -61393,10 +61457,10 @@ var main;
                             throw $$e;
                         }
                     }
-                    $rt_throw(lkh_Factor$SITdataException__init_0(((((jl_StringBuilder__init_()).$append1($rt_s(3355))).$append1(lkh_Factor_nl)).$append1(var$3.$toString())).$toString()));
+                    $rt_throw(lkh_Factor$SITdataException__init_0(((((jl_StringBuilder__init_()).$append1($rt_s(3356))).$append1(lkh_Factor_nl)).$append1(var$3.$toString())).$toString()));
                 }
             if (var$0.$concs.$dbg >= 3)
-                var$0.$out4.$println(((((((((((jl_StringBuilder__init_()).$append1($rt_s(3363))).$append6(var$0.$calculateIonicStr)).$append1(lkh_Factor_nl)).$append1($rt_s(3364))).$append11(var$0.$concs.$temperature)).$append1($rt_s(3365))).$append11(var$0.$rhoH2O)).$append1($rt_s(3366))).$append11(var$0.$eps_H2O)).$toString());
+                var$0.$out4.$println(((((((((((jl_StringBuilder__init_()).$append1($rt_s(3364))).$append6(var$0.$calculateIonicStr)).$append1(lkh_Factor_nl)).$append1($rt_s(3365))).$append11(var$0.$concs.$temperature)).$append1($rt_s(3366))).$append11(var$0.$rhoH2O)).$append1($rt_s(3367))).$append11(var$0.$eps_H2O)).$toString());
             return;
         }
         var$4 = 0;
@@ -61452,7 +61516,7 @@ var main;
                     var$0.$concs.$phi = NaN;
                     var$0.$concs.$sumM = NaN;
                     var$0.$concs.$electricBalance = NaN;
-                    $rt_throw(jl_ArithmeticException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3367))).$append1(var$3.$toString())).$toString()));
+                    $rt_throw(jl_ArithmeticException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3368))).$append1(var$3.$toString())).$toString()));
                 } else {
                     throw $$e;
                 }
@@ -61507,7 +61571,7 @@ var main;
             var$0.$concs.$phi = NaN;
             var$0.$concs.$sumM = NaN;
             var$0.$concs.$electricBalance = NaN;
-            $rt_throw(jl_ArithmeticException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3367))).$append1(var$3.$toString())).$toString()));
+            $rt_throw(jl_ArithmeticException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3368))).$append1(var$3.$toString())).$toString()));
         }
         f: {
             var$0.$Agamma = lkH_Dielectric_A_gamma(var$0.$concs.$temperature, var$0.$rhoH2O, var$0.$eps_H2O);
@@ -61533,7 +61597,7 @@ var main;
                     var$0.$concs.$phi = NaN;
                     var$0.$concs.$sumM = NaN;
                     var$0.$concs.$electricBalance = NaN;
-                    $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3367))).$append1(var$3.$toString())).$toString()));
+                    $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3368))).$append1(var$3.$toString())).$toString()));
                 }
                 var$0.$rB = var$0.$Bgamma * (1.81 + var$0.$g_function + 0.97 + 0.94 + var$0.$g_function);
                 try {
@@ -61549,7 +61613,7 @@ var main;
                         var$0.$concs.$phi = NaN;
                         var$0.$concs.$sumM = NaN;
                         var$0.$concs.$electricBalance = NaN;
-                        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3367))).$append1(var$3.$toString())).$toString()));
+                        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3368))).$append1(var$3.$toString())).$toString()));
                     } else {
                         throw $$e;
                     }
@@ -61595,7 +61659,7 @@ var main;
                     var$0.$concs.$phi = NaN;
                     var$0.$concs.$sumM = NaN;
                     var$0.$concs.$electricBalance = NaN;
-                    $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3367))).$append1(var$3.$toString())).$toString()));
+                    $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3368))).$append1(var$3.$toString())).$toString()));
                 }
             b: {
                 if (var$0.$concs.$activityCoeffsModel == 1)
@@ -61612,7 +61676,7 @@ var main;
                             var$0.$concs.$phi = NaN;
                             var$0.$concs.$sumM = NaN;
                             var$0.$concs.$electricBalance = NaN;
-                            $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3367))).$append1(var$3.$toString())).$toString()));
+                            $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3368))).$append1(var$3.$toString())).$toString()));
                         } else {
                             throw $$e;
                         }
@@ -61643,7 +61707,7 @@ var main;
     lkh_Factor_calcDavies = (var$0, var$1, var$2, var$3) => {
         let var$4, var$5, var$6, var$7, var$8, var$9, var$10;
         if (var$0.$concs.$dbg >= 3)
-            var$0.$out4.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3368))).$append2(var$0.$nIon)).$append1($rt_s(3361))).$append2(var$0.$concs.$activityCoeffsModel)).$append1($rt_s(3369))).$append6(var$0.$calculateIonicStr)).$append1($rt_s(3370))).$append11(var$0.$concs.$ionicStrCalc)).$toString());
+            var$0.$out4.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3369))).$append2(var$0.$nIon)).$append1($rt_s(3362))).$append2(var$0.$concs.$activityCoeffsModel)).$append1($rt_s(3370))).$append6(var$0.$calculateIonicStr)).$append1($rt_s(3371))).$append11(var$0.$concs.$ionicStrCalc)).$toString());
         if (var$0.$concs.$ionicStrCalc <= 0.0)
             return;
         if (!var$0.$calculateIonicStr)
@@ -61685,7 +61749,7 @@ var main;
     lkh_Factor_calcHKF = (var$0, var$1, var$2, var$3) => {
         let var$4, var$5, var$6, var$7, var$8, var$9;
         if (var$0.$concs.$dbg >= 3)
-            var$0.$out4.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3371))).$append2(var$0.$nIon)).$append1($rt_s(3361))).$append2(var$0.$concs.$activityCoeffsModel)).$append1($rt_s(3369))).$append6(var$0.$calculateIonicStr)).$append1($rt_s(3370))).$append11(var$0.$concs.$ionicStrCalc)).$toString());
+            var$0.$out4.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3372))).$append2(var$0.$nIon)).$append1($rt_s(3362))).$append2(var$0.$concs.$activityCoeffsModel)).$append1($rt_s(3370))).$append6(var$0.$calculateIonicStr)).$append1($rt_s(3371))).$append11(var$0.$concs.$ionicStrCalc)).$toString());
         if (var$0.$concs.$ionicStrCalc <= 0.0)
             return;
         if (!var$0.$calculateIonicStr)
@@ -61736,13 +61800,13 @@ var main;
                     }
                 }
                 var$5 = new lkh_Factor$SITdataException;
-                var$6 = (jl_StringBuilder__init_()).$append1($rt_s(3372));
+                var$6 = (jl_StringBuilder__init_()).$append1($rt_s(3373));
                 lkh_Factor_$callClinit();
                 lkh_Factor$SITdataException__init_(var$5, ((var$6.$append1(lkh_Factor_nl)).$append1(var$4.$toString())).$toString());
                 $rt_throw(var$5);
             }
         if (var$0.$concs.$dbg >= 3)
-            var$0.$out4.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3373))).$append2(var$0.$nIon)).$append1($rt_s(3361))).$append2(var$0.$concs.$activityCoeffsModel)).$append1($rt_s(3369))).$append6(var$0.$calculateIonicStr)).$append1($rt_s(3370))).$append11(var$0.$concs.$ionicStrCalc)).$toString());
+            var$0.$out4.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3374))).$append2(var$0.$nIon)).$append1($rt_s(3362))).$append2(var$0.$concs.$activityCoeffsModel)).$append1($rt_s(3370))).$append6(var$0.$calculateIonicStr)).$append1($rt_s(3371))).$append11(var$0.$concs.$ionicStrCalc)).$toString());
         if (var$0.$concs.$ionicStrCalc <= 0.0)
             return;
         if (!var$0.$calculateIonicStr)
@@ -61897,7 +61961,7 @@ var main;
                     }
                 }
                 var$2 = new lkh_Factor$SITdataException;
-                var$3 = (jl_StringBuilder__init_()).$append1($rt_s(3374));
+                var$3 = (jl_StringBuilder__init_()).$append1($rt_s(3375));
                 lkh_Factor_$callClinit();
                 lkh_Factor$SITdataException__init_(var$2, ((var$3.$append1(lkh_Factor_nl)).$append1(var$1.$toString())).$toString());
                 $rt_throw(var$2);
@@ -61909,15 +61973,15 @@ var main;
         b: while (true) {
             if (var$7 >= var$6) {
                 if (var$4) {
-                    var$0.$out4.$println($rt_s(3375));
+                    var$0.$out4.$println($rt_s(3376));
                     if (var$0.$setDefaultSITepsValues)
                         var$0.$setDefaultSITvalues(var$0.$out4);
                     return;
                 }
                 var$2 = new lkh_Factor$SITdataException;
-                var$1 = (jl_StringBuilder__init_()).$append1($rt_s(3376));
+                var$1 = (jl_StringBuilder__init_()).$append1($rt_s(3377));
                 lkh_Factor_$callClinit();
-                lkh_Factor$SITdataException__init_(var$2, ((var$1.$append1(lkh_Factor_nl)).$append1($rt_s(3377))).$toString());
+                lkh_Factor$SITdataException__init_(var$2, ((var$1.$append1(lkh_Factor_nl)).$append1($rt_s(3378))).$toString());
                 $rt_throw(var$2);
             }
             c: {
@@ -61925,7 +61989,7 @@ var main;
                 if (var$8 !== null && var$8.$length() > 0) {
                     var$2 = ji_File__init_(var$8);
                     if (var$2.$exists() && var$2.$isDirectory()) {
-                        var$2 = ji_File__init_(((((jl_StringBuilder__init_()).$append1(var$8)).$append1(ji_File_separator)).$append1($rt_s(3350))).$toString());
+                        var$2 = ji_File__init_(((((jl_StringBuilder__init_()).$append1(var$8)).$append1(ji_File_separator)).$append1($rt_s(3351))).$toString());
                         d: {
                             try {
                                 var$3 = lkr_ReadDataLib__init_(var$2);
@@ -61937,11 +62001,11 @@ var main;
                                     throw $$e;
                                 }
                             }
-                            var$0.$out4.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3378))).$append(var$2)).$append1($rt_s(7))).$toString());
+                            var$0.$out4.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3379))).$append(var$2)).$append1($rt_s(7))).$toString());
                             break c;
                         }
                         var$4 = 1;
-                        var$0.$out4.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3379))).$append(var$2)).$append1($rt_s(7))).$toString());
+                        var$0.$out4.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3380))).$append(var$2)).$append1($rt_s(7))).$toString());
                         try {
                             lkh_Factor_readSITdata(var$0, var$3);
                         } catch ($$e) {
@@ -61954,7 +62018,7 @@ var main;
                                 break b;
                             } else if ($$je instanceof lkh_Factor$SITdataException) {
                                 var$1 = $$je;
-                                $rt_throw(lkh_Factor$SITdataException__init_0(((((((jl_StringBuilder__init_()).$append1(var$1.$toString())).$append1(lkh_Factor_nl)).$append1($rt_s(3380))).$append(var$2)).$append1($rt_s(381))).$toString()));
+                                $rt_throw(lkh_Factor$SITdataException__init_0(((((((jl_StringBuilder__init_()).$append1(var$1.$toString())).$append1(lkh_Factor_nl)).$append1($rt_s(3381))).$append(var$2)).$append1($rt_s(381))).$toString()));
                             } else {
                                 throw $$e;
                             }
@@ -61974,8 +62038,8 @@ var main;
                     var$8 = var$0.$out4;
                     var$3 = jl_StringBuilder__init_();
                     lkh_Factor_$callClinit();
-                    var$3 = (((((var$3.$append1(lkh_Factor_nl)).$append1($rt_s(3381))).$append1(lkh_Factor_nl)).$append1($rt_s(3382))).$append1(lkh_Factor_nl)).$append1($rt_s(3383));
-                    var$2 = ((((((var$3.$append1(var$2.$getPath())).$append1($rt_s(7))).$append1(lkh_Factor_nl)).$append1($rt_s(3384))).$append1(lkh_Factor_nl)).$append1($rt_s(3381))).$toString();
+                    var$3 = (((((var$3.$append1(lkh_Factor_nl)).$append1($rt_s(3382))).$append1(lkh_Factor_nl)).$append1($rt_s(3383))).$append1(lkh_Factor_nl)).$append1($rt_s(3384));
+                    var$2 = ((((((var$3.$append1(var$2.$getPath())).$append1($rt_s(7))).$append1(lkh_Factor_nl)).$append1($rt_s(3385))).$append1(lkh_Factor_nl)).$append1($rt_s(3382))).$toString();
                     var$8.$println(var$2);
                 }
             }
@@ -61986,22 +62050,22 @@ var main;
     lkh_Factor_readSITdata = (var$0, var$1) => {
         let var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17;
         if (var$1 === null)
-            $rt_throw(lkh_Factor$SITdataException__init_0($rt_s(3385)));
+            $rt_throw(lkh_Factor$SITdataException__init_0($rt_s(3386)));
         var$2 = 1;
         var$3 = var$0.$concs.$dbg < 1 ? 0 : 1;
         a: {
             while (true) {
-                var$1.$nowReading = $rt_s(3386);
+                var$1.$nowReading = $rt_s(3387);
                 var$4 = var$1.$readA();
-                if (var$4.$equalsIgnoreCase($rt_s(3387)) && var$2) {
-                    var$0.$out4.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3388))).$append1(var$1.$dataFileName)).$append1($rt_s(7))).$toString());
+                if (var$4.$equalsIgnoreCase($rt_s(3388)) && var$2) {
+                    var$0.$out4.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3389))).$append1(var$1.$dataFileName)).$append1($rt_s(7))).$toString());
                     var$0.$setDefaultSITepsValues = 0;
                     continue;
                 }
                 var$2 = 0;
-                if (var$4.$equalsIgnoreCase($rt_s(3389)))
+                if (var$4.$equalsIgnoreCase($rt_s(3390)))
                     break;
-                var$1.$nowReading = $rt_s(3390);
+                var$1.$nowReading = $rt_s(3391);
                 var$5 = var$1.$readA();
                 var$6 = lc_Util_chargeOf(var$4);
                 var$7 = lc_Util_chargeOf(var$5);
@@ -62021,20 +62085,20 @@ var main;
                     var$10 = var$5;
                     var$11 = var$7;
                 }
-                var$1.$nowReading = ((((((jl_StringBuilder__init_()).$append1($rt_s(3391))).$append1(var$4)).$append1($rt_s(383))).$append1(var$5)).$append1($rt_s(263))).$toString();
+                var$1.$nowReading = ((((((jl_StringBuilder__init_()).$append1($rt_s(3392))).$append1(var$4)).$append1($rt_s(383))).$append1(var$5)).$append1($rt_s(263))).$toString();
                 var$12 = var$1.$readD();
                 if (jl_Math_abs(var$12) > 1000.0) {
                     var$13 = new lkh_Factor$SITdataException;
-                    var$1 = (((jl_StringBuilder__init_()).$append1($rt_s(3392))).$append1(var$1.$dataFileName)).$append1($rt_s(93));
+                    var$1 = (((jl_StringBuilder__init_()).$append1($rt_s(3393))).$append1(var$1.$dataFileName)).$append1($rt_s(93));
                     lkh_Factor_$callClinit();
-                    lkh_Factor$SITdataException__init_(var$13, ((((((((var$1.$append1(lkh_Factor_nl)).$append1($rt_s(3393))).$append1(var$4)).$append1($rt_s(383))).$append1(var$5)).$append1($rt_s(3394))).$append3(var$12)).$append1($rt_s(3395))).$toString());
+                    lkh_Factor$SITdataException__init_(var$13, ((((((((var$1.$append1(lkh_Factor_nl)).$append1($rt_s(3394))).$append1(var$4)).$append1($rt_s(383))).$append1(var$5)).$append1($rt_s(3395))).$append3(var$12)).$append1($rt_s(3396))).$toString());
                     $rt_throw(var$13);
                 }
                 if ($rt_imul(var$6, var$7) > 0) {
                     var$14 = new lkh_Factor$SITdataException;
-                    var$1 = (((jl_StringBuilder__init_()).$append1($rt_s(3392))).$append1(var$1.$dataFileName)).$append1($rt_s(93));
+                    var$1 = (((jl_StringBuilder__init_()).$append1($rt_s(3393))).$append1(var$1.$dataFileName)).$append1($rt_s(93));
                     lkh_Factor_$callClinit();
-                    lkh_Factor$SITdataException__init_(var$14, ((((((((var$1.$append1(lkh_Factor_nl)).$append1($rt_s(3393))).$append1(var$4)).$append1($rt_s(383))).$append1(var$5)).$append1($rt_s(3394))).$append3(var$12)).$append1($rt_s(3396))).$toString());
+                    lkh_Factor$SITdataException__init_(var$14, ((((((((var$1.$append1(lkh_Factor_nl)).$append1($rt_s(3394))).$append1(var$4)).$append1($rt_s(383))).$append1(var$5)).$append1($rt_s(3395))).$append3(var$12)).$append1($rt_s(3397))).$toString());
                     $rt_throw(var$14);
                 }
                 if (var$9 < 0)
@@ -62063,7 +62127,7 @@ var main;
                                                 if (var$4.$equals(var$15) && var$0.$namn0.$z.data[var$6] == var$11) {
                                                     var$0.$setEpsilon(var$17, var$6, var$12);
                                                     if (var$3)
-                                                        var$0.$out4.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3397))).$append1(var$8.$trim())).$append1($rt_s(383))).$append1(var$10.$trim())).$append1($rt_s(2854))).$append11(var$12)).$toString());
+                                                        var$0.$out4.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3398))).$append1(var$8.$trim())).$append1($rt_s(383))).$append1(var$10.$trim())).$append1($rt_s(2854))).$append11(var$12)).$toString());
                                                     if (var$14.$equals($rt_s(686)) && var$9 == 1)
                                                         var$0.$setEpsilon(var$0.$nIon, var$6, var$12);
                                                     var$16 = 1;
@@ -62103,7 +62167,7 @@ var main;
                                                 if (var$4.$equals(var$15) && var$0.$namn0.$z.data[var$7] == var$11) {
                                                     var$0.$setEpsilon(var$17, var$7, var$12);
                                                     if (var$3)
-                                                        var$0.$out4.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3397))).$append1(var$8.$trim())).$append1($rt_s(383))).$append1(var$10.$trim())).$append1($rt_s(2854))).$append11(var$12)).$toString());
+                                                        var$0.$out4.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3398))).$append1(var$8.$trim())).$append1($rt_s(383))).$append1(var$10.$trim())).$append1($rt_s(2854))).$append11(var$12)).$toString());
                                                     if (var$14.$equals($rt_s(686)) && var$9 == 1)
                                                         var$0.$setEpsilon(var$0.$nIon, var$7, var$12);
                                                     var$6 = 1;
@@ -62127,18 +62191,18 @@ var main;
             return;
         }
         var$13 = new lkh_Factor$SITdataException;
-        var$1 = (((jl_StringBuilder__init_()).$append1($rt_s(3392))).$append1(var$1.$dataFileName)).$append1($rt_s(93));
+        var$1 = (((jl_StringBuilder__init_()).$append1($rt_s(3393))).$append1(var$1.$dataFileName)).$append1($rt_s(93));
         lkh_Factor_$callClinit();
-        lkh_Factor$SITdataException__init_(var$13, (((((((((var$1.$append1(lkh_Factor_nl)).$append1($rt_s(3393))).$append1(var$4)).$append1($rt_s(383))).$append1(var$5)).$append1($rt_s(3394))).$append3(var$12)).$append1(lkh_Factor_nl)).$append1($rt_s(3398))).$toString());
+        lkh_Factor$SITdataException__init_(var$13, (((((((((var$1.$append1(lkh_Factor_nl)).$append1($rt_s(3394))).$append1(var$4)).$append1($rt_s(383))).$append1(var$5)).$append1($rt_s(3395))).$append3(var$12)).$append1(lkh_Factor_nl)).$append1($rt_s(3399))).$toString());
         $rt_throw(var$13);
     },
     lkh_Factor_setDefaultSITvalues = (var$0, var$1) => {
         let var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11;
         if (var$1 === null)
             var$1 = jl_System_out();
-        var$2 = (jl_StringBuilder__init_()).$append1($rt_s(3399));
+        var$2 = (jl_StringBuilder__init_()).$append1($rt_s(3400));
         lkh_Factor_$callClinit();
-        var$1.$println(((((((((((((((var$2.$append1(lkh_Factor_nl)).$append1($rt_s(3400))).$append1(lkh_Factor_nl)).$append1($rt_s(3401))).$append1(lkh_Factor_nl)).$append1($rt_s(3402))).$append1(lkh_Factor_nl)).$append1($rt_s(3403))).$append1(lkh_Factor_nl)).$append1($rt_s(3404))).$append1(lkh_Factor_nl)).$append1($rt_s(3405))).$append1(lkh_Factor_nl)).$append1($rt_s(3406))).$toString());
+        var$1.$println(((((((((((((((var$2.$append1(lkh_Factor_nl)).$append1($rt_s(3401))).$append1(lkh_Factor_nl)).$append1($rt_s(3402))).$append1(lkh_Factor_nl)).$append1($rt_s(3403))).$append1(lkh_Factor_nl)).$append1($rt_s(3404))).$append1(lkh_Factor_nl)).$append1($rt_s(3405))).$append1(lkh_Factor_nl)).$append1($rt_s(3406))).$append1(lkh_Factor_nl)).$append1($rt_s(3407))).$toString());
         var$3 = 1;
         while (var$3 < (var$0.$nIon + 2 | 0)) {
             a: {
@@ -62266,30 +62330,30 @@ var main;
             }
             var$5 = var$5 + 1 | 0;
         }
-        var$1.$println($rt_s(3407));
+        var$1.$println($rt_s(3408));
     },
     lkh_Factor_printEpsilons = (var$0, var$1) => {
         let var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10;
         if (var$1 === null)
             var$1 = jl_System_out();
         if (var$0.$eps0 === null) {
-            var$2 = !var$0.$concs.$activityCoeffsModel ? $rt_s(1034) : var$0.$concs.$activityCoeffsModel == 2 ? $rt_s(3408) : var$0.$concs.$activityCoeffsModel != 1 ? $rt_s(1309) : $rt_s(1035);
-            var$1.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3409))).$append1(var$2)).$append1($rt_s(3410))).$toString());
+            var$2 = !var$0.$concs.$activityCoeffsModel ? $rt_s(1034) : var$0.$concs.$activityCoeffsModel == 2 ? $rt_s(3409) : var$0.$concs.$activityCoeffsModel != 1 ? $rt_s(1309) : $rt_s(1035);
+            var$1.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3410))).$append1(var$2)).$append1($rt_s(3411))).$toString());
             return;
         }
-        var$1.$println($rt_s(3411));
-        var$1.$print($rt_s(3412));
+        var$1.$println($rt_s(3412));
+        var$1.$print($rt_s(3413));
         var$3 = 0;
         while (var$3 < (var$0.$nIon + 2 | 0)) {
             lkh_Factor_$callClinit();
             var$2 = lkh_Factor_engl;
             var$4 = $rt_createArray(jl_Object, 1);
             var$4.data[0] = jl_Integer_valueOf(var$3);
-            w_Fmt_printf(var$1, var$2, $rt_s(3413), var$4);
+            w_Fmt_printf(var$1, var$2, $rt_s(3414), var$4);
             var$3 = var$3 + 1 | 0;
         }
         var$1.$println0();
-        var$1.$print($rt_s(3412));
+        var$1.$print($rt_s(3413));
         var$5 = 0;
         while (var$5 < var$0.$nIon) {
             if (var$0.$namn0.$ident.data[var$5].$length() <= 10) {
@@ -62297,13 +62361,13 @@ var main;
                 var$2 = lkh_Factor_engl;
                 var$4 = $rt_createArray(jl_Object, 1);
                 var$4.data[0] = var$0.$namn0.$ident.data[var$5];
-                w_Fmt_printf(var$1, var$2, $rt_s(3414), var$4);
+                w_Fmt_printf(var$1, var$2, $rt_s(3415), var$4);
             } else {
                 lkh_Factor_$callClinit();
                 var$6 = lkh_Factor_engl;
                 var$7 = $rt_createArray(jl_Object, 1);
                 var$7.data[0] = var$0.$namn0.$ident.data[var$5].$substring(0, 10);
-                w_Fmt_printf(var$1, var$6, $rt_s(3414), var$7);
+                w_Fmt_printf(var$1, var$6, $rt_s(3415), var$7);
             }
             var$5 = var$5 + 1 | 0;
         }
@@ -62311,10 +62375,10 @@ var main;
         var$6 = lkh_Factor_engl;
         var$4 = $rt_createArray(jl_Object, 3);
         var$7 = var$4.data;
-        var$7[0] = $rt_s(3415);
-        var$7[1] = $rt_s(3416);
+        var$7[0] = $rt_s(3416);
+        var$7[1] = $rt_s(3417);
         var$7[2] = lkh_Factor_nl;
-        w_Fmt_printf(var$1, var$6, $rt_s(3417), var$4);
+        w_Fmt_printf(var$1, var$6, $rt_s(3418), var$4);
         var$5 = 0;
         var$3 = 0;
         var$8 = 0;
@@ -62325,37 +62389,37 @@ var main;
             var$6 = lkh_Factor_engl;
             var$4 = $rt_createArray(jl_Object, 1);
             var$4.data[0] = var$2;
-            w_Fmt_printf(var$1, var$6, $rt_s(3418), var$4);
+            w_Fmt_printf(var$1, var$6, $rt_s(3419), var$4);
             if (var$8 < var$0.$nIon) {
                 if (var$0.$namn0.$ident.data[var$8].$length() <= 10) {
                     var$2 = lkh_Factor_engl;
                     var$4 = $rt_createArray(jl_Object, 1);
                     var$4.data[0] = var$0.$namn0.$ident.data[var$8];
-                    w_Fmt_printf(var$1, var$2, $rt_s(3414), var$4);
+                    w_Fmt_printf(var$1, var$2, $rt_s(3415), var$4);
                 } else {
                     var$2 = lkh_Factor_engl;
                     var$4 = $rt_createArray(jl_Object, 1);
                     var$4.data[0] = var$0.$namn0.$ident.data[var$8].$substring(0, 10);
-                    w_Fmt_printf(var$1, var$2, $rt_s(3414), var$4);
+                    w_Fmt_printf(var$1, var$2, $rt_s(3415), var$4);
                 }
                 var$5 = var$0.$namn0.$z.data[var$8];
             } else if (var$8 == var$0.$nIon) {
                 var$2 = lkh_Factor_engl;
                 var$4 = $rt_createArray(jl_Object, 1);
-                var$4.data[0] = $rt_s(3415);
-                w_Fmt_printf(var$1, var$2, $rt_s(3414), var$4);
+                var$4.data[0] = $rt_s(3416);
+                w_Fmt_printf(var$1, var$2, $rt_s(3415), var$4);
                 var$5 = 1;
             } else if (var$8 == (var$0.$nIon + 1 | 0)) {
                 var$2 = lkh_Factor_engl;
                 var$4 = $rt_createArray(jl_Object, 1);
-                var$4.data[0] = $rt_s(3416);
-                w_Fmt_printf(var$1, var$2, $rt_s(3414), var$4);
+                var$4.data[0] = $rt_s(3417);
+                w_Fmt_printf(var$1, var$2, $rt_s(3415), var$4);
                 var$5 = (-1);
             }
             var$9 = 0;
             while (var$9 < (var$0.$nIon + 2 | 0)) {
                 if (var$9 > var$8)
-                    var$1.$print($rt_s(3419));
+                    var$1.$print($rt_s(3420));
                 else {
                     if (var$9 < var$0.$nIon)
                         var$3 = var$0.$namn0.$z.data[var$9];
@@ -62371,14 +62435,14 @@ var main;
                     if ($rt_imul(var$5, var$3) > 0)
                         var$10 = 1;
                     if (var$10)
-                        var$1.$print($rt_s(3420));
-                    else if (!var$0.$isEpsAssigned(var$8, var$9))
                         var$1.$print($rt_s(3421));
+                    else if (!var$0.$isEpsAssigned(var$8, var$9))
+                        var$1.$print($rt_s(3422));
                     else {
                         var$2 = lkh_Factor_engl;
                         var$4 = $rt_createArray(jl_Object, 1);
                         var$4.data[0] = jl_Double_valueOf(var$0.$getEpsilon(var$8, var$9));
-                        w_Fmt_printf(var$1, var$2, $rt_s(3422), var$4);
+                        w_Fmt_printf(var$1, var$2, $rt_s(3423), var$4);
                     }
                 }
                 var$9 = var$9 + 1 | 0;
@@ -62386,7 +62450,7 @@ var main;
             var$1.$println0();
             var$8 = var$8 + 1 | 0;
         }
-        var$1.$println(((((((((((jl_StringBuilder__init_()).$append1($rt_s(3423))).$append1(lkh_Factor_nl)).$append1($rt_s(3424))).$append1(lkh_Factor_nl)).$append1($rt_s(3425))).$append1(lkh_Factor_nl)).$append1($rt_s(3426))).$append1(lkh_Factor_nl)).$append1($rt_s(3427))).$toString());
+        var$1.$println(((((((((((jl_StringBuilder__init_()).$append1($rt_s(3424))).$append1(lkh_Factor_nl)).$append1($rt_s(3425))).$append1(lkh_Factor_nl)).$append1($rt_s(3426))).$append1(lkh_Factor_nl)).$append1($rt_s(3427))).$append1(lkh_Factor_nl)).$append1($rt_s(3428))).$toString());
     },
     lkh_Factor_getEpsilon = (var$0, var$1, var$2) => {
         let var$3, var$4;
@@ -62409,7 +62473,7 @@ var main;
             var$4 = var$0.$out4;
             var$5 = (jl_StringBuilder__init_()).$append1($rt_s(1223));
             lkh_Factor_$callClinit();
-            var$4.$println(((((var$5.$append1(lkh_Factor_nl)).$append1($rt_s(3428))).$append1(lkh_Factor_nl)).$append1($rt_s(1223))).$toString());
+            var$4.$println(((((var$5.$append1(lkh_Factor_nl)).$append1($rt_s(3429))).$append1(lkh_Factor_nl)).$append1($rt_s(1223))).$toString());
             return;
         }
         if (var$1 >= 0 && var$2 >= 0) {
@@ -62422,7 +62486,7 @@ var main;
         var$5 = var$0.$out4;
         var$4 = (jl_StringBuilder__init_()).$append1($rt_s(1223));
         lkh_Factor_$callClinit();
-        var$5.$println(((((var$4.$append1(lkh_Factor_nl)).$append1($rt_s(3429))).$append1(lkh_Factor_nl)).$append1($rt_s(1223))).$toString());
+        var$5.$println(((((var$4.$append1(lkh_Factor_nl)).$append1($rt_s(3430))).$append1(lkh_Factor_nl)).$append1($rt_s(1223))).$toString());
     },
     lkh_Factor_isEpsAssigned = (var$0, var$1, var$2) => {
         let var$3, var$4;
@@ -62446,44 +62510,44 @@ var main;
         if (var$2 === null)
             var$2 = jl_System_out();
         if (var$1)
-            var$2.$println($rt_s(3430));
+            var$2.$println($rt_s(3431));
         if (!var$0.$dataNotSupplied && var$0.$concs.$activityCoeffsModel >= 0 && var$0.$concs.$activityCoeffsModel <= 2) {
             var$0.$getH2Oparameters();
             if (!(isNaN(var$0.$rhoH2O) ? 1 : 0) && !(isNaN(var$0.$eps_H2O) ? 1 : 0) && !(isNaN(var$0.$Agamma) ? 1 : 0)) {
-                var$3 = var$0.$concs.$ionicStr < 0.0 ? $rt_s(3431) : jl_Double_toString(var$0.$concs.$ionicStr);
+                var$3 = var$0.$concs.$ionicStr < 0.0 ? $rt_s(3432) : jl_Double_toString(var$0.$concs.$ionicStr);
                 if (!var$0.$concs.$activityCoeffsModel) {
                     if (!var$1)
-                        var$2.$println($rt_s(3432));
+                        var$2.$println($rt_s(3433));
                     else {
                         var$4 = lkh_Factor_engl;
                         var$5 = $rt_createArray(jl_Object, 1);
                         var$5.data[0] = jl_Double_valueOf(var$0.$Agamma);
-                        var$4 = (w_Fmt_format(var$4, $rt_s(3433), var$5)).$trim();
+                        var$4 = (w_Fmt_format(var$4, $rt_s(3434), var$5)).$trim();
                         var$6 = lkh_Factor_engl;
                         var$5 = $rt_createArray(jl_Object, 1);
                         var$5.data[0] = jl_Double_valueOf(0.3);
-                        var$6 = (w_Fmt_format(var$6, $rt_s(3434), var$5)).$trim();
-                        var$2.$println(((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3435))).$append1(var$3)).$append1($rt_s(3436))).$append3(var$0.$concs.$temperature)).$append1($rt_s(3437))).$append1(lkh_Factor_nl)).$append1($rt_s(2374))).$append1(lkh_Factor_nl)).$append1($rt_s(2375))).$append1(var$4)).$append1($rt_s(3438))).$append1(var$6)).$append1($rt_s(2386))).$toString());
+                        var$6 = (w_Fmt_format(var$6, $rt_s(3435), var$5)).$trim();
+                        var$2.$println(((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3436))).$append1(var$3)).$append1($rt_s(3437))).$append3(var$0.$concs.$temperature)).$append1($rt_s(3438))).$append1(lkh_Factor_nl)).$append1($rt_s(2374))).$append1(lkh_Factor_nl)).$append1($rt_s(2375))).$append1(var$4)).$append1($rt_s(3439))).$append1(var$6)).$append1($rt_s(2386))).$toString());
                         if (var$0.$cs4.$jWater >= 0)
-                            var$2.$println((((((((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3439))).$append1(lkh_Factor_nl)).$append1($rt_s(3440))).$append1(lkh_Factor_nl)).$append1($rt_s(3441))).$append1(lkh_Factor_nl)).$append1($rt_s(3442))).$append1(var$4)).$append1($rt_s(3443))).$append1(lkh_Factor_nl)).$append1($rt_s(3444))).$append1(var$4)).$append1($rt_s(1206))).$append1(var$6)).$append1($rt_s(3445))).$append1(lkh_Factor_nl)).$append1($rt_s(3446))).$append1($rt_s(1088))).$toString());
+                            var$2.$println((((((((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3440))).$append1(lkh_Factor_nl)).$append1($rt_s(3441))).$append1(lkh_Factor_nl)).$append1($rt_s(3442))).$append1(lkh_Factor_nl)).$append1($rt_s(3443))).$append1(var$4)).$append1($rt_s(3444))).$append1(lkh_Factor_nl)).$append1($rt_s(3445))).$append1(var$4)).$append1($rt_s(1206))).$append1(var$6)).$append1($rt_s(3446))).$append1(lkh_Factor_nl)).$append1($rt_s(3447))).$append1($rt_s(1088))).$toString());
                     }
                 }
                 if (var$0.$concs.$activityCoeffsModel == 1) {
                     if (!var$1)
-                        var$2.$println($rt_s(3447));
+                        var$2.$println($rt_s(3448));
                     else {
                         var$4 = lkh_Factor_engl;
                         var$5 = $rt_createArray(jl_Object, 1);
                         var$5.data[0] = jl_Double_valueOf(var$0.$Agamma);
-                        var$4 = (w_Fmt_format(var$4, $rt_s(3433), var$5)).$trim();
+                        var$4 = (w_Fmt_format(var$4, $rt_s(3434), var$5)).$trim();
                         var$0.$rB = 4.56620482473 * var$0.$Bgamma;
                         var$6 = lkh_Factor_engl;
                         var$5 = $rt_createArray(jl_Object, 1);
                         var$5.data[0] = jl_Double_valueOf(var$0.$rB);
                         var$6 = (w_Fmt_format(var$6, $rt_s(2383), var$5)).$trim();
-                        var$2.$println(((((((((((((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3435))).$append1(var$3)).$append1($rt_s(3448))).$append3(var$0.$concs.$temperature)).$append1($rt_s(3449))).$append3(var$0.$concs.$pressure)).$append1($rt_s(1541))).$append1(lkh_Factor_nl)).$append1($rt_s(3450))).$append11(var$0.$rhoH2O)).$append1($rt_s(3451))).$append11(var$0.$eps_H2O)).$append1($rt_s(3452))).$append1(lkh_Factor_nl)).$append1($rt_s(2378))).$append1(var$4)).$append1($rt_s(2379))).$append1(var$6)).$append1($rt_s(2380))).$append1(lkh_Factor_nl)).$append1($rt_s(3453))).$append1(lkh_Factor_nl)).$append1($rt_s(3454))).$toString());
+                        var$2.$println(((((((((((((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3436))).$append1(var$3)).$append1($rt_s(3449))).$append3(var$0.$concs.$temperature)).$append1($rt_s(3450))).$append3(var$0.$concs.$pressure)).$append1($rt_s(1541))).$append1(lkh_Factor_nl)).$append1($rt_s(3451))).$append11(var$0.$rhoH2O)).$append1($rt_s(3452))).$append11(var$0.$eps_H2O)).$append1($rt_s(3453))).$append1(lkh_Factor_nl)).$append1($rt_s(2378))).$append1(var$4)).$append1($rt_s(2379))).$append1(var$6)).$append1($rt_s(2380))).$append1(lkh_Factor_nl)).$append1($rt_s(3454))).$append1(lkh_Factor_nl)).$append1($rt_s(3455))).$toString());
                         if (var$0.$cs4.$jWater >= 0)
-                            var$2.$println((((((((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3439))).$append1(lkh_Factor_nl)).$append1($rt_s(3440))).$append1(lkh_Factor_nl)).$append1($rt_s(3441))).$append1(lkh_Factor_nl)).$append1($rt_s(3442))).$append1(var$4)).$append1($rt_s(3455))).$append1(var$6)).$append1($rt_s(3456))).$append1(lkh_Factor_nl)).$append1($rt_s(3457))).$append1(lkh_Factor_nl)).$append1($rt_s(3446))).$append1($rt_s(1566))).$append1(lkh_Factor_nl)).$append1($rt_s(3458))).$toString());
+                            var$2.$println((((((((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3440))).$append1(lkh_Factor_nl)).$append1($rt_s(3441))).$append1(lkh_Factor_nl)).$append1($rt_s(3442))).$append1(lkh_Factor_nl)).$append1($rt_s(3443))).$append1(var$4)).$append1($rt_s(3456))).$append1(var$6)).$append1($rt_s(3457))).$append1(lkh_Factor_nl)).$append1($rt_s(3458))).$append1(lkh_Factor_nl)).$append1($rt_s(3447))).$append1($rt_s(1566))).$append1(lkh_Factor_nl)).$append1($rt_s(3459))).$toString());
                     }
                     if (var$0.$nIon > 0) {
                         if (var$0.$eps0 === null)
@@ -62499,15 +62563,15 @@ var main;
                                         throw $$e;
                                     }
                                 }
-                                $rt_throw(lkh_Factor$SITdataException__init_0(((((jl_StringBuilder__init_()).$append1($rt_s(3372))).$append1(lkh_Factor_nl)).$append1(var$2.$toString())).$toString()));
+                                $rt_throw(lkh_Factor$SITdataException__init_0(((((jl_StringBuilder__init_()).$append1($rt_s(3373))).$append1(lkh_Factor_nl)).$append1(var$2.$toString())).$toString()));
                             }
                         if (var$1)
                             var$0.$printEpsilons(var$2);
                     }
                 } else if (var$0.$concs.$activityCoeffsModel == 2) {
-                    var$7 = var$0.$concs.$ionicStr < 0.0 ? $rt_s(727) : (((jl_StringBuilder__init_()).$append1($rt_s(3459))).$append3( -jl_Math_log10(1.0 + 0.0180153 * var$0.$concs.$ionicStr))).$toString();
+                    var$7 = var$0.$concs.$ionicStr < 0.0 ? $rt_s(727) : (((jl_StringBuilder__init_()).$append1($rt_s(3460))).$append3( -jl_Math_log10(1.0 + 0.0180153 * var$0.$concs.$ionicStr))).$toString();
                     if (!var$1)
-                        var$2.$println($rt_s(3460));
+                        var$2.$println($rt_s(3461));
                     else {
                         var$4 = lkh_Factor_engl;
                         var$5 = $rt_createArray(jl_Object, 1);
@@ -62522,13 +62586,13 @@ var main;
                         var$5 = $rt_createArray(jl_Object, 1);
                         var$5.data[0] = jl_Double_valueOf(var$0.$bgi);
                         var$10 = (w_Fmt_format(var$4, $rt_s(2383), var$5)).$trim();
-                        var$2.$println(((((((((((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3435))).$append1(var$3)).$append1($rt_s(3436))).$append3(var$0.$concs.$temperature)).$append1($rt_s(3449))).$append3(var$0.$concs.$pressure)).$append1($rt_s(1541))).$append1(lkh_Factor_nl)).$append1($rt_s(2382))).$append1(lkh_Factor_nl)).$append1($rt_s(2378))).$append1(var$8)).$append1($rt_s(2384))).$append1(var$9)).$append1($rt_s(2385))).$append1(var$10)).$append1($rt_s(2386))).$append1(lkh_Factor_nl)).$append1($rt_s(3461))).$append1(var$7)).$append1($rt_s(342))).$toString());
+                        var$2.$println(((((((((((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3436))).$append1(var$3)).$append1($rt_s(3437))).$append3(var$0.$concs.$temperature)).$append1($rt_s(3450))).$append3(var$0.$concs.$pressure)).$append1($rt_s(1541))).$append1(lkh_Factor_nl)).$append1($rt_s(2382))).$append1(lkh_Factor_nl)).$append1($rt_s(2378))).$append1(var$8)).$append1($rt_s(2384))).$append1(var$9)).$append1($rt_s(2385))).$append1(var$10)).$append1($rt_s(2386))).$append1(lkh_Factor_nl)).$append1($rt_s(3462))).$append1(var$7)).$append1($rt_s(342))).$toString());
                         if (var$0.$cs4.$jWater >= 0)
-                            var$2.$println((((((((((((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3439))).$append1(lkh_Factor_nl)).$append1($rt_s(3440))).$append1(lkh_Factor_nl)).$append1($rt_s(3441))).$append1(lkh_Factor_nl)).$append1($rt_s(3462))).$append1(var$7)).$append1($rt_s(3463))).$append1(lkh_Factor_nl)).$append1($rt_s(3464))).$append1(var$8)).$append1($rt_s(3455))).$append1(var$9)).$append1($rt_s(3456))).$append1(lkh_Factor_nl)).$append1($rt_s(3465))).$append1(var$10)).$append1($rt_s(2386))).$append1(lkh_Factor_nl)).$append1($rt_s(3446))).$append1($rt_s(1088))).$toString());
+                            var$2.$println((((((((((((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3440))).$append1(lkh_Factor_nl)).$append1($rt_s(3441))).$append1(lkh_Factor_nl)).$append1($rt_s(3442))).$append1(lkh_Factor_nl)).$append1($rt_s(3463))).$append1(var$7)).$append1($rt_s(3464))).$append1(lkh_Factor_nl)).$append1($rt_s(3465))).$append1(var$8)).$append1($rt_s(3456))).$append1(var$9)).$append1($rt_s(3457))).$append1(lkh_Factor_nl)).$append1($rt_s(3466))).$append1(var$10)).$append1($rt_s(2386))).$append1(lkh_Factor_nl)).$append1($rt_s(3447))).$append1($rt_s(1088))).$toString());
                     }
                 }
                 if (var$1)
-                    var$2.$println($rt_s(3430));
+                    var$2.$println($rt_s(3431));
                 return;
             }
             var$0.$concs.$activityCoeffsModel = (-1);
@@ -62537,16 +62601,16 @@ var main;
             var$0.$concs.$phi = NaN;
             var$0.$concs.$sumM = NaN;
             var$0.$concs.$electricBalance = NaN;
-            $rt_throw(jl_IllegalArgumentException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3466))).$append1(lkh_Factor_nl)).$append1($rt_s(3467))).$append1(lkh_Factor_nl)).$append1($rt_s(3468))).$toString()));
+            $rt_throw(jl_IllegalArgumentException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3467))).$append1(lkh_Factor_nl)).$append1($rt_s(3468))).$append1(lkh_Factor_nl)).$append1($rt_s(3469))).$toString()));
         }
         if (var$1) {
-            var$4 = (jl_StringBuilder__init_()).$append1($rt_s(3469));
+            var$4 = (jl_StringBuilder__init_()).$append1($rt_s(3470));
             lkh_Factor_$callClinit();
-            var$2.$println((((((var$4.$append1(lkh_Factor_nl)).$append1($rt_s(3470))).$append6(var$0.$dataNotSupplied)).$append1($rt_s(3471))).$append2(var$0.$concs.$activityCoeffsModel)).$toString());
+            var$2.$println((((((var$4.$append1(lkh_Factor_nl)).$append1($rt_s(3471))).$append6(var$0.$dataNotSupplied)).$append1($rt_s(3472))).$append2(var$0.$concs.$activityCoeffsModel)).$toString());
         }
-        var$2.$println($rt_s(3472));
+        var$2.$println($rt_s(3473));
         if (var$1)
-            var$2.$println($rt_s(3430));
+            var$2.$println($rt_s(3431));
     },
     lkh_Factor_calcIonicStr = (var$0, var$1, var$2) => {
         let var$3, var$4, var$5, var$6, var$7;
@@ -62571,7 +62635,7 @@ var main;
             return 0;
         if (var$1.$length() <= 3)
             return 0;
-        return !(var$1.$toUpperCase()).$endsWith($rt_s(3473)) && !(var$1.$toUpperCase()).$endsWith($rt_s(3474)) ? 0 : 1;
+        return !(var$1.$toUpperCase()).$endsWith($rt_s(3474)) && !(var$1.$toUpperCase()).$endsWith($rt_s(3475)) ? 0 : 1;
     },
     lkh_Factor_b_gamma_NaCl = (var$1, var$2) => {
         let var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, $$je;
@@ -62593,7 +62657,7 @@ var main;
                         $$je = $rt_wrapException($$e);
                         if ($$je instanceof jl_Exception) {
                             var$4 = $$je;
-                            $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3475))).$append1(var$4.$toString())).$toString()));
+                            $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(3476))).$append1(var$4.$toString())).$toString()));
                         } else {
                             throw $$e;
                         }
@@ -62623,9 +62687,9 @@ var main;
                 var$1 = var$2 / (9.151413811620529 * var$1);
                 return var$1;
             }
-            $rt_throw(jl_IllegalArgumentException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3476))).$append3(var$1)).$append1($rt_s(1246))).$append3(var$2)).$append1($rt_s(3477))).$toString()));
+            $rt_throw(jl_IllegalArgumentException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3477))).$append3(var$1)).$append1($rt_s(1246))).$append3(var$2)).$append1($rt_s(3478))).$toString()));
         }
-        $rt_throw(jl_IllegalArgumentException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3476))).$append3(var$1)).$append1($rt_s(1246))).$append3(var$2)).$append1($rt_s(3478))).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3477))).$append3(var$1)).$append1($rt_s(1246))).$append3(var$2)).$append1($rt_s(3479))).$toString()));
     },
     lkh_Factor_log10aH2O = (var$0, var$1, var$2) => {
         var$1 =  -var$1 * var$2 / 127.8120437511266;
@@ -62868,7 +62932,7 @@ var main;
         ji_FileOutputStream_$callClinit();
         ji_OutputStream__init_($this);
         if (($file.$getName()).$isEmpty())
-            $rt_throw(ji_FileNotFoundException__init_0($rt_s(3479)));
+            $rt_throw(ji_FileNotFoundException__init_0($rt_s(3480)));
         $parentVirtualFile = $file.$findParentFile();
         if ($parentVirtualFile !== null && $parentVirtualFile.$isDirectory())
             a: {
@@ -62891,7 +62955,7 @@ var main;
                 return;
             $rt_throw(ji_FileNotFoundException__init_());
         }
-        $rt_throw(ji_FileNotFoundException__init_0($rt_s(3480)));
+        $rt_throw(ji_FileNotFoundException__init_0($rt_s(3481)));
     },
     ji_FileOutputStream__init_6 = (var_0, var_1) => {
         let var_2 = new ji_FileOutputStream();
@@ -63287,7 +63351,7 @@ var main;
                     var$3 = null;
                     var$4 = jl_StringBuilder__init_();
                     jl_StringBuilder_append(jl_StringBuilder_append1(var$4, 47), $name);
-                    jn_URI__init_(var$2, $rt_s(3481), var$3, jl_StringBuilder_toString(var$4), null, null);
+                    jn_URI__init_(var$2, $rt_s(3482), var$3, jl_StringBuilder_toString(var$4), null, null);
                 } catch ($$e) {
                     $$je = $rt_wrapException($$e);
                     if ($$je instanceof jn_URISyntaxException) {
@@ -63302,7 +63366,7 @@ var main;
                 try {
                     if (!$name.$startsWith($rt_s(2874)))
                         break c;
-                    var$2 = jn_URI__init_5($rt_s(3481), $rt_s(124), $name, null);
+                    var$2 = jn_URI__init_5($rt_s(3482), $rt_s(124), $name, null);
                 } catch ($$e) {
                     $$je = $rt_wrapException($$e);
                     if ($$je instanceof jn_URISyntaxException) {
@@ -63314,7 +63378,7 @@ var main;
                 return var$2;
             }
             try {
-                var$5 = jn_URI__init_4($rt_s(3481), null, $name, null, null);
+                var$5 = jn_URI__init_4($rt_s(3482), null, $name, null, null);
             } catch ($$e) {
                 $$je = $rt_wrapException($$e);
                 if ($$je instanceof jn_URISyntaxException) {
@@ -63463,10 +63527,10 @@ var main;
     };
     function d_DBSearch$SearchInternalException() {
         jl_Exception.call(this);
-        this.$this$012 = null;
+        this.$this$013 = null;
     }
     let d_DBSearch$SearchInternalException__init_0 = (var$0, var$1) => {
-        var$0.$this$012 = var$1;
+        var$0.$this$013 = var$1;
         jl_Exception__init_1(var$0);
     },
     d_DBSearch$SearchInternalException__init_2 = var_0 => {
@@ -63475,7 +63539,7 @@ var main;
         return var_1;
     },
     d_DBSearch$SearchInternalException__init_1 = (var$0, var$1, var$2) => {
-        var$0.$this$012 = var$1;
+        var$0.$this$013 = var$1;
         jl_Exception__init_(var$0, var$2);
     },
     d_DBSearch$SearchInternalException__init_ = (var_0, var_1) => {
@@ -63798,11 +63862,11 @@ var main;
         if (var$2 <= 1)
             return var$1;
         var$3 = var$1.$toUpperCase();
-        if (var$2 > 3 && !(!var$3.$endsWith($rt_s(3482)) && !var$3.$endsWith($rt_s(3483)) && !var$3.$endsWith($rt_s(3484)) && !var$3.$endsWith($rt_s(3474)) && !var$3.$endsWith($rt_s(3473))))
+        if (var$2 > 3 && !(!var$3.$endsWith($rt_s(3483)) && !var$3.$endsWith($rt_s(3484)) && !var$3.$endsWith($rt_s(3485)) && !var$3.$endsWith($rt_s(3475)) && !var$3.$endsWith($rt_s(3474))))
             return var$1.$substring(0, var$2 - 3 | 0);
-        if (var$2 > 4 && !(!var$3.$endsWith($rt_s(3485)) && !var$3.$endsWith($rt_s(3486)) && !var$3.$endsWith($rt_s(1837))))
+        if (var$2 > 4 && !(!var$3.$endsWith($rt_s(3486)) && !var$3.$endsWith($rt_s(3487)) && !var$3.$endsWith($rt_s(1837))))
             return var$1.$substring(0, var$2 - 4 | 0);
-        if (var$2 > 5 && !(!var$3.$endsWith($rt_s(3487)) && !var$3.$endsWith($rt_s(3488))))
+        if (var$2 > 5 && !(!var$3.$endsWith($rt_s(3488)) && !var$3.$endsWith($rt_s(3489))))
             return var$1.$substring(0, var$2 - 5 | 0);
         if (jl_Character_isLetter(var$1.$charAt(var$2 - 1 | 0)))
             return var$1;
@@ -63823,20 +63887,20 @@ var main;
         lc_Util_$callClinit();
         if (var$1 !== null && var$1.$length() > 1) {
             var$1 = var$1.$toUpperCase();
-            return !var$1.$equals($rt_s(3489)) && !var$1.$equals($rt_s(3490)) && !var$1.$equals($rt_s(3491)) && !var$1.$equals($rt_s(3492)) && !var$1.$equals($rt_s(3493)) && !var$1.$equals($rt_s(3494)) ? 0 : 1;
+            return !var$1.$equals($rt_s(3490)) && !var$1.$equals($rt_s(3491)) && !var$1.$equals($rt_s(3492)) && !var$1.$equals($rt_s(3493)) && !var$1.$equals($rt_s(3494)) && !var$1.$equals($rt_s(3495)) ? 0 : 1;
         }
         return 0;
     },
     lc_Util_isWater = var$1 => {
         lc_Util_$callClinit();
         if (var$1 !== null && var$1.$length() > 2)
-            return !var$1.$equals($rt_s(1547)) && !(var$1.$toUpperCase()).$equals($rt_s(3495)) ? 0 : 1;
+            return !var$1.$equals($rt_s(1547)) && !(var$1.$toUpperCase()).$equals($rt_s(3496)) ? 0 : 1;
         return 0;
     },
     lc_Util_isGas = var$1 => {
         lc_Util_$callClinit();
         if (var$1 !== null && var$1.$length() > 3)
-            return (var$1.$toUpperCase()).$endsWith($rt_s(3473));
+            return (var$1.$toUpperCase()).$endsWith($rt_s(3474));
         return 0;
     },
     lc_Util_isCation = var$1 => {
@@ -63850,24 +63914,24 @@ var main;
         lc_Util_$callClinit();
         if (var$1 !== null && var$1.$length() > 3) {
             var$2 = var$1.$toUpperCase();
-            if (var$2.$endsWith($rt_s(3482)))
+            if (var$2.$endsWith($rt_s(3483)))
+                return 1;
+            if (var$2.$endsWith($rt_s(3485)))
                 return 1;
             if (var$2.$endsWith($rt_s(3484)))
                 return 1;
-            if (var$2.$endsWith($rt_s(3483)))
-                return 1;
-            if (var$2.$endsWith($rt_s(3474)))
+            if (var$2.$endsWith($rt_s(3475)))
                 return 1;
             if (var$1.$length() > 4) {
-                if (var$2.$endsWith($rt_s(3485)))
-                    return 1;
                 if (var$2.$endsWith($rt_s(3486)))
+                    return 1;
+                if (var$2.$endsWith($rt_s(3487)))
                     return 1;
             }
             if (var$1.$length() > 5) {
-                if (var$2.$endsWith($rt_s(3487)))
-                    return 1;
                 if (var$2.$endsWith($rt_s(3488)))
+                    return 1;
+                if (var$2.$endsWith($rt_s(3489)))
                     return 1;
             }
             return 0;
@@ -63877,7 +63941,7 @@ var main;
     lc_Util_isLiquid = var$1 => {
         lc_Util_$callClinit();
         if (var$1 !== null && var$1.$length() > 3)
-            return (var$1.$toUpperCase()).$endsWith($rt_s(3474));
+            return (var$1.$toUpperCase()).$endsWith($rt_s(3475));
         return 0;
     },
     lc_Util_is_cr_or_c_solid = var$1 => {
@@ -63885,9 +63949,9 @@ var main;
         lc_Util_$callClinit();
         if (var$1 !== null && var$1.$length() > 3) {
             var$2 = var$1.$toUpperCase();
-            if (var$2.$endsWith($rt_s(3483)))
+            if (var$2.$endsWith($rt_s(3484)))
                 return 1;
-            if (var$1.$length() > 4 && var$2.$endsWith($rt_s(3485)))
+            if (var$1.$length() > 4 && var$2.$endsWith($rt_s(3486)))
                 return 1;
             return 0;
         }
@@ -63897,7 +63961,7 @@ var main;
         lc_Util_$callClinit();
         if (var$1 !== null && var$1.$length() > 4) {
             var$1 = var$1.$toUpperCase();
-            return var$1.$endsWith($rt_s(3485));
+            return var$1.$endsWith($rt_s(3486));
         }
         return 0;
     },
@@ -63905,7 +63969,7 @@ var main;
         lc_Util_$callClinit();
         if (var$1 !== null && var$1.$length() > 3) {
             var$1 = var$1.$toUpperCase();
-            return var$1.$endsWith($rt_s(3483));
+            return var$1.$endsWith($rt_s(3484));
         }
         return 0;
     },
@@ -63964,7 +64028,7 @@ var main;
         if (isNaN(var$1) ? 1 : 0)
             return $rt_s(1880);
         if (jl_Double_isInfinite(var$1))
-            return $rt_s(3496);
+            return $rt_s(3497);
         var$2 = jl_Math_max((-3.4028234663852886E38), jl_Math_min0(3.4028234663852886E38, var$1));
         if (var$2 === -0.0)
             var$2 = 0.0;
@@ -63998,14 +64062,14 @@ var main;
         if (isNaN(var$1) ? 1 : 0)
             return $rt_s(1880);
         if (jl_Double_isInfinite(var$1))
-            return $rt_s(3496);
+            return $rt_s(3497);
         if (var$1 === 0.0)
             var$1 = 0.0;
         if (!(jl_Math_abs(var$1) < 0.01 && var$1 !== 0.0) && !(jl_Math_abs(var$1) > 9999.0)) {
-            lc_Util_myFormatter.$applyPattern($rt_s(3497));
+            lc_Util_myFormatter.$applyPattern($rt_s(3498));
             var$2 = jt_NumberFormat_format(lc_Util_myFormatter, var$1);
         } else {
-            lc_Util_myFormatterExp.$applyPattern($rt_s(3498));
+            lc_Util_myFormatterExp.$applyPattern($rt_s(3499));
             var$2 = jt_NumberFormat_format(lc_Util_myFormatterExp, var$1);
         }
         if (var$2.$startsWith($rt_s(1636)))
@@ -64018,14 +64082,14 @@ var main;
         if (isNaN(var$1) ? 1 : 0)
             return $rt_s(1880);
         if (jl_Double_isInfinite(var$1))
-            return $rt_s(3496);
+            return $rt_s(3497);
         if (var$1 === 0.0)
             var$1 = 0.0;
         if (!(jl_Math_abs(var$1) < 0.001 && var$1 !== 0.0) && !(jl_Math_abs(var$1) > 1000.0)) {
-            lc_Util_myFormatter.$applyPattern($rt_s(3499));
+            lc_Util_myFormatter.$applyPattern($rt_s(3500));
             var$2 = jt_NumberFormat_format(lc_Util_myFormatter, var$1);
         } else {
-            lc_Util_myFormatterExp.$applyPattern($rt_s(3500));
+            lc_Util_myFormatterExp.$applyPattern($rt_s(3501));
             var$2 = jt_NumberFormat_format(lc_Util_myFormatterExp, var$1);
         }
         if (var$2.$startsWith($rt_s(1636)))
@@ -64038,14 +64102,14 @@ var main;
         if (isNaN(var$1) ? 1 : 0)
             return $rt_s(1880);
         if (jl_Double_isInfinite(var$1))
-            return $rt_s(3496);
+            return $rt_s(3497);
         if (var$1 === 0.0)
             var$1 = 0.0;
         if (!(jl_Math_abs(var$1) < 0.001 && var$1 !== 0.0) && !(jl_Math_abs(var$1) > 1000.0)) {
-            lc_Util_myFormatter.$applyPattern($rt_s(3501));
+            lc_Util_myFormatter.$applyPattern($rt_s(3502));
             var$2 = jt_NumberFormat_format(lc_Util_myFormatter, var$1);
         } else {
-            lc_Util_myFormatterExp.$applyPattern($rt_s(3502));
+            lc_Util_myFormatterExp.$applyPattern($rt_s(3503));
             var$2 = jt_NumberFormat_format(lc_Util_myFormatterExp, var$1);
         }
         if (var$2.$startsWith($rt_s(1636)))
@@ -64164,22 +64228,22 @@ var main;
         lc_Util_myFormatter = lc_Util_nf;
         lc_Util_myFormatter.$setGroupingUsed(0);
         lc_Util_myFormatter.$setDecimalSeparatorAlwaysShown(0);
-        lc_Util_myFormatter.$applyPattern($rt_s(3503));
+        lc_Util_myFormatter.$applyPattern($rt_s(3504));
         lc_Util_myFormatterExp = lc_Util_nfe;
         lc_Util_myFormatterExp.$setGroupingUsed(0);
         lc_Util_myFormatterExp.$setDecimalSeparatorAlwaysShown(0);
-        lc_Util_myFormatterExp.$applyPattern($rt_s(3498));
+        lc_Util_myFormatterExp.$applyPattern($rt_s(3499));
         lc_Util_myFormatterInt = lc_Util_nfi;
         lc_Util_myFormatterInt.$setGroupingUsed(0);
         lc_Util_myFormatterInt.$setDecimalSeparatorAlwaysShown(0);
-        lc_Util_myFormatterInt.$applyPattern($rt_s(3504));
+        lc_Util_myFormatterInt.$applyPattern($rt_s(3505));
     };
     function lkr_ReadDataLib$DataReadException() {
         lkr_ReadDataLib$ReadDataLibException.call(this);
-        this.$this$049 = null;
+        this.$this$050 = null;
     }
     let lkr_ReadDataLib$DataReadException__init_ = (var$0, var$1, var$2) => {
-        var$0.$this$049 = var$1;
+        var$0.$this$050 = var$1;
         lkr_ReadDataLib$ReadDataLibException__init_(var$0, var$1, var$2);
     },
     lkr_ReadDataLib$DataReadException__init_0 = (var_0, var_1) => {
@@ -64202,10 +64266,10 @@ var main;
     function ju_Properties$MyInputStream() {
         let a = this; jl_Object.call(a);
         a.$in2 = null;
-        a.$this$046 = null;
+        a.$this$047 = null;
     }
     let ju_Properties$MyInputStream__init_ = ($this, $this$0, $in) => {
-        $this.$this$046 = $this$0;
+        $this.$this$047 = $this$0;
         jl_Object__init_($this);
         $this.$in2 = ji_BufferedInputStream__init_0($in);
     },
@@ -64372,9 +64436,9 @@ var main;
     },
     ju_Formatter$FormatWriter_verifyFloatFlags = $this => {
         if ($this.$flags & 8 && $this.$flags & 16)
-            $rt_throw(ju_IllegalFormatFlagsException__init_($rt_s(3505)));
-        if ($this.$flags & 32 && $this.$flags & 1)
             $rt_throw(ju_IllegalFormatFlagsException__init_($rt_s(3506)));
+        if ($this.$flags & 32 && $this.$flags & 1)
+            $rt_throw(ju_IllegalFormatFlagsException__init_($rt_s(3507)));
         if ($this.$flags & 1 && $this.$width < 0)
             $rt_throw(ju_MissingFormatWidthException__init_($this.$format16.$substring($this.$formatSpecifierStart, $this.$index1)));
     },
@@ -64517,7 +64581,7 @@ var main;
         }
         $sb = jl_StringBuilder__init_();
         if ($this.$flags & 4) {
-            $prefix = $radixLog2 != 4 ? $rt_s(384) : $rt_s(3507);
+            $prefix = $radixLog2 != 4 ? $rt_s(384) : $rt_s(3508);
             var$8 = jl_StringBuilder__init_();
             jl_StringBuilder_append(jl_StringBuilder_append(var$8, $prefix), $str);
             $str = jl_StringBuilder_toString(var$8);
@@ -64538,9 +64602,9 @@ var main;
     },
     ju_Formatter$FormatWriter_verifyIntFlags = $this => {
         if ($this.$flags & 8 && $this.$flags & 16)
-            $rt_throw(ju_IllegalFormatFlagsException__init_($rt_s(3505)));
-        if ($this.$flags & 32 && $this.$flags & 1)
             $rt_throw(ju_IllegalFormatFlagsException__init_($rt_s(3506)));
+        if ($this.$flags & 32 && $this.$flags & 1)
+            $rt_throw(ju_IllegalFormatFlagsException__init_($rt_s(3507)));
         if ($this.$precision0 >= 0)
             $rt_throw(ju_IllegalFormatPrecisionException__init_0($this.$precision0));
         if ($this.$flags & 1 && $this.$width < 0)
@@ -64570,7 +64634,7 @@ var main;
     ju_Formatter$FormatWriter_flagsToString = ($this, $flags) => {
         let $flagIndex;
         $flagIndex = jl_Integer_numberOfTrailingZeros($flags);
-        return jl_String_valueOf1($rt_s(3508).$charAt($flagIndex));
+        return jl_String_valueOf1($rt_s(3509).$charAt($flagIndex));
     },
     ju_Formatter$FormatWriter_mayBeAppendSpaces = ($this, $str) => {
         let $diff, $sb, $i;
@@ -64984,20 +65048,20 @@ var main;
         var$0.$c = var$1.$chemConcs;
         var$0.$factor3 = var$2;
         if (var$0.$c.$dbg >= 3)
-            var$0.$out0.$println(((((((jl_StringBuilder__init_()).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3509))).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3510))).$append2(var$0.$c.$dbg)).$toString());
+            var$0.$out0.$println(((((((jl_StringBuilder__init_()).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3510))).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3511))).$append2(var$0.$c.$dbg)).$toString());
         if (var$1.$Na > 0 && var$1.$mSol >= 0 && var$1.$nx >= 0) {
             if (var$1.$nx != ((var$1.$Ms - var$1.$Na | 0) - var$1.$mSol | 0))
-                $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3511))).$append2(var$1.$nx)).$append1($rt_s(3512))).$append2((var$1.$Ms - var$1.$Na | 0) - var$1.$mSol | 0)).$append1($rt_s(3513))).$toString()));
+                $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3512))).$append2(var$1.$nx)).$append1($rt_s(3513))).$append2((var$1.$Ms - var$1.$Na | 0) - var$1.$mSol | 0)).$append1($rt_s(3514))).$toString()));
             if (var$1.$lBeta.data.length < (var$1.$Ms - var$1.$Na | 0))
-                $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3514))).$append2(var$1.$lBeta.data.length)).$append1($rt_s(3515))).$append2(var$1.$Ms - var$1.$Na | 0)).$append1($rt_s(3516))).$toString()));
+                $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3515))).$append2(var$1.$lBeta.data.length)).$append1($rt_s(3516))).$append2(var$1.$Ms - var$1.$Na | 0)).$append1($rt_s(3517))).$toString()));
             if (var$1.$noll.data.length < var$1.$Ms)
-                $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3517))).$append2(var$1.$noll.data.length)).$append1($rt_s(3515))).$append2(var$1.$Ms)).$append1($rt_s(3518))).$toString()));
+                $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3518))).$append2(var$1.$noll.data.length)).$append1($rt_s(3516))).$append2(var$1.$Ms)).$append1($rt_s(3519))).$toString()));
             if (var$0.$c.$kh.data.length != var$1.$Na)
-                $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3519))).$append2(var$0.$c.$kh.data.length)).$append1($rt_s(3520))).$append2(var$1.$Na)).$append1($rt_s(3521))).$toString()));
+                $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3520))).$append2(var$0.$c.$kh.data.length)).$append1($rt_s(3521))).$append2(var$1.$Na)).$append1($rt_s(3522))).$toString()));
             if (var$0.$c.$logA.data.length < var$1.$Ms)
-                $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3522))).$append2(var$0.$c.$logA.data.length)).$append1($rt_s(3515))).$append2(var$1.$Ms)).$append1($rt_s(3518))).$toString()));
+                $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3523))).$append2(var$0.$c.$logA.data.length)).$append1($rt_s(3516))).$append2(var$1.$Ms)).$append1($rt_s(3519))).$toString()));
             if (var$0.$c.$dbg >= 3)
-                var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3523))).$append2(var$0.$c.$dbg)).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3524))).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3525))).$toString());
+                var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3524))).$append2(var$0.$c.$dbg)).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3525))).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3526))).$toString());
             var$0.$MXA = var$1.$Na;
             var$0.$MXS = var$1.$mSol;
             var$0.$MXX = var$1.$Ms;
@@ -65161,10 +65225,10 @@ var main;
                 var$4 = var$4 + 1 | 0;
             }
             if (var$0.$c.$dbg >= 3)
-                var$0.$out0.$println($rt_s(3526));
+                var$0.$out0.$println($rt_s(3527));
             return;
         }
-        $rt_throw(lkc_Chem$ChemicalParameterException__init_((((((((((jl_StringBuilder__init_()).$append1($rt_s(3527))).$append2(var$1.$Na)).$append1($rt_s(34))).$append2(var$1.$nx)).$append1($rt_s(34))).$append2(var$1.$mSol)).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3528))).$toString()));
+        $rt_throw(lkc_Chem$ChemicalParameterException__init_((((((((((jl_StringBuilder__init_()).$append1($rt_s(3528))).$append2(var$1.$Na)).$append1($rt_s(34))).$append2(var$1.$nx)).$append1($rt_s(34))).$append2(var$1.$mSol)).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3529))).$toString()));
     },
     lkh_HaltaFall__init_0 = (var_0, var_1, var_2) => {
         let var_3 = new lkh_HaltaFall();
@@ -65175,9 +65239,9 @@ var main;
         let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13;
         if (var$0.$c.$dbg >= 3) {
             var$1 = var$0.$out0;
-            var$2 = (jl_StringBuilder__init_()).$append1($rt_s(3529));
+            var$2 = (jl_StringBuilder__init_()).$append1($rt_s(3530));
             lkh_HaltaFall_$callClinit();
-            var$1.$println((((((var$2.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3530))).$append2(var$0.$c.$dbg)).$append1($rt_s(3531))).$append6(var$0.$c.$cont)).$toString());
+            var$1.$println((((((var$2.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3531))).$append2(var$0.$c.$dbg)).$append1($rt_s(3532))).$append6(var$0.$c.$cont)).$toString());
         }
         var$0.$panic = 0;
         var$3 = 0;
@@ -65193,8 +65257,8 @@ var main;
             var$0.$firstTime0 = 0;
             var$0.$iterFasta = 0;
             var$4 = $rt_createArray(jl_String, 2).data;
-            var$4[0] = $rt_s(3532);
-            var$4[1] = $rt_s(3533);
+            var$4[0] = $rt_s(3533);
+            var$4[1] = $rt_s(3534);
             if (jl_Math_abs(var$0.$c.$tol) < 1.0E-20)
                 var$0.$c.$tol = 1.0E-4;
             if (jl_Math_abs(var$0.$c.$tolLogF) < 1.0E-20)
@@ -65219,7 +65283,7 @@ var main;
                     var$0.$tolLoop = var$0.$tolLoop + 1 | 0;
                     var$0.$c.$errFlags = 0;
                     if (var$0.$c.$dbg >= 3)
-                        var$0.$out0.$println(((((((((((jl_StringBuilder__init_()).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3534))).$append2(var$0.$tolLoop)).$append1($rt_s(3535))).$append2(lkh_HaltaFall_iterAC_MAX)).$append1($rt_s(3536))).$append2(var$0.$c.$activityCoeffsModel)).$append1(var$4[var$0.$tolLoop - 1 | 0])).$append1(lkh_HaltaFall_nl)).$toString());
+                        var$0.$out0.$println(((((((((((jl_StringBuilder__init_()).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3535))).$append2(var$0.$tolLoop)).$append1($rt_s(3536))).$append2(lkh_HaltaFall_iterAC_MAX)).$append1($rt_s(3537))).$append2(var$0.$c.$activityCoeffsModel)).$append1(var$4[var$0.$tolLoop - 1 | 0])).$append1(lkh_HaltaFall_nl)).$toString());
                     var$3 = 0;
                     while (var$3 < var$0.$cs.$Na) {
                         var$0.$lnA.data[var$3] = lkh_HaltaFall_ln10 * var$0.$c.$logA.data[var$3];
@@ -65228,7 +65292,7 @@ var main;
                     var$3 = var$0.$nva > 3 ? 2 : 1;
                     var$5 = jl_Math_log10(var$5);
                     if (var$0.$c.$dbg >= 3)
-                        var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3537))).$append11(var$5)).$append1($rt_s(3538))).$append2(var$3)).$toString());
+                        var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3538))).$append11(var$5)).$append1($rt_s(3539))).$append2(var$3)).$toString());
                     var$6 = 1.7976931348623157E308;
                     var$7 = 0.0;
                     if (var$0.$nva > 1) {
@@ -65243,7 +65307,7 @@ var main;
                     }
                     var$6 = jl_Math_min0(var$6, 1.0E-6);
                     if (var$0.$c.$dbg >= 3)
-                        var$0.$out0.$println($rt_s(3539));
+                        var$0.$out0.$println($rt_s(3540));
                     var$0.$tolFasta = 1.7976931348623157E308;
                     var$3 = 0;
                     while (var$3 < var$0.$cs.$Na) {
@@ -65272,13 +65336,13 @@ var main;
                             var$0.$tolFasta = jl_Math_min0(var$0.$tolFasta, var$0.$tolY.data[var$3]);
                         } else {
                             if (var$0.$c.$dbg >= 3)
-                                var$0.$out0.$print($rt_s(3540));
+                                var$0.$out0.$print($rt_s(3541));
                             var$0.$tolY.data[var$3] = NaN;
                         }
                         var$3 = var$3 + 1 | 0;
                     }
                     if (var$0.$c.$dbg >= 3) {
-                        var$0.$out0.$println((((jl_StringBuilder__init_()).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3541))).$toString());
+                        var$0.$out0.$println((((jl_StringBuilder__init_()).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3542))).$toString());
                         var$3 = 0;
                         while (var$3 < var$0.$cs.$Na) {
                             var$0.$out0.$print((((jl_StringBuilder__init_()).$append1($rt_s(131))).$append11(var$0.$tolY.data[var$3])).$toString());
@@ -65286,8 +65350,8 @@ var main;
                         }
                         var$0.$out0.$println0();
                         if (var$0.$c.$activityCoeffsModel >= 0 && var$0.$c.$activityCoeffsModel <= 2)
-                            var$0.$out0.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3542))).$append11(var$0.$tolLogF0)).$append1($rt_s(3543))).$toString());
-                        var$0.$out0.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3544))).$append6(var$0.$c.$cont)).$append1($rt_s(3545))).$append3(0.1)).$append1($rt_s(3546))).$append3(0.01)).$append1($rt_s(3547))).$append3(0.005)).$toString());
+                            var$0.$out0.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3543))).$append11(var$0.$tolLogF0)).$append1($rt_s(3544))).$toString());
+                        var$0.$out0.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3545))).$append6(var$0.$c.$cont)).$append1($rt_s(3546))).$append3(0.1)).$append1($rt_s(3547))).$append3(0.01)).$append1($rt_s(3548))).$append3(0.005)).$toString());
                         var$0.$out0.$println($rt_s(1699));
                         var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(1700))).$append1(ju_Arrays_toString0(var$0.$c.$kh))).$toString());
                         var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(1701))).$append1(ju_Arrays_toString(var$0.$c.$tot))).$toString());
@@ -65303,7 +65367,7 @@ var main;
                     d: {
                         e: while (!var$0.$panic) {
                             if (var$0.$c.$dbg >= 4) {
-                                var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3548))).$append2(var$0.$nva)).$append1($rt_s(3549))).$append2(var$0.$nfall)).$append1($rt_s(3550))).$append2(var$0.$nvaf)).$toString());
+                                var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3549))).$append2(var$0.$nva)).$append1($rt_s(3550))).$append2(var$0.$nfall)).$append1($rt_s(3551))).$append2(var$0.$nvaf)).$toString());
                                 lkh_HaltaFall_printArrays(var$0, 1, 0);
                                 if (var$0.$nvaf > 0)
                                     lkh_HaltaFall_printArraysFasta(var$0, 1, 1, 0, 0, 1, 1, 0, 0);
@@ -65323,7 +65387,7 @@ var main;
                             }
                             var$0.$ivar = var$0.$iva.data[0];
                             if (var$0.$c.$dbg >= 4)
-                                var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3551))).$append2(var$0.$ivar)).$toString());
+                                var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3552))).$append2(var$0.$ivar)).$toString());
                             if (var$0.$nfall > 0)
                                 lkh_HaltaFall_lnaBer1(var$0);
                             var$0.$x = lkh_HaltaFall_lnaBas(var$0, var$0.$ivar);
@@ -65336,11 +65400,11 @@ var main;
                                         var$3 = 0;
                                     }
                                     if (var$0.$c.$dbg >= 4)
-                                        var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3552))).$append2(var$0.$ivar)).$append1($rt_s(3553))).$append3(var$0.$x)).$append1($rt_s(3554))).$append6(var$3)).$toString());
+                                        var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3553))).$append2(var$0.$ivar)).$append1($rt_s(3554))).$append3(var$0.$x)).$append1($rt_s(3555))).$append6(var$3)).$toString());
                                 } else {
                                     if (var$0.$c.$dbg >= 4) {
-                                        var$0.$out0.$println(((((((jl_StringBuilder__init_()).$append1($rt_s(3552))).$append2(var$0.$ivar)).$append1($rt_s(3555))).$append3(var$0.$x)).$append1($rt_s(3556))).$toString());
-                                        var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3557))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append3(var$0.$lnA.data[var$0.$ivar])).$toString());
+                                        var$0.$out0.$println(((((((jl_StringBuilder__init_()).$append1($rt_s(3553))).$append2(var$0.$ivar)).$append1($rt_s(3556))).$append3(var$0.$x)).$append1($rt_s(3557))).$toString());
+                                        var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3558))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append3(var$0.$lnA.data[var$0.$ivar])).$toString());
                                     }
                                     lkh_HaltaFall_cBer(var$0, var$0.$ivar);
                                     if (var$0.$nvaf > 0)
@@ -65356,7 +65420,7 @@ var main;
                                         var$3 = 1;
                                     else {
                                         if (var$0.$c.$dbg >= 4)
-                                            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3558))).$append2(var$0.$ivar)).$append1($rt_s(3554))).$append6(var$3)).$toString());
+                                            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3559))).$append2(var$0.$ivar)).$append1($rt_s(3555))).$append6(var$3)).$toString());
                                         var$0.$lnA.data[var$0.$ivar] = var$0.$x;
                                         if (var$0.$cs.$mSol > 0 && var$0.$falla.data[var$0.$ivar]) {
                                             lkh_HaltaFall_lnaBer1(var$0);
@@ -65378,7 +65442,7 @@ var main;
                                                         var$13 = var$0.$iva.data[var$12];
                                                         if (var$13 != var$0.$ivar && !var$0.$ober.data[var$0.$ivar].data[var$13]) {
                                                             if (var$0.$c.$dbg >= 6)
-                                                                var$0.$out0.$println(((((((jl_StringBuilder__init_()).$append1($rt_s(3559))).$append2(var$13)).$append1($rt_s(3560))).$append2(var$13)).$append1($rt_s(3561))).$toString());
+                                                                var$0.$out0.$println(((((((jl_StringBuilder__init_()).$append1($rt_s(3560))).$append2(var$13)).$append1($rt_s(3561))).$append2(var$13)).$append1($rt_s(3562))).$toString());
                                                             var$0.$iter.data[var$13] = 0;
                                                             var$0.$catchRoundingErrors.data[var$13] = 0;
                                                             var$0.$jumpChord.data[var$13] = 1;
@@ -65389,7 +65453,7 @@ var main;
                                             }
                                             var$0.$ivar = var$0.$ivaNov.data[var$0.$ivar];
                                             if (var$0.$c.$dbg >= 6)
-                                                var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3562))).$append2(var$0.$ivar)).$toString());
+                                                var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3563))).$append2(var$0.$ivar)).$toString());
                                             var$0.$x = lkh_HaltaFall_lnaBas(var$0, var$0.$ivar);
                                             if (var$0.$cs.$mSol > 0 && var$0.$ber.data[var$0.$ivar]) {
                                                 lkh_HaltaFall_cBer(var$0, var$0.$ivar);
@@ -65415,7 +65479,7 @@ var main;
                                     if (var$0.$panic)
                                         break d;
                                     if (var$0.$c.$dbg >= 4) {
-                                        var$0.$out0.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3563))).$append2(var$0.$ivar)).$append1($rt_s(3564))).$append2(var$0.$ivaBra.data[var$0.$ivar])).$append1($rt_s(131))).$append1(var$0.$c.$errFlagsToString())).$append1($rt_s(3565))).$append6(var$11)).$toString());
+                                        var$0.$out0.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3564))).$append2(var$0.$ivar)).$append1($rt_s(3565))).$append2(var$0.$ivaBra.data[var$0.$ivar])).$append1($rt_s(131))).$append1(var$0.$c.$errFlagsToString())).$append1($rt_s(3566))).$append6(var$11)).$toString());
                                         lkh_HaltaFall_printArrays(var$0, 0, 1);
                                     }
                                     var$0.$ivar = var$0.$ivaBra.data[var$0.$ivar];
@@ -65429,7 +65493,7 @@ var main;
                                         if (var$0.$panic)
                                             break d;
                                         if (var$0.$c.$dbg >= 4) {
-                                            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3566))).$append2(var$0.$indik)).$append1($rt_s(131))).$append1(var$0.$c.$errFlagsToString())).$toString());
+                                            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3567))).$append2(var$0.$indik)).$append1($rt_s(131))).$append1(var$0.$c.$errFlagsToString())).$toString());
                                             lkh_HaltaFall_printArrays(var$0, 0, 1);
                                         }
                                         if (var$0.$indik != 2) {
@@ -65474,12 +65538,12 @@ var main;
                         }
                     }
                     if (var$0.$c.$dbg >= 4)
-                        var$0.$out0.$println($rt_s(3567));
+                        var$0.$out0.$println($rt_s(3568));
                     if (var$0.$panic) {
                         var$0.$c.$errFlagsSet(7);
                         if (var$0.$c.$dbg < 1)
                             break b;
-                        var$0.$out0.$println($rt_s(3568));
+                        var$0.$out0.$println($rt_s(3569));
                         break b;
                     }
                     lkh_HaltaFall_nog(var$0);
@@ -65489,7 +65553,7 @@ var main;
                         break b;
                 }
                 if (var$0.$c.$dbg >= 4)
-                    var$0.$out0.$println($rt_s(3569));
+                    var$0.$out0.$println($rt_s(3570));
                 var$0.$iterFasta = 0;
                 var$0.$ivar = 0;
                 var$0.$x = lkh_HaltaFall_lnaBas(var$0, var$0.$ivar);
@@ -65511,7 +65575,7 @@ var main;
                 lkh_HaltaFall_fasta(var$0);
                 lkh_HaltaFall_nog(var$0);
                 if (var$0.$c.$dbg >= 4)
-                    var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3570))).$append1(lkh_HaltaFall_nl)).$toString());
+                    var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3571))).$append1(lkh_HaltaFall_nl)).$toString());
                 return;
             }
             var$3 = 0;
@@ -65524,7 +65588,7 @@ var main;
             }
             var$0.$c.$cont = !var$0.$c.$isErrFlagsSet(3) && !var$0.$c.$isErrFlagsSet(4) ? 1 : 0;
             if (var$0.$c.$dbg >= 3) {
-                var$0.$out0.$println((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3571))).$append6(var$0.$c.$cont)).$append1($rt_s(34))).$append1(var$0.$c.$errFlagsToString())).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3572))).$append2(var$0.$iterFasta)).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3573))).$append2(var$0.$iterAc)).$toString());
+                var$0.$out0.$println((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3572))).$append6(var$0.$c.$cont)).$append1($rt_s(34))).$append1(var$0.$c.$errFlagsToString())).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3573))).$append2(var$0.$iterFasta)).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3574))).$append2(var$0.$iterAc)).$toString());
                 var$1 = $rt_s(124);
                 var$3 = 0;
                 while (var$3 < var$0.$nva) {
@@ -65536,7 +65600,7 @@ var main;
                     var$3 = var$3 + 1 | 0;
                 }
                 if (!var$1.$isEmpty())
-                    var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3574))).$append1(var$1)).$toString());
+                    var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3575))).$append1(var$1)).$toString());
                 var$1 = $rt_s(124);
                 var$3 = 0;
                 while (var$3 < var$0.$nva) {
@@ -65548,7 +65612,7 @@ var main;
                     var$3 = var$3 + 1 | 0;
                 }
                 if (!var$1.$isEmpty())
-                    var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3575))).$append1(var$1)).$toString());
+                    var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3576))).$append1(var$1)).$toString());
                 var$0.$out0.$println0();
             }
             if (var$0.$c.$dbg >= 1 && var$0.$c.$errFlags > 0)
@@ -65557,7 +65621,7 @@ var main;
                 var$0.$printConcs(var$0.$out0);
             return;
         }
-        $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3576))).$append2(var$3)).$append1($rt_s(1250))).$append2(var$0.$c.$kh.data[var$3])).$append1($rt_s(3577))).$toString()));
+        $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3577))).$append2(var$3)).$append1($rt_s(1250))).$append2(var$0.$c.$kh.data[var$3])).$append1($rt_s(3578))).$toString()));
     },
     lkh_HaltaFall_printConcs = (var$0, var$1) => {
         let var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14;
@@ -65588,15 +65652,15 @@ var main;
             var$6 = 1;
         }
         if (var$6) {
-            var$5 = (jl_StringBuilder__init_()).$append1($rt_s(3578));
+            var$5 = (jl_StringBuilder__init_()).$append1($rt_s(3579));
             lkh_HaltaFall_$callClinit();
-            var$1.$println(((((var$5.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3579))).$append1(lkh_HaltaFall_nl)).$append1(var$0.$c.$errFlagsGetMessages())).$toString());
+            var$1.$println(((((var$5.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3580))).$append1(lkh_HaltaFall_nl)).$append1(var$0.$c.$errFlagsGetMessages())).$toString());
         } else {
-            var$1.$println($rt_s(3580));
+            var$1.$println($rt_s(3581));
             if (var$0.$c.$isErrFlagsSet(1))
-                var$1.$println($rt_s(3581));
+                var$1.$println($rt_s(3582));
         }
-        var$1.$println($rt_s(3582));
+        var$1.$println($rt_s(3583));
         var$7 = 0;
         while (var$7 < var$0.$cs.$Na) {
             var$5 = var$0.$cs.$namn !== null && var$0.$cs.$namn.$ident.data[var$7] !== null ? (var$0.$cs.$namn.$identC.data[var$7].$isEmpty() ? $rt_s(1693) : var$0.$cs.$namn.$identC.data[var$7]) : $rt_s(1694);
@@ -65613,7 +65677,7 @@ var main;
             var$11[6] = jl_Double_valueOf(var$9);
             lkh_HaltaFall_$callClinit();
             var$11[7] = lkh_HaltaFall_nl;
-            w_Fmt_printf(var$1, var$2, $rt_s(3583), var$10);
+            w_Fmt_printf(var$1, var$2, $rt_s(3584), var$10);
             if (lc_Util_isElectron(var$5) && !(isNaN(var$0.$c.$temperature) ? 1 : 0) && var$0.$c.$temperature > (-274.0)) {
                 var$3 =  -var$8;
                 var$4 = 1000.0 * var$3 * 8.31446261815324 * (var$0.$c.$temperature + 273.15) * lkh_HaltaFall_ln10 / 96485.33212331001;
@@ -65621,7 +65685,7 @@ var main;
             var$7 = var$7 + 1 | 0;
         }
         if (var$0.$cs.$nx > 0) {
-            var$1.$println($rt_s(3584));
+            var$1.$println($rt_s(3585));
             var$7 = 0;
             while (var$7 < var$0.$cs.$nx) {
                 var$12 = var$7 + var$0.$cs.$Na | 0;
@@ -65637,7 +65701,7 @@ var main;
                 var$11[4] = jl_Double_valueOf(var$9);
                 lkh_HaltaFall_$callClinit();
                 var$11[5] = lkh_HaltaFall_nl;
-                w_Fmt_printf(var$1, var$2, $rt_s(3585), var$10);
+                w_Fmt_printf(var$1, var$2, $rt_s(3586), var$10);
                 if (lc_Util_isElectron(var$5) && !(isNaN(var$0.$c.$temperature) ? 1 : 0) && var$0.$c.$temperature > (-274.0)) {
                     var$3 =  -var$8;
                     var$4 = 1000.0 * var$3 * 8.31446261815324 * (var$0.$c.$temperature + 273.15) * lkh_HaltaFall_ln10 / 96485.33212331001;
@@ -65647,7 +65711,7 @@ var main;
         }
         c: {
             if (var$0.$cs.$mSol > 0) {
-                var$1.$println($rt_s(3586));
+                var$1.$println($rt_s(3587));
                 var$7 = 0;
                 var$12 = var$0.$cs.$nx;
                 while (true) {
@@ -65666,14 +65730,14 @@ var main;
                     var$11[4] = jl_Double_valueOf(var$8);
                     lkh_HaltaFall_$callClinit();
                     var$11[5] = lkh_HaltaFall_nl;
-                    w_Fmt_printf(var$1, var$2, $rt_s(3587), var$10);
+                    w_Fmt_printf(var$1, var$2, $rt_s(3588), var$10);
                     var$7 = var$7 + 1 | 0;
                     var$12 = var$12 + 1 | 0;
                 }
             }
         }
         if (var$0.$nva > 0) {
-            var$1.$println($rt_s(3588));
+            var$1.$println($rt_s(3589));
             var$7 = 0;
             while (var$7 <= var$0.$nva) {
                 var$1.$print((((jl_StringBuilder__init_()).$append1($rt_s(131))).$append2(var$0.$iva.data[var$7])).$toString());
@@ -65681,8 +65745,8 @@ var main;
             }
             var$1.$println0();
         }
-        var$1.$println((((jl_StringBuilder__init_()).$append1($rt_s(3589))).$append3(var$0.$c.$tol)).$toString());
-        var$1.$println($rt_s(3590));
+        var$1.$println((((jl_StringBuilder__init_()).$append1($rt_s(3590))).$append3(var$0.$c.$tol)).$toString());
+        var$1.$println($rt_s(3591));
         var$7 = 0;
         while (var$7 < var$0.$cs.$Na) {
             var$1.$print((((jl_StringBuilder__init_()).$append1($rt_s(131))).$append11(var$0.$tolY.data[var$7])).$toString());
@@ -65690,45 +65754,45 @@ var main;
         }
         var$1.$println0();
         if (jl_Math_abs(var$4 + 1.23456789E9) > 0.1)
-            w_Fmt_printf(var$1, var$2, $rt_s(3591), $rt_wrapArray(jl_Object, [jl_Double_valueOf(var$4), jl_Double_valueOf(var$3)]));
+            w_Fmt_printf(var$1, var$2, $rt_s(3592), $rt_wrapArray(jl_Object, [jl_Double_valueOf(var$4), jl_Double_valueOf(var$3)]));
         if (var$0.$actCoefCalc && var$0.$c.$activityCoeffsModel >= 0) {
-            var$5 = (jl_StringBuilder__init_()).$append1($rt_s(3592));
+            var$5 = (jl_StringBuilder__init_()).$append1($rt_s(3593));
             var$8 = var$0.$tolLnG;
             lkh_HaltaFall_$callClinit();
-            var$1.$println(((var$5.$append11(var$8 / lkh_HaltaFall_ln10)).$append1($rt_s(3593))).$toString());
+            var$1.$println(((var$5.$append11(var$8 / lkh_HaltaFall_ln10)).$append1($rt_s(3594))).$toString());
             if (var$0.$cs.$jWater >= 0)
-                w_Fmt_printf(var$1, var$2, $rt_s(3594), $rt_wrapArray(jl_Object, [jl_Double_valueOf(var$0.$c.$logA.data[var$0.$cs.$jWater]), jl_Double_valueOf(var$0.$c.$phi), jl_Double_valueOf(var$0.$c.$sumM)]));
+                w_Fmt_printf(var$1, var$2, $rt_s(3595), $rt_wrapArray(jl_Object, [jl_Double_valueOf(var$0.$c.$logA.data[var$0.$cs.$jWater]), jl_Double_valueOf(var$0.$c.$phi), jl_Double_valueOf(var$0.$c.$sumM)]));
             if (!(jl_Math_abs(var$0.$c.$ionicStrCalc) < 1.0E-5)) {
                 var$10 = $rt_createArray(jl_Object, 1);
                 var$10.data[0] = jl_Double_valueOf(var$0.$c.$ionicStrCalc);
-                w_Fmt_printf(var$1, var$2, $rt_s(3595), var$10);
+                w_Fmt_printf(var$1, var$2, $rt_s(3596), var$10);
             } else {
                 var$10 = $rt_createArray(jl_Object, 1);
                 var$10.data[0] = jl_Double_valueOf(var$0.$c.$ionicStrCalc);
-                w_Fmt_printf(var$1, var$2, $rt_s(3596), var$10);
+                w_Fmt_printf(var$1, var$2, $rt_s(3597), var$10);
             }
             if (!(jl_Math_abs(var$0.$c.$electricBalance) < 1.0E-5)) {
                 var$10 = $rt_createArray(jl_Object, 1);
                 var$10.data[0] = jl_Double_valueOf(var$0.$c.$electricBalance);
-                w_Fmt_printf(var$1, var$2, $rt_s(3597), var$10);
+                w_Fmt_printf(var$1, var$2, $rt_s(3598), var$10);
             } else {
                 var$10 = $rt_createArray(jl_Object, 1);
                 var$10.data[0] = jl_Double_valueOf(var$0.$c.$electricBalance);
-                w_Fmt_printf(var$1, var$2, $rt_s(3598), var$10);
+                w_Fmt_printf(var$1, var$2, $rt_s(3599), var$10);
             }
         }
-        var$1.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3599))).$append2(var$0.$iterFasta)).$append1($rt_s(3600))).$append2(var$0.$iterAc)).$toString());
+        var$1.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3600))).$append2(var$0.$iterFasta)).$append1($rt_s(3601))).$append2(var$0.$iterAc)).$toString());
         if (!var$6)
-            var$1.$println($rt_s(3601));
-        else
             var$1.$println($rt_s(3602));
+        else
+            var$1.$println($rt_s(3603));
         var$1.$println($rt_s(1683));
         var$1.$flush();
     },
     lkh_HaltaFall_nog = var$0 => {
         let var$1, var$2, var$3, var$4, var$5, var$6, var$7;
         if (var$0.$c.$dbg >= 6)
-            var$0.$out0.$println($rt_s(3603));
+            var$0.$out0.$println($rt_s(3604));
         var$1 = 0;
         while (var$1 < var$0.$cs.$Na) {
             a: {
@@ -65801,12 +65865,12 @@ var main;
             }
         }
         if (var$0.$c.$dbg >= 6)
-            var$0.$out0.$println($rt_s(3604));
+            var$0.$out0.$println($rt_s(3605));
     },
     lkh_HaltaFall_haltaInit = var$0 => {
         let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, $$je;
         if (var$0.$c.$dbg >= 3) {
-            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3605))).$append6(var$0.$c.$cont)).$toString());
+            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3606))).$append6(var$0.$c.$cont)).$toString());
             lkh_HaltaFall_printInput(var$0);
         }
         var$1 = 0;
@@ -65894,7 +65958,7 @@ var main;
                     var$0.$jumpChord.data[var$5] = 1;
                     var$0.$xOld.data[var$5] = 1.7976931348623157E308;
                     if (var$0.$c.$kh.data[var$5] == 2 && (isNaN(var$0.$c.$logA.data[var$5]) ? 1 : 0))
-                        $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((((jl_StringBuilder__init_()).$append1($rt_s(3576))).$append2(var$5)).$append1($rt_s(1250))).$append2(var$0.$c.$kh.data[var$5])).$append1($rt_s(3606))).$append2(var$5)).$append1($rt_s(3607))).$toString()));
+                        $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((((jl_StringBuilder__init_()).$append1($rt_s(3577))).$append2(var$5)).$append1($rt_s(1250))).$append2(var$0.$c.$kh.data[var$5])).$append1($rt_s(3607))).$append2(var$5)).$append1($rt_s(3608))).$toString()));
                     if (var$0.$c.$kh.data[var$5] == 1) {
                         if (isNaN(var$0.$c.$tot.data[var$5]) ? 1 : 0)
                             break;
@@ -65925,14 +65989,14 @@ var main;
                     }
                     var$5 = var$5 + 1 | 0;
                 }
-                $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((((jl_StringBuilder__init_()).$append1($rt_s(3576))).$append2(var$5)).$append1($rt_s(1250))).$append2(var$0.$c.$kh.data[var$5])).$append1($rt_s(3608))).$append2(var$5)).$append1($rt_s(3607))).$toString()));
+                $rt_throw(lkc_Chem$ChemicalParameterException__init_(((((((((jl_StringBuilder__init_()).$append1($rt_s(3577))).$append2(var$5)).$append1($rt_s(1250))).$append2(var$0.$c.$kh.data[var$5])).$append1($rt_s(3609))).$append2(var$5)).$append1($rt_s(3608))).$toString()));
             }
         }
         if (!var$1) {
             if (var$0.$c.$cont) {
                 var$0.$c.$cont = 0;
                 if (var$0.$c.$dbg >= 3)
-                    var$0.$out0.$println($rt_s(3609));
+                    var$0.$out0.$println($rt_s(3610));
             }
             lkh_HaltaFall_haltaGetIva(var$0);
         }
@@ -65941,7 +66005,7 @@ var main;
                 var$5 = var$0.$cs.$Na - 1 | 0;
                 var$6 = var$5 - 0 | 0;
                 if (var$6 >= 0) {
-                    var$0.$out0.$print($rt_s(3610));
+                    var$0.$out0.$print($rt_s(3611));
                     var$7 = 0;
                     e: while (true) {
                         if (var$7 > (var$6 / 12 | 0))
@@ -65953,13 +66017,13 @@ var main;
                             var$10 = var$0.$engl;
                             var$11 = $rt_createArray(jl_Object, 1);
                             var$11.data[0] = jl_Boolean_valueOf(var$0.$mono.data[var$9]);
-                            w_Fmt_printf(var$4, var$10, $rt_s(3611), var$11);
+                            w_Fmt_printf(var$4, var$10, $rt_s(3612), var$11);
                             if (var$9 > (var$5 - 1 | 0))
                                 break e;
                             var$8 = var$8 + 1 | 0;
                         }
                         var$0.$out0.$println0();
-                        var$0.$out0.$print($rt_s(3612));
+                        var$0.$out0.$print($rt_s(3613));
                         var$7 = var$7 + 1 | 0;
                     }
                     var$0.$out0.$println0();
@@ -65969,7 +66033,7 @@ var main;
                 var$5 = var$0.$cs.$Na - 1 | 0;
                 var$6 = var$5 - 0 | 0;
                 if (var$6 >= 0) {
-                    var$0.$out0.$print($rt_s(3613));
+                    var$0.$out0.$print($rt_s(3614));
                     var$8 = 0;
                     g: while (true) {
                         if (var$8 > (var$6 / 20 | 0))
@@ -65981,13 +66045,13 @@ var main;
                             var$13 = var$0.$engl;
                             var$14 = $rt_createArray(jl_Object, 1);
                             var$14.data[0] = jl_Integer_valueOf(var$0.$nober.data[var$12]);
-                            w_Fmt_printf(var$10, var$13, $rt_s(3614), var$14);
+                            w_Fmt_printf(var$10, var$13, $rt_s(3615), var$14);
                             if (var$12 > (var$5 - 1 | 0))
                                 break g;
                             var$9 = var$9 + 1 | 0;
                         }
                         var$0.$out0.$println0();
-                        var$0.$out0.$print($rt_s(3612));
+                        var$0.$out0.$print($rt_s(3613));
                         var$8 = var$8 + 1 | 0;
                     }
                     var$0.$out0.$println0();
@@ -65999,7 +66063,7 @@ var main;
                     var$15 = var$0.$cs.$Na - 1 | 0;
                     var$7 = var$15 - 0 | 0;
                     if (var$7 >= 0) {
-                        var$0.$out0.$print(((((jl_StringBuilder__init_()).$append1($rt_s(3615))).$append2(var$1)).$append1($rt_s(3616))).$toString());
+                        var$0.$out0.$print(((((jl_StringBuilder__init_()).$append1($rt_s(3616))).$append2(var$1)).$append1($rt_s(3617))).$toString());
                         var$8 = 0;
                         i: while (true) {
                             if (var$8 > (var$7 / 12 | 0))
@@ -66011,13 +66075,13 @@ var main;
                                 var$10 = var$0.$engl;
                                 var$11 = $rt_createArray(jl_Object, 1);
                                 var$11.data[0] = jl_Boolean_valueOf(var$0.$ober.data[var$1].data[var$12]);
-                                w_Fmt_printf(var$4, var$10, $rt_s(3611), var$11);
+                                w_Fmt_printf(var$4, var$10, $rt_s(3612), var$11);
                                 if (var$12 > (var$15 - 1 | 0))
                                     break i;
                                 var$9 = var$9 + 1 | 0;
                             }
                             var$0.$out0.$println0();
-                            var$0.$out0.$print($rt_s(3612));
+                            var$0.$out0.$print($rt_s(3613));
                             var$8 = var$8 + 1 | 0;
                         }
                         var$0.$out0.$println0();
@@ -66026,25 +66090,14 @@ var main;
                 var$1 = var$1 + 1 | 0;
             }
             lkh_HaltaFall_printArrays(var$0, 1, 0);
-            var$0.$out0.$print($rt_s(3617));
-            var$1 = 0;
-            while (var$1 < var$0.$cs.$Na) {
-                var$4 = var$0.$out0;
-                var$10 = var$0.$engl;
-                var$11 = $rt_createArray(jl_Object, 1);
-                var$11.data[0] = jl_Boolean_valueOf(var$0.$noCalc.data[var$1]);
-                w_Fmt_printf(var$4, var$10, $rt_s(3611), var$11);
-                var$1 = var$1 + 1 | 0;
-            }
-            var$0.$out0.$println0();
             var$0.$out0.$print($rt_s(3618));
             var$1 = 0;
             while (var$1 < var$0.$cs.$Na) {
                 var$4 = var$0.$out0;
                 var$10 = var$0.$engl;
                 var$11 = $rt_createArray(jl_Object, 1);
-                var$11.data[0] = jl_Integer_valueOf(var$0.$c.$kh.data[var$1]);
-                w_Fmt_printf(var$4, var$10, $rt_s(3614), var$11);
+                var$11.data[0] = jl_Boolean_valueOf(var$0.$noCalc.data[var$1]);
+                w_Fmt_printf(var$4, var$10, $rt_s(3612), var$11);
                 var$1 = var$1 + 1 | 0;
             }
             var$0.$out0.$println0();
@@ -66054,33 +66107,44 @@ var main;
                 var$4 = var$0.$out0;
                 var$10 = var$0.$engl;
                 var$11 = $rt_createArray(jl_Object, 1);
-                var$11.data[0] = jl_Double_valueOf(var$0.$c.$tot.data[var$1]);
-                w_Fmt_printf(var$4, var$10, $rt_s(3620), var$11);
+                var$11.data[0] = jl_Integer_valueOf(var$0.$c.$kh.data[var$1]);
+                w_Fmt_printf(var$4, var$10, $rt_s(3615), var$11);
                 var$1 = var$1 + 1 | 0;
             }
             var$0.$out0.$println0();
-            var$0.$out0.$print($rt_s(3621));
+            var$0.$out0.$print($rt_s(3620));
+            var$1 = 0;
+            while (var$1 < var$0.$cs.$Na) {
+                var$4 = var$0.$out0;
+                var$10 = var$0.$engl;
+                var$11 = $rt_createArray(jl_Object, 1);
+                var$11.data[0] = jl_Double_valueOf(var$0.$c.$tot.data[var$1]);
+                w_Fmt_printf(var$4, var$10, $rt_s(3621), var$11);
+                var$1 = var$1 + 1 | 0;
+            }
+            var$0.$out0.$println0();
+            var$0.$out0.$print($rt_s(3622));
             var$1 = 0;
             while (var$1 < var$0.$cs.$Na) {
                 if (!(var$0.$c.$logA.data[var$1] > (-99999.0)))
-                    var$0.$out0.$print($rt_s(3622));
+                    var$0.$out0.$print($rt_s(3623));
                 else {
                     var$4 = var$0.$out0;
                     var$10 = var$0.$engl;
                     var$11 = $rt_createArray(jl_Object, 1);
                     var$11.data[0] = jl_Double_valueOf(var$0.$c.$logA.data[var$1]);
-                    w_Fmt_printf(var$4, var$10, $rt_s(3623), var$11);
+                    w_Fmt_printf(var$4, var$10, $rt_s(3624), var$11);
                 }
                 var$1 = var$1 + 1 | 0;
             }
             var$0.$out0.$println0();
-            var$0.$out0.$println($rt_s(3624));
+            var$0.$out0.$println($rt_s(3625));
         }
     },
     lkh_HaltaFall_haltaGetIva = var$0 => {
         let var$1, var$2, var$3, var$4, var$5;
         if (var$0.$c.$dbg >= 3)
-            var$0.$out0.$println($rt_s(3625));
+            var$0.$out0.$println($rt_s(3626));
         a: {
             var$0.$nfall = 0;
             if (var$0.$cs.$mSol > 0) {
@@ -66117,7 +66181,7 @@ var main;
             var$1 = var$1 + 1 | 0;
         }
         if (var$0.$c.$dbg >= 3)
-            var$0.$out0.$println($rt_s(3626));
+            var$0.$out0.$println($rt_s(3627));
         b: {
             if (var$0.$nva > 1)
                 while (true) {
@@ -66168,7 +66232,7 @@ var main;
         }
         var$0.$ivaBra.data[var$0.$cs.$Na] = (-1);
         if (var$0.$c.$dbg >= 3)
-            var$0.$out0.$println($rt_s(3627));
+            var$0.$out0.$println($rt_s(3628));
     },
     lkh_HaltaFall_kille = var$0 => {
         let var$1, var$2, var$3, var$4, var$5, var$6;
@@ -66182,9 +66246,9 @@ var main;
         }
         if (var$0.$c.$dbg >= 5) {
             var$2 = var$0.$out0;
-            var$3 = (((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3628))).$append2(var$0.$ivar)).$append1($rt_s(3629))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$karl.data[var$0.$ivar])).$append1($rt_s(3630))).$append3(var$0.$x)).$append1($rt_s(3631))).$append3(var$0.$steg.data[var$0.$ivar])).$append1($rt_s(3632))).$append3(0.005)).$append1($rt_s(342));
+            var$3 = (((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3629))).$append2(var$0.$ivar)).$append1($rt_s(3630))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$karl.data[var$0.$ivar])).$append1($rt_s(3631))).$append3(var$0.$x)).$append1($rt_s(3632))).$append3(var$0.$steg.data[var$0.$ivar])).$append1($rt_s(3633))).$append3(0.005)).$append1($rt_s(342));
             lkh_HaltaFall_$callClinit();
-            var$2.$println(((((((((((((((((((((((var$3.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3633))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append3(var$0.$x1.data[var$0.$ivar])).$append1($rt_s(3634))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append3(var$0.$x2.data[var$0.$ivar])).$append1($rt_s(3635))).$append3(var$0.$y0)).$append1($rt_s(3636))).$append3(var$0.$y00)).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3637))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append3(var$0.$y1.data[var$0.$ivar])).$append1($rt_s(3638))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append3(var$0.$y2.data[var$0.$ivar])).$toString());
+            var$2.$println(((((((((((((((((((((((var$3.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3634))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append3(var$0.$x1.data[var$0.$ivar])).$append1($rt_s(3635))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append3(var$0.$x2.data[var$0.$ivar])).$append1($rt_s(3636))).$append3(var$0.$y0)).$append1($rt_s(3637))).$append3(var$0.$y00)).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3638))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append3(var$0.$y1.data[var$0.$ivar])).$append1($rt_s(3639))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append3(var$0.$y2.data[var$0.$ivar])).$toString());
         }
         a: {
             switch (var$0.$karl.data[var$0.$ivar]) {
@@ -66229,7 +66293,7 @@ var main;
                             if (!(jl_Math_abs(var$4) < 1.0E-9)) {
                                 var$0.$x = (var$0.$x1.data[var$0.$ivar] + var$0.$x2.data[var$0.$ivar]) / 2.0;
                                 if (var$0.$c.$dbg >= 5)
-                                    var$0.$out0.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3639))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$iter.data[var$0.$ivar])).$append1($rt_s(1247))).$append3(var$0.$x)).$append1($rt_s(3640))).$append3(var$0.$x - var$0.$xOld.data[var$0.$ivar])).$toString());
+                                    var$0.$out0.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3640))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$iter.data[var$0.$ivar])).$append1($rt_s(1247))).$append3(var$0.$x)).$append1($rt_s(3641))).$append3(var$0.$x - var$0.$xOld.data[var$0.$ivar])).$toString());
                                 var$0.$jumpChord.data[var$0.$ivar] = 0;
                                 break b;
                             }
@@ -66238,7 +66302,7 @@ var main;
                         var$5 = var$0.$x2.data[var$0.$ivar] - var$0.$x1.data[var$0.$ivar];
                         var$0.$x = var$0.$x1.data[var$0.$ivar] + var$4 * var$5 / (var$0.$y2.data[var$0.$ivar] - var$0.$y1.data[var$0.$ivar]);
                         if (var$0.$c.$dbg >= 5)
-                            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3641))).$append3(var$0.$x)).$append1($rt_s(3640))).$append3(var$0.$x - var$0.$xOld.data[var$0.$ivar])).$toString());
+                            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3642))).$append3(var$0.$x)).$append1($rt_s(3641))).$append3(var$0.$x - var$0.$xOld.data[var$0.$ivar])).$toString());
                         var$0.$jumpChord.data[var$0.$ivar] = 1;
                     }
                     if (!(jl_Math_abs(1.0 - var$0.$xOld.data[var$0.$ivar] / var$0.$x) < 1.0E-14))
@@ -66248,7 +66312,7 @@ var main;
                     else if (var$0.$catchRoundingErrors.data[var$0.$ivar] == 1)
                         var$0.$x = var$0.$x - 2.0E-10 * jl_Math_abs(var$0.$x);
                     if (var$0.$c.$dbg >= 5)
-                        var$0.$out0.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3642))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$catchRoundingErrors.data[var$0.$ivar])).$append1($rt_s(3630))).$append3(var$0.$x)).$append1($rt_s(3643))).$append3(var$0.$xOld.data[var$0.$ivar])).$toString());
+                        var$0.$out0.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3643))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$catchRoundingErrors.data[var$0.$ivar])).$append1($rt_s(3631))).$append3(var$0.$x)).$append1($rt_s(3644))).$append3(var$0.$xOld.data[var$0.$ivar])).$toString());
                     if (var$0.$catchRoundingErrors.data[var$0.$ivar] >= 3)
                         break a;
                     var$6 = var$0.$catchRoundingErrors.data;
@@ -66257,12 +66321,12 @@ var main;
                     break a;
                 default:
             }
-            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3644))).$append2(var$0.$karl.data[var$0.$ivar])).$toString());
+            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3645))).$append2(var$0.$karl.data[var$0.$ivar])).$toString());
             var$0.$karl.data[var$0.$ivar] = 1;
         }
         var$0.$xOld.data[var$0.$ivar] = var$0.$x;
         if (var$0.$c.$dbg >= 5)
-            var$0.$out0.$println((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3645))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$karl.data[var$0.$ivar])).$append1($rt_s(3646))).$append2(var$0.$indik)).$append1($rt_s(3647))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append3(var$0.$steg.data[var$0.$ivar])).$append1($rt_s(3648))).$append3(var$0.$x)).$toString());
+            var$0.$out0.$println((((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3646))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$karl.data[var$0.$ivar])).$append1($rt_s(3647))).$append2(var$0.$indik)).$append1($rt_s(3648))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append3(var$0.$steg.data[var$0.$ivar])).$append1($rt_s(3649))).$append3(var$0.$x)).$toString());
     },
     lkh_HaltaFall_fasta = var$0 => {
         var$0.$nextFall = 1;
@@ -66311,9 +66375,9 @@ var main;
     lkh_HaltaFall_fallProv_InFall = var$0 => {
         let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15;
         if (var$0.$c.$dbg >= 4) {
-            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3649))).$append2(var$0.$nfall)).$toString());
+            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3650))).$append2(var$0.$nfall)).$toString());
             lkh_HaltaFall_printArraysFasta(var$0, 1, 0, 1, 0, 0, 0, 0, 0);
-            var$0.$out0.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3650))).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3651))).$toString());
+            var$0.$out0.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3651))).$append1(lkh_HaltaFall_nl)).$append1($rt_s(3652))).$toString());
         }
         var$1 = 1;
         var$2 = 0;
@@ -66355,9 +66419,9 @@ var main;
                             }
                         } else if (var$0.$c.$dbg >= 4) {
                             var$11 = var$0.$out0;
-                            var$12 = ((((((((((jl_StringBuilder__init_()).$append1($rt_s(3652))).$append2(var$5)).$append1($rt_s(3653))).$append2(var$6)).$append1($rt_s(1250))).$append11(var$0.$lnA.data[var$6])).$append1($rt_s(3654))).$append3(var$0.$fscal.data[var$5])).$append1($rt_s(3655))).$append11(var$8);
+                            var$12 = ((((((((((jl_StringBuilder__init_()).$append1($rt_s(3653))).$append2(var$5)).$append1($rt_s(3654))).$append2(var$6)).$append1($rt_s(1250))).$append11(var$0.$lnA.data[var$6])).$append1($rt_s(3655))).$append3(var$0.$fscal.data[var$5])).$append1($rt_s(3656))).$append11(var$8);
                             lkh_HaltaFall_$callClinit();
-                            var$11.$println(((((((var$12.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3656))).$append11(var$0.$tolFasta)).$append1($rt_s(3657))).$append2(var$5)).$append1($rt_s(3658))).$toString());
+                            var$11.$println(((((((var$12.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3657))).$append11(var$0.$tolFasta)).$append1($rt_s(3658))).$append2(var$5)).$append1($rt_s(3659))).$toString());
                         }
                     }
                 }
@@ -66372,8 +66436,8 @@ var main;
             var$0.$ifall.data[var$0.$nfall] = var$4;
         }
         if (!var$1 && var$0.$c.$dbg >= 4) {
-            var$0.$out0.$print((((jl_StringBuilder__init_()).$append1($rt_s(3659))).$append2(var$2)).$toString());
-            var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3660))).$append2(var$0.$ifall.data[(var$0.$nfall + var$2 | 0) - 1 | 0])).$append1($rt_s(3653))).$append2(var$0.$nIon0 + var$0.$ifall.data[var$0.$nfall] | 0)).$append1($rt_s(1250))).$append3(var$0.$lnA.data[var$0.$nIon0 + var$0.$ifall.data[(var$0.$nfall + var$2 | 0) - 1 | 0] | 0])).$toString());
+            var$0.$out0.$print((((jl_StringBuilder__init_()).$append1($rt_s(3660))).$append2(var$2)).$toString());
+            var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3661))).$append2(var$0.$ifall.data[(var$0.$nfall + var$2 | 0) - 1 | 0])).$append1($rt_s(3654))).$append2(var$0.$nIon0 + var$0.$ifall.data[var$0.$nfall] | 0)).$append1($rt_s(1250))).$append3(var$0.$lnA.data[var$0.$nIon0 + var$0.$ifall.data[(var$0.$nfall + var$2 | 0) - 1 | 0] | 0])).$toString());
         }
         b: {
             if (var$7 > 0 && var$0.$singFall) {
@@ -66381,7 +66445,7 @@ var main;
                 while (true) {
                     if (var$7 >= var$0.$nfall) {
                         if (var$0.$c.$dbg >= 4)
-                            var$0.$out0.$println($rt_s(3661));
+                            var$0.$out0.$println($rt_s(3662));
                         var$0.$singFall = 0;
                         break b;
                     }
@@ -66404,7 +66468,7 @@ var main;
         }
         if (!var$0.$nva) {
             if (var$0.$c.$dbg >= 4)
-                var$0.$out0.$println($rt_s(3662));
+                var$0.$out0.$println($rt_s(3663));
             var$0.$nextFall = 0;
             return;
         }
@@ -66435,13 +66499,13 @@ var main;
                 var$0.$c.$C.data[var$10] = var$8;
                 if (var$0.$c.$C.data[var$10] < 0.0) {
                     if (var$0.$c.$dbg >= 4)
-                        var$0.$out0.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3663))).$append2(var$9)).$append1($rt_s(3664))).$append2(var$10)).$append1($rt_s(1250))).$append11(var$8)).$append1($rt_s(3665))).$append11(var$0.$tolFasta)).$toString());
+                        var$0.$out0.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3664))).$append2(var$9)).$append1($rt_s(3665))).$append2(var$10)).$append1($rt_s(1250))).$append11(var$8)).$append1($rt_s(3666))).$append11(var$0.$tolFasta)).$toString());
                     if ( -var$0.$c.$C.data[var$10] > var$0.$tolFasta) {
                         var$0.$fall.data[var$9] = 0;
                         var$0.$c.$C.data[var$10] = 0.0;
                         var$1 = 0;
                     } else if (var$0.$c.$dbg >= 4)
-                        var$0.$out0.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3666))).$append2(var$9)).$append1($rt_s(3658))).$toString());
+                        var$0.$out0.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3667))).$append2(var$9)).$append1($rt_s(3659))).$toString());
                 }
                 var$7 = var$7 + 1 | 0;
             }
@@ -66449,7 +66513,7 @@ var main;
         if (var$1) {
             var$0.$indik = 3;
             if (var$0.$c.$dbg >= 4) {
-                var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3667))).$append2(var$0.$nfall)).$append1($rt_s(3668))).$append2(var$0.$iterFasta)).$toString());
+                var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3668))).$append2(var$0.$nfall)).$append1($rt_s(3669))).$append2(var$0.$iterFasta)).$toString());
                 lkh_HaltaFall_printArraysFasta(var$0, 1, 1, 1, 1, 1, 0, 0, 0);
             }
             var$0.$nextFall = 0;
@@ -66460,10 +66524,10 @@ var main;
             var$0.$c.$errFlagsSet(4);
             if (var$0.$c.$dbg >= 4) {
                 var$11 = var$0.$out0;
-                var$12 = (jl_StringBuilder__init_()).$append1($rt_s(3669));
+                var$12 = (jl_StringBuilder__init_()).$append1($rt_s(3670));
                 lkh_HaltaFall_$callClinit();
-                var$11.$println(((var$12.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3670))).$toString());
-                var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3671))).$append1(var$0.$c.$errFlagsToString())).$toString());
+                var$11.$println(((var$12.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3671))).$toString());
+                var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3672))).$append1(var$0.$c.$errFlagsToString())).$toString());
             }
             var$0.$nextFall = 0;
             return;
@@ -66495,7 +66559,7 @@ var main;
                 break;
         }
         if (var$0.$c.$dbg >= 4) {
-            var$0.$out0.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3672))).$append2(var$0.$nfall)).$append1($rt_s(3673))).$append2(var$2)).$append1($rt_s(3674))).$append2(var$0.$nva)).$append1($rt_s(3675))).$append6(var$0.$singFall)).$toString());
+            var$0.$out0.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3673))).$append2(var$0.$nfall)).$append1($rt_s(3674))).$append2(var$2)).$append1($rt_s(3675))).$append2(var$0.$nva)).$append1($rt_s(3676))).$append6(var$0.$singFall)).$toString());
             lkh_HaltaFall_printArraysFasta(var$0, 1, 0, 0, 0, 0, 0, 0, 0);
             if (var$0.$singFall)
                 lkh_HaltaFall_printArraysFasta(var$0, 0, 0, 0, 0, 0, 0, 1, 0);
@@ -66518,11 +66582,11 @@ var main;
                 var$0.$nUt = (var$0.$nfall - var$0.$nva | 0) - 1 | 0;
                 if (var$0.$c.$dbg >= 4) {
                     var$11 = var$0.$out0;
-                    var$12 = (((((jl_StringBuilder__init_()).$append1($rt_s(3676))).$append2(var$0.$nfall)).$append1($rt_s(3677))).$append2(var$0.$nva)).$append1($rt_s(3678));
+                    var$12 = (((((jl_StringBuilder__init_()).$append1($rt_s(3677))).$append2(var$0.$nfall)).$append1($rt_s(3678))).$append2(var$0.$nva)).$append1($rt_s(3679));
                     lkh_HaltaFall_$callClinit();
-                    var$11.$println((((var$12.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3679))).$append2(var$0.$nfSpar)).$toString());
+                    var$11.$println((((var$12.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3680))).$append2(var$0.$nfSpar)).$toString());
                     lkh_HaltaFall_printArraysFasta(var$0, 0, 0, 0, 0, 0, 0, 1, 0);
-                    var$0.$out0.$println($rt_s(3680));
+                    var$0.$out0.$println($rt_s(3681));
                 }
                 var$0.$singFall = 1;
                 var$0.$nextFall = 9;
@@ -66531,9 +66595,9 @@ var main;
             if (var$0.$nfall >= var$0.$nva) {
                 if (var$0.$c.$dbg >= 4) {
                     var$11 = var$0.$out0;
-                    var$12 = ((((((jl_StringBuilder__init_()).$append1($rt_s(3676))).$append2(var$0.$nfall)).$append1($rt_s(3681))).$append2(var$0.$nva)).$append1($rt_s(3682))).$append6(var$0.$singFall);
+                    var$12 = ((((((jl_StringBuilder__init_()).$append1($rt_s(3677))).$append2(var$0.$nfall)).$append1($rt_s(3682))).$append2(var$0.$nva)).$append1($rt_s(3683))).$append6(var$0.$singFall);
                     lkh_HaltaFall_$callClinit();
-                    var$11.$println((((((var$12.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3679))).$append2(var$0.$nfSpar)).$append1($rt_s(3683))).$append2(var$0.$nUt)).$toString());
+                    var$11.$println((((((var$12.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3680))).$append2(var$0.$nfSpar)).$append1($rt_s(3684))).$append2(var$0.$nUt)).$toString());
                 }
                 var$0.$nfall = var$0.$nfSpar - var$0.$nUt | 0;
                 var$1 = 0;
@@ -66561,7 +66625,7 @@ var main;
     lkh_HaltaFall_beFall = var$0 => {
         let var$1;
         if (var$0.$c.$dbg >= 4)
-            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3684))).$append2(var$0.$nfall)).$toString());
+            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3685))).$append2(var$0.$nfall)).$toString());
         var$1 = 0;
         while (var$1 < var$0.$nfall) {
             var$0.$iber.data[var$1] = var$1;
@@ -66573,7 +66637,7 @@ var main;
     lkh_HaltaFall_anFall = var$0 => {
         let var$1, var$2, var$3, var$4, var$5, var$6;
         if (var$0.$c.$dbg >= 4)
-            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3685))).$append2(var$0.$nfall)).$toString());
+            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3686))).$append2(var$0.$nfall)).$toString());
         var$1 = 0;
         while (var$1 < var$0.$cs.$Na) {
             var$0.$falla.data[var$1] = 0;
@@ -66613,7 +66677,7 @@ var main;
                         var$1 = var$1 + 1 | 0;
                     }
                     if (var$0.$c.$dbg >= 4) {
-                        var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3686))).$append2(var$0.$nvaf)).$toString());
+                        var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3687))).$append2(var$0.$nvaf)).$toString());
                         lkh_HaltaFall_printArraysFasta(var$0, 0, 0, 0, 0, 1, 1, 0, 0);
                     }
                     if (var$0.$nvaf > 0) {
@@ -66661,7 +66725,7 @@ var main;
         }
         var$0.$indik = 2;
         if (var$0.$c.$dbg >= 4) {
-            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3687))).$append2(var$0.$nfall)).$append1($rt_s(3668))).$append2(var$0.$iterFasta)).$toString());
+            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3688))).$append2(var$0.$nfall)).$append1($rt_s(3669))).$append2(var$0.$iterFasta)).$toString());
             lkh_HaltaFall_printArraysFasta(var$0, 1, 1, 1, 1, 1, 0, 0, 0);
         }
         var$0.$nextFall = 0;
@@ -66669,7 +66733,7 @@ var main;
     lkh_HaltaFall_utFall = var$0 => {
         let var$1, var$2, var$3, var$4;
         if (var$0.$c.$dbg >= 4) {
-            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3688))).$append2(var$0.$nfall)).$toString());
+            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3689))).$append2(var$0.$nfall)).$toString());
             lkh_HaltaFall_printArraysFasta(var$0, 1, 1, 0, 0, 0, 0, 0, 0);
         }
         var$1 = 0;
@@ -66691,21 +66755,21 @@ var main;
     },
     lkh_HaltaFall_sing_HoppSi = var$0 => {
         if (var$0.$c.$dbg >= 4)
-            var$0.$out0.$println($rt_s(3689));
+            var$0.$out0.$println($rt_s(3690));
         if (!lkh_HaltaFall_hopp(var$0, var$0.$iber, var$0.$nva))
             var$0.$nextFall = 4;
         else {
             if (var$0.$c.$dbg >= 4)
-                var$0.$out0.$println($rt_s(3690));
+                var$0.$out0.$println($rt_s(3691));
             var$0.$singFall = 1;
             var$0.$nextFall = 6;
         }
         if (var$0.$c.$dbg >= 4)
-            var$0.$out0.$println($rt_s(3691));
+            var$0.$out0.$println($rt_s(3692));
     },
     lkh_HaltaFall_fUtt = var$0 => {
         if (var$0.$c.$dbg >= 4) {
-            var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3692))).$append2(var$0.$nUt)).$append1($rt_s(3549))).$append2(var$0.$nfall)).$append1($rt_s(3693))).$append2(var$0.$nfSpar)).$toString());
+            var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3693))).$append2(var$0.$nUt)).$append1($rt_s(3550))).$append2(var$0.$nfall)).$append1($rt_s(3694))).$append2(var$0.$nfSpar)).$toString());
             lkh_HaltaFall_printArraysFasta(var$0, 0, 0, 0, 0, 0, 0, 1, 1);
         }
         if (var$0.$nUt)
@@ -66716,7 +66780,7 @@ var main;
     lkh_HaltaFall_hoppFut = var$0 => {
         let var$1;
         if (var$0.$c.$dbg >= 4)
-            var$0.$out0.$println($rt_s(3694));
+            var$0.$out0.$println($rt_s(3695));
         var$1 = lkh_HaltaFall_hopp(var$0, var$0.$fut, var$0.$nfSpar);
         if (var$0.$c.$dbg >= 4)
             lkh_HaltaFall_printArraysFasta(var$0, 0, 0, 0, 0, 0, 0, 0, 1);
@@ -66728,7 +66792,7 @@ var main;
     lkh_HaltaFall_inFut = var$0 => {
         let var$1, var$2;
         if (var$0.$c.$dbg >= 4) {
-            var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3695))).$append2(var$0.$nfall)).$append1($rt_s(3696))).$append2(var$0.$nfSpar)).$append1($rt_s(3697))).$append2(var$0.$nUt)).$toString());
+            var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3696))).$append2(var$0.$nfall)).$append1($rt_s(3697))).$append2(var$0.$nfSpar)).$append1($rt_s(3698))).$append2(var$0.$nUt)).$toString());
             lkh_HaltaFall_printArraysFasta(var$0, 0, 0, 0, 0, 0, 0, 0, 1);
         }
         if (var$0.$nfSpar > 1) {
@@ -66761,7 +66825,7 @@ var main;
         } else if (var$0.$nfall == 1 && var$0.$nfSpar == 1)
             var$0.$ifall.data[0] = var$0.$ifall.data[1];
         if (var$0.$c.$dbg >= 4) {
-            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3698))).$append2(var$0.$nfall)).$toString());
+            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3699))).$append2(var$0.$nfall)).$toString());
             lkh_HaltaFall_printArraysFasta(var$0, 1, 0, 0, 0, 0, 0, 0, 0);
         }
         if (var$0.$nfall)
@@ -66774,7 +66838,7 @@ var main;
         var$0.$nUt = var$0.$nUt + 1 | 0;
         var$0.$nfall = var$0.$nfSpar - var$0.$nUt | 0;
         if (var$0.$c.$dbg >= 4)
-            var$0.$out0.$println(((((((((jl_StringBuilder__init_()).$append1($rt_s(3699))).$append2(var$0.$nUt)).$append1($rt_s(3696))).$append2(var$0.$nfSpar)).$append1($rt_s(3700))).$append2(var$0.$nfall)).$append1($rt_s(3701))).$toString());
+            var$0.$out0.$println(((((((((jl_StringBuilder__init_()).$append1($rt_s(3700))).$append2(var$0.$nUt)).$append1($rt_s(3697))).$append2(var$0.$nfSpar)).$append1($rt_s(3701))).$append2(var$0.$nfall)).$append1($rt_s(3702))).$toString());
         a: {
             if (var$0.$nfall > 0) {
                 var$1 = 0;
@@ -66812,18 +66876,18 @@ var main;
         }
         if (var$0.$c.$dbg >= 1) {
             var$2 = var$0.$out0;
-            var$3 = (((jl_StringBuilder__init_()).$append1($rt_s(3702))).$append2(var$0.$nfSpar)).$append1($rt_s(3703));
+            var$3 = (((jl_StringBuilder__init_()).$append1($rt_s(3703))).$append2(var$0.$nfSpar)).$append1($rt_s(3704));
             lkh_HaltaFall_$callClinit();
-            var$2.$println(((var$3.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3704))).$toString());
+            var$2.$println(((var$3.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3705))).$toString());
             lkh_HaltaFall_printArraysFasta(var$0, 0, 0, 0, 0, 0, 0, 1, 0);
         }
         var$0.$indik = 1;
         var$0.$c.$errFlagsSet(3);
         if (var$0.$c.$dbg >= 4) {
             var$2 = var$0.$out0;
-            var$3 = (jl_StringBuilder__init_()).$append1($rt_s(3705));
+            var$3 = (jl_StringBuilder__init_()).$append1($rt_s(3706));
             var$4 = var$0.$c;
-            var$3 = ((((var$3.$append1(var$4.$errFlagsToString())).$append1($rt_s(3706))).$append2(var$0.$nvaf)).$append1($rt_s(3707))).$append2(var$0.$iterFasta);
+            var$3 = ((((var$3.$append1(var$4.$errFlagsToString())).$append1($rt_s(3707))).$append2(var$0.$nvaf)).$append1($rt_s(3708))).$append2(var$0.$iterFasta);
             lkh_HaltaFall_$callClinit();
             var$3 = ((var$3.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3237))).$toString();
             var$2.$println(var$3);
@@ -66836,7 +66900,7 @@ var main;
         while (true) {
             var$3 = var$3 + 1 | 0;
             if (var$0.$c.$dbg >= 6)
-                var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3708))).$append2(var$2)).$append1($rt_s(3709))).$append2(var$3)).$toString());
+                var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3709))).$append2(var$2)).$append1($rt_s(3710))).$append2(var$3)).$toString());
             var$4 = var$1.data;
             if (var$4[var$3] == (var$2 - 1 | 0))
                 break;
@@ -66864,7 +66928,7 @@ var main;
         var$4 = $rt_createIntArray(var$2);
         var$5 = $rt_createDoubleArray(var$2);
         if (var$0.$c.$dbg >= 4)
-            var$0.$out0.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3710))).$append2(var$2)).$append1($rt_s(3711))).$toString());
+            var$0.$out0.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3711))).$append2(var$2)).$append1($rt_s(3712))).$toString());
         var$6 = 0;
         while (var$6 < var$2) {
             var$7 = var$3.data;
@@ -66909,7 +66973,7 @@ var main;
                 }
                 var$0.$indik = 0;
                 if (var$0.$c.$dbg >= 4)
-                    var$0.$out0.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3712))).$append2(var$0.$indik)).$append1($rt_s(3713))).$toString());
+                    var$0.$out0.$println(((((jl_StringBuilder__init_()).$append1($rt_s(3713))).$append2(var$0.$indik)).$append1($rt_s(3714))).$toString());
                 return;
             }
             var$7 = var$3.data;
@@ -66963,12 +67027,12 @@ var main;
         }
         var$0.$indik = 1;
         if (var$0.$c.$dbg >= 4)
-            var$0.$out0.$println($rt_s(3714));
+            var$0.$out0.$println($rt_s(3715));
     },
     lkh_HaltaFall_cBer = (var$0, var$1) => {
         let var$2, var$3, var$4;
         if (var$0.$c.$dbg >= 6)
-            var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3715))).$append2(var$1)).$append1($rt_s(3716))).$append2(var$1)).$append1($rt_s(1250))).$append3(var$0.$lnA.data[var$1])).$toString());
+            var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3716))).$append2(var$1)).$append1($rt_s(3717))).$append2(var$1)).$append1($rt_s(1250))).$append3(var$0.$lnA.data[var$1])).$toString());
         var$2 = 0;
         while (var$2 < var$0.$cs.$nx) {
             var$3 = var$0.$cs.$Na + var$2 | 0;
@@ -66987,12 +67051,12 @@ var main;
             var$1 = var$1 + 1 | 0;
         }
         if (var$0.$c.$dbg >= 6)
-            var$0.$out0.$println($rt_s(3717));
+            var$0.$out0.$println($rt_s(3718));
     },
     lkh_HaltaFall_lnaBer1 = var$0 => {
         let var$1, var$2, var$3, var$4, var$5;
         if (var$0.$c.$dbg >= 6)
-            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3718))).$append2(var$0.$nfall)).$toString());
+            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3719))).$append2(var$0.$nfall)).$toString());
         var$1 = 0;
         while (var$1 < var$0.$nfall) {
             var$2 = var$0.$ifall.data[var$1];
@@ -67020,12 +67084,12 @@ var main;
             var$1 = var$1 + 1 | 0;
         }
         if (var$0.$c.$dbg >= 6)
-            var$0.$out0.$println($rt_s(3719));
+            var$0.$out0.$println($rt_s(3720));
     },
     lkh_HaltaFall_lnaBas = (var$0, var$1) => {
         let var$2, var$3, var$4, var$5;
         if (var$0.$c.$dbg >= 6)
-            var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3720))).$append2(var$1)).$append1($rt_s(3721))).$append2(var$1)).$append1($rt_s(3722))).$append3(var$0.$lnA.data[var$1])).$toString());
+            var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3721))).$append2(var$1)).$append1($rt_s(3722))).$append2(var$1)).$append1($rt_s(3723))).$append3(var$0.$lnA.data[var$1])).$toString());
         var$2 = var$0.$lnA.data[var$1];
         var$3 = 0;
         while (var$3 < var$0.$cs.$nx) {
@@ -67041,13 +67105,13 @@ var main;
             var$3 = var$3 + 1 | 0;
         }
         if (var$0.$c.$dbg >= 6)
-            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3723))).$append3(var$2)).$toString());
+            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3724))).$append3(var$2)).$toString());
         return var$2;
     },
     lkh_HaltaFall_totBer = var$0 => {
         let var$1, var$2, var$3, var$4, var$5, var$6, $$je;
         if (var$0.$c.$dbg >= 5)
-            var$0.$out0.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3724))).$append2(var$0.$ivar)).$append1($rt_s(3725))).$append2(var$0.$indik)).$append1($rt_s(3726))).$append2(var$0.$nfall)).$append1($rt_s(3630))).$append3(var$0.$x)).$toString());
+            var$0.$out0.$println((((((((((jl_StringBuilder__init_()).$append1($rt_s(3725))).$append2(var$0.$ivar)).$append1($rt_s(3726))).$append2(var$0.$indik)).$append1($rt_s(3727))).$append2(var$0.$nfall)).$append1($rt_s(3631))).$append3(var$0.$x)).$toString());
         a: {
             b: {
                 try {
@@ -67123,7 +67187,7 @@ var main;
                                 break c;
                             var$1 = var$4;
                             lkh_HaltaFall_prnt(var$0);
-                            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3727))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$iter.data[var$0.$ivar])).$toString());
+                            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3728))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$iter.data[var$0.$ivar])).$toString());
                             break c;
                         }
                     } catch ($$e) {
@@ -67146,7 +67210,7 @@ var main;
                             if (var$0.$c.$dbg >= 5) {
                                 var$1 = var$4;
                                 lkh_HaltaFall_prnt(var$0);
-                                var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3728))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$iter.data[var$0.$ivar])).$toString());
+                                var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3729))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$iter.data[var$0.$ivar])).$toString());
                             }
                         } catch ($$e) {
                             $$je = $rt_wrapException($$e);
@@ -67180,7 +67244,7 @@ var main;
                                 break c;
                             var$1 = var$4;
                             lkh_HaltaFall_prnt(var$0);
-                            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3729))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$iter.data[var$0.$ivar])).$toString());
+                            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3730))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$iter.data[var$0.$ivar])).$toString());
                             break c;
                         } catch ($$e) {
                             $$je = $rt_wrapException($$e);
@@ -67212,7 +67276,7 @@ var main;
                             if (var$0.$c.$dbg >= 5) {
                                 var$1 = var$4;
                                 lkh_HaltaFall_prnt(var$0);
-                                var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3730))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$iter.data[var$0.$ivar])).$toString());
+                                var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3731))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$iter.data[var$0.$ivar])).$toString());
                             }
                         } catch ($$e) {
                             $$je = $rt_wrapException($$e);
@@ -67252,7 +67316,7 @@ var main;
                             break c;
                         var$1 = var$4;
                         lkh_HaltaFall_prnt(var$0);
-                        var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3731))).$append2(var$0.$ivar)).$append1($rt_s(3732))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$iter.data[var$0.$ivar])).$toString());
+                        var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3732))).$append2(var$0.$ivar)).$append1($rt_s(3733))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$iter.data[var$0.$ivar])).$toString());
                         break c;
                     } catch ($$e) {
                         $$je = $rt_wrapException($$e);
@@ -67266,7 +67330,7 @@ var main;
                 break a;
             }
             if (var$0.$c.$dbg >= 5)
-                var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3733))).$append2(var$0.$ivar)).$toString());
+                var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3734))).$append2(var$0.$ivar)).$toString());
             if (var$0.$ivaBra.data[var$0.$ivar] == (-1) && var$0.$c.$dbg >= 4)
                 lkh_HaltaFall_printTooManyIterations(var$0, var$1);
             if (var$0.$iter.data[var$0.$ivar] > 121) {
@@ -67279,14 +67343,14 @@ var main;
             }
             if (var$0.$c.$dbg >= 5) {
                 lkh_HaltaFall_prnt(var$0);
-                var$0.$out0.$println(((((((((jl_StringBuilder__init_()).$append1($rt_s(3734))).$append2(var$0.$indik)).$append1($rt_s(3735))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$iter.data[var$0.$ivar])).$append1($rt_s(3736))).$toString());
+                var$0.$out0.$println(((((((((jl_StringBuilder__init_()).$append1($rt_s(3735))).$append2(var$0.$indik)).$append1($rt_s(3736))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append2(var$0.$iter.data[var$0.$ivar])).$append1($rt_s(3737))).$toString());
             }
         }
     },
     lkh_HaltaFall_lnaBer2 = var$0 => {
         let var$1, var$2, var$3, var$4;
         if (var$0.$c.$dbg >= 6)
-            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3737))).$append2(var$0.$nfall)).$append1($rt_s(3738))).$append2(var$0.$nvaf)).$toString());
+            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3738))).$append2(var$0.$nfall)).$append1($rt_s(3739))).$append2(var$0.$nvaf)).$toString());
         var$1 = 0;
         while (var$1 < var$0.$nfall) {
             var$2 = var$0.$ibe.data[var$1];
@@ -67306,12 +67370,12 @@ var main;
             var$1 = var$1 + 1 | 0;
         }
         if (var$0.$c.$dbg >= 6)
-            var$0.$out0.$println($rt_s(3739));
+            var$0.$out0.$println($rt_s(3740));
     },
     lkh_HaltaFall_actCoeffs = var$0 => {
         let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, $$je;
         if (var$0.$c.$dbg >= 5)
-            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3740))).$append2(var$0.$iterAc + 1 | 0)).$toString());
+            var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3741))).$append2(var$0.$iterAc + 1 | 0)).$toString());
         a: {
             try {
                 var$0.$factor3.$factor0(var$0.$c.$C, var$0.$lnG);
@@ -67331,12 +67395,12 @@ var main;
             }
             if (var$0.$cs.$jWater >= 0)
                 var$0.$lnA.data[var$0.$cs.$jWater] = 0.0;
-            var$1 = (((jl_StringBuilder__init_()).$append1($rt_s(3741))).$append1(var$1.$toString())).$toString();
+            var$1 = (((jl_StringBuilder__init_()).$append1($rt_s(3742))).$append1(var$1.$toString())).$toString();
             if (var$0.$c.$dbg >= 5) {
                 var$3 = var$0.$out0;
-                var$4 = ((jl_StringBuilder__init_()).$append1($rt_s(3742))).$append1(var$1);
+                var$4 = ((jl_StringBuilder__init_()).$append1($rt_s(3743))).$append1(var$1);
                 lkh_HaltaFall_$callClinit();
-                var$3.$println(((var$4.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3743))).$toString());
+                var$3.$println(((var$4.$append1(lkh_HaltaFall_nl)).$append1($rt_s(3744))).$toString());
             }
             if (var$0.$firstErrMsg) {
                 var$0.$firstErrMsg = 0;
@@ -67388,7 +67452,7 @@ var main;
         if (var$0.$c.$dbg >= 5)
             lkh_HaltaFall_printLnG(var$0, 0);
         if (var$0.$c.$dbg >= 5 && var$9 > 0.0)
-            var$0.$out0.$println(((((((((jl_StringBuilder__init_()).$append1($rt_s(3744))).$append1(var$0.$cs.$namn.$ident.data[var$2])).$append1($rt_s(3745))).$append2(var$2)).$append1($rt_s(3746))).$append11(var$9 / lkh_HaltaFall_ln10)).$append1($rt_s(3593))).$toString());
+            var$0.$out0.$println(((((((((jl_StringBuilder__init_()).$append1($rt_s(3745))).$append1(var$0.$cs.$namn.$ident.data[var$2])).$append1($rt_s(3746))).$append2(var$2)).$append1($rt_s(3747))).$append11(var$9 / lkh_HaltaFall_ln10)).$append1($rt_s(3594))).$toString());
         var$12 = !(var$9 <= var$0.$tolLnG) ? 0 : 1;
         b: {
             if (!var$0.$iterAc) {
@@ -67434,7 +67498,7 @@ var main;
             var$6 = 1.0 + var$16;
             var$6 = 1.0 / var$6;
             if (var$0.$c.$dbg >= 5)
-                var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3747))).$append11(var$6)).$append1($rt_s(3748))).$append2(var$14)).$append1($rt_s(3749))).$append11(var$7)).$toString());
+                var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3748))).$append11(var$6)).$append1($rt_s(3749))).$append2(var$14)).$append1($rt_s(3750))).$append11(var$7)).$toString());
             var$8 = 0;
             while (var$8 < var$0.$nIon0) {
                 if (!var$0.$cs.$noll.data[var$8] && var$8 != var$0.$cs.$jWater)
@@ -67442,11 +67506,11 @@ var main;
                 var$8 = var$8 + 1 | 0;
             }
             if (var$0.$c.$dbg >= 5 && var$0.$iterAc > 0) {
-                var$0.$out0.$println($rt_s(3750));
+                var$0.$out0.$println($rt_s(3751));
                 lkh_HaltaFall_printLnG(var$0, 1);
             }
             if (var$0.$c.$dbg >= 5 && var$9 > 0.0)
-                var$0.$out0.$println(((((((((jl_StringBuilder__init_()).$append1($rt_s(3744))).$append1(var$0.$cs.$namn.$ident.data[var$2])).$append1($rt_s(3745))).$append2(var$2)).$append1($rt_s(3746))).$append11(var$9 / lkh_HaltaFall_ln10)).$append1($rt_s(3593))).$toString());
+                var$0.$out0.$println(((((((((jl_StringBuilder__init_()).$append1($rt_s(3745))).$append1(var$0.$cs.$namn.$ident.data[var$2])).$append1($rt_s(3746))).$append2(var$2)).$append1($rt_s(3747))).$append11(var$9 / lkh_HaltaFall_ln10)).$append1($rt_s(3594))).$toString());
         }
         var$2 = 0;
         while (var$2 < var$0.$nIon0) {
@@ -67473,7 +67537,7 @@ var main;
                         break c;
                     if (var$0.$c.$C.data[var$2] > 200.0) {
                         if (var$0.$c.$dbg >= 5)
-                            var$0.$out0.$println(((((((((jl_StringBuilder__init_()).$append1($rt_s(3751))).$append2(var$2)).$append1($rt_s(1250))).$append11(var$0.$c.$C.data[var$2])).$append1($rt_s(3752))).$append2(200)).$append1($rt_s(3753))).$toString());
+                            var$0.$out0.$println(((((((((jl_StringBuilder__init_()).$append1($rt_s(3752))).$append2(var$2)).$append1($rt_s(1250))).$append11(var$0.$c.$C.data[var$2])).$append1($rt_s(3753))).$append2(200)).$append1($rt_s(3754))).$toString());
                         var$0.$c.$errFlagsSet(5);
                     }
                     var$2 = var$2 + 1 | 0;
@@ -67482,31 +67546,31 @@ var main;
         }
         if (var$0.$c.$dbg >= 4) {
             if (!var$12)
-                var$0.$out0.$print((((jl_StringBuilder__init_()).$append1($rt_s(3754))).$append2(var$0.$iterAc)).$toString());
+                var$0.$out0.$print((((jl_StringBuilder__init_()).$append1($rt_s(3755))).$append2(var$0.$iterAc)).$toString());
             else if (!var$0.$c.$isErrFlagsSet(6))
-                var$0.$out0.$print(((((jl_StringBuilder__init_()).$append1($rt_s(3755))).$append2(var$0.$iterAc)).$append1($rt_s(3756))).$toString());
+                var$0.$out0.$print(((((jl_StringBuilder__init_()).$append1($rt_s(3756))).$append2(var$0.$iterAc)).$append1($rt_s(3757))).$toString());
             else
-                var$0.$out0.$print((((((jl_StringBuilder__init_()).$append1($rt_s(3757))).$append2(var$0.$iterAc)).$append1($rt_s(3758))).$append2(lkh_HaltaFall_iterAC_MAX)).$toString());
-            var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3759))).$append11(var$0.$c.$tolLogF)).$append1($rt_s(3760))).$append11(var$0.$c.$ionicStrCalc)).$append1($rt_s(3761))).$append11(var$0.$c.$electricBalance)).$toString());
+                var$0.$out0.$print((((((jl_StringBuilder__init_()).$append1($rt_s(3758))).$append2(var$0.$iterAc)).$append1($rt_s(3759))).$append2(lkh_HaltaFall_iterAC_MAX)).$toString());
+            var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3760))).$append11(var$0.$c.$tolLogF)).$append1($rt_s(3761))).$append11(var$0.$c.$ionicStrCalc)).$append1($rt_s(3762))).$append11(var$0.$c.$electricBalance)).$toString());
         }
         return var$12;
     },
     lkh_HaltaFall_prnt = var$0 => {
         lkh_HaltaFall_printArrays(var$0, 0, 1);
-        var$0.$out0.$println((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3762))).$append3(var$0.$x)).$append1($rt_s(1248))).$append3(var$0.$y0)).$append1($rt_s(3636))).$append3(var$0.$y00)).$append1($rt_s(3763))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append11(var$0.$tolY.data[var$0.$ivar])).$toString());
+        var$0.$out0.$println((((((((((((jl_StringBuilder__init_()).$append1($rt_s(3763))).$append3(var$0.$x)).$append1($rt_s(1248))).$append3(var$0.$y0)).$append1($rt_s(3637))).$append3(var$0.$y00)).$append1($rt_s(3764))).$append2(var$0.$ivar)).$append1($rt_s(1250))).$append11(var$0.$tolY.data[var$0.$ivar])).$toString());
     },
     lkh_HaltaFall_printTooManyIterations = (var$0, var$1) => {
         let var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11;
         var$0.$out0.$flush();
         if (var$0.$iter.data[var$0.$ivar] >= 120) {
             a: {
-                var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3764))).$append2(var$0.$ivar)).$toString());
-                var$0.$out0.$println($rt_s(3765));
+                var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3765))).$append2(var$0.$ivar)).$toString());
+                var$0.$out0.$println($rt_s(3766));
                 lkh_HaltaFall_printArrays(var$0, 1, 0);
                 var$2 = var$0.$cs.$Na - 1 | 0;
                 var$3 = var$2 - 0 | 0;
                 if (var$3 >= 0) {
-                    var$0.$out0.$print($rt_s(3766));
+                    var$0.$out0.$print($rt_s(3767));
                     var$4 = 0;
                     b: while (true) {
                         if (var$4 > (var$3 / 5 | 0))
@@ -67518,13 +67582,13 @@ var main;
                             var$8 = var$0.$engl;
                             var$9 = $rt_createArray(jl_Object, 1);
                             var$9.data[0] = jl_Double_valueOf(var$0.$c.$tot.data[var$6]);
-                            w_Fmt_printf(var$7, var$8, $rt_s(3767), var$9);
+                            w_Fmt_printf(var$7, var$8, $rt_s(3768), var$9);
                             if (var$6 > (var$2 - 1 | 0))
                                 break b;
                             var$5 = var$5 + 1 | 0;
                         }
                         var$0.$out0.$println0();
-                        var$0.$out0.$print($rt_s(3612));
+                        var$0.$out0.$print($rt_s(3613));
                         var$4 = var$4 + 1 | 0;
                     }
                     var$0.$out0.$println0();
@@ -67534,7 +67598,7 @@ var main;
                 var$2 = (var$0.$nIon0 + var$0.$cs.$mSol | 0) - 1 | 0;
                 var$3 = var$2 - 0 | 0;
                 if (var$3 >= 0) {
-                    var$0.$out0.$print($rt_s(3768));
+                    var$0.$out0.$print($rt_s(3769));
                     var$4 = 0;
                     d: while (true) {
                         if (var$4 > (var$3 / 5 | 0))
@@ -67546,7 +67610,7 @@ var main;
                             var$8 = var$0.$engl;
                             var$9 = $rt_createArray(jl_Object, 1);
                             var$9.data[0] = jl_Double_valueOf(var$0.$c.$C.data[var$6]);
-                            w_Fmt_printf(var$7, var$8, $rt_s(3767), var$9);
+                            w_Fmt_printf(var$7, var$8, $rt_s(3768), var$9);
                             if (var$6 > (var$2 - 1 | 0))
                                 break d;
                             var$5 = var$5 + 1 | 0;
@@ -67561,12 +67625,12 @@ var main;
             var$0.$out0.$flush();
         }
         e: {
-            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3066))).$append2(var$0.$ivar)).$append1($rt_s(3769))).$append2(var$0.$iter.data[var$0.$ivar])).$toString());
+            var$0.$out0.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3066))).$append2(var$0.$ivar)).$append1($rt_s(3770))).$append2(var$0.$iter.data[var$0.$ivar])).$toString());
             lkh_HaltaFall_printArrays(var$0, 0, 1);
             var$2 = var$0.$cs.$Na - 1 | 0;
             var$4 = var$2 - 0 | 0;
             if (var$4 >= 0) {
-                var$0.$out0.$print($rt_s(3770));
+                var$0.$out0.$print($rt_s(3771));
                 var$5 = 0;
                 f: while (true) {
                     if (var$5 > (var$4 / 5 | 0))
@@ -67578,20 +67642,20 @@ var main;
                         var$8 = var$0.$engl;
                         var$9 = $rt_createArray(jl_Object, 1);
                         var$9.data[0] = jl_Double_valueOf(var$0.$lnG.data[var$10]);
-                        w_Fmt_printf(var$7, var$8, $rt_s(3767), var$9);
+                        w_Fmt_printf(var$7, var$8, $rt_s(3768), var$9);
                         if (var$10 > (var$2 - 1 | 0))
                             break f;
                         var$6 = var$6 + 1 | 0;
                     }
                     var$0.$out0.$println0();
-                    var$0.$out0.$print($rt_s(3771));
+                    var$0.$out0.$print($rt_s(3772));
                     var$5 = var$5 + 1 | 0;
                 }
                 var$0.$out0.$println0();
             }
         }
         if (var$0.$nfall) {
-            var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3772))).$append2(var$0.$nfall)).$append1($rt_s(3773))).$append3(var$1)).$append1($rt_s(3774))).$append3(var$0.$tolY.data[var$0.$ivar])).$toString());
+            var$0.$out0.$println((((((((jl_StringBuilder__init_()).$append1($rt_s(3773))).$append2(var$0.$nfall)).$append1($rt_s(3774))).$append3(var$1)).$append1($rt_s(3775))).$append3(var$0.$tolY.data[var$0.$ivar])).$toString());
             var$7 = var$0.$out0;
             var$8 = var$0.$engl;
             var$9 = $rt_createArray(jl_Object, 4);
@@ -67601,9 +67665,9 @@ var main;
             var$11[1] = jl_Double_valueOf(var$0.$x2.data[var$0.$ivar]);
             var$11[2] = jl_Double_valueOf(var$0.$y1.data[var$0.$ivar]);
             var$11[3] = jl_Double_valueOf(var$0.$y2.data[var$0.$ivar]);
-            w_Fmt_printf(var$7, var$8, $rt_s(3775), var$9);
+            w_Fmt_printf(var$7, var$8, $rt_s(3776), var$9);
         } else {
-            w_Fmt_printf(var$0.$out0, var$0.$engl, $rt_s(3776), $rt_wrapArray(jl_Object, [jl_Double_valueOf(var$0.$y0), jl_Double_valueOf(var$0.$y00), jl_Double_valueOf(var$0.$tolY.data[var$0.$ivar])]));
+            w_Fmt_printf(var$0.$out0, var$0.$engl, $rt_s(3777), $rt_wrapArray(jl_Object, [jl_Double_valueOf(var$0.$y0), jl_Double_valueOf(var$0.$y00), jl_Double_valueOf(var$0.$tolY.data[var$0.$ivar])]));
             if (!var$0.$mono.data[var$0.$ivar]) {
                 var$7 = var$0.$out0;
                 var$8 = var$0.$engl;
@@ -67614,7 +67678,7 @@ var main;
                 var$11[1] = jl_Double_valueOf(var$0.$x2.data[var$0.$ivar]);
                 var$11[2] = jl_Double_valueOf(var$0.$y1.data[var$0.$ivar]);
                 var$11[3] = jl_Double_valueOf(var$0.$y2.data[var$0.$ivar]);
-                w_Fmt_printf(var$7, var$8, $rt_s(3777), var$9);
+                w_Fmt_printf(var$7, var$8, $rt_s(3778), var$9);
             }
         }
         var$0.$out0.$flush();
@@ -67623,13 +67687,13 @@ var main;
         let var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12;
         var$0.$out0.$flush();
         if (var$0.$cs.$jWater >= 0)
-            w_Fmt_printf(var$0.$out0, var$0.$engl, $rt_s(3778), $rt_wrapArray(jl_Object, [jl_Double_valueOf(var$0.$lnA.data[var$0.$cs.$jWater]), jl_Double_valueOf(var$0.$c.$phi), jl_Double_valueOf(var$0.$c.$sumM)]));
+            w_Fmt_printf(var$0.$out0, var$0.$engl, $rt_s(3779), $rt_wrapArray(jl_Object, [jl_Double_valueOf(var$0.$lnA.data[var$0.$cs.$jWater]), jl_Double_valueOf(var$0.$c.$phi), jl_Double_valueOf(var$0.$c.$sumM)]));
         var$2 = var$0.$nIon0 - 1 | 0;
         var$3 = var$2 - 0 | 0;
         if (var$3 >= 0) {
             a: {
                 if (!var$1) {
-                    var$0.$out0.$print($rt_s(3779));
+                    var$0.$out0.$print($rt_s(3780));
                     var$4 = 0;
                     b: {
                         c: while (true) {
@@ -67643,18 +67707,18 @@ var main;
                                 var$9 = var$0.$engl;
                                 var$10 = $rt_createArray(jl_Object, 1);
                                 var$10.data[0] = jl_Double_valueOf(var$0.$c.$C.data[var$7]);
-                                w_Fmt_printf(var$8, var$9, $rt_s(3780), var$10);
+                                w_Fmt_printf(var$8, var$9, $rt_s(3781), var$10);
                                 if (var$7 > (var$2 - 1 | 0))
                                     break c;
                                 var$6 = var$6 + 1 | 0;
                             }
                             var$0.$out0.$println0();
-                            var$0.$out0.$print($rt_s(3781));
+                            var$0.$out0.$print($rt_s(3782));
                             var$4 = var$4 + 1 | 0;
                         }
                         var$0.$out0.$println0();
                     }
-                    var$0.$out0.$print($rt_s(3782));
+                    var$0.$out0.$print($rt_s(3783));
                     var$4 = 0;
                     d: while (true) {
                         if (var$4 > var$5)
@@ -67666,19 +67730,19 @@ var main;
                             var$9 = var$0.$engl;
                             var$10 = $rt_createArray(jl_Object, 1);
                             var$10.data[0] = jl_Double_valueOf(var$0.$oldLnG.data[var$7]);
-                            w_Fmt_printf(var$8, var$9, $rt_s(3620), var$10);
+                            w_Fmt_printf(var$8, var$9, $rt_s(3621), var$10);
                             if (var$7 > (var$2 - 1 | 0))
                                 break d;
                             var$6 = var$6 + 1 | 0;
                         }
                         var$0.$out0.$println0();
-                        var$0.$out0.$print($rt_s(3781));
+                        var$0.$out0.$print($rt_s(3782));
                         var$4 = var$4 + 1 | 0;
                     }
                     var$0.$out0.$println0();
                 }
             }
-            var$0.$out0.$print($rt_s(3783));
+            var$0.$out0.$print($rt_s(3784));
             var$6 = 0;
             e: {
                 f: while (true) {
@@ -67692,20 +67756,20 @@ var main;
                         var$9 = var$0.$engl;
                         var$10 = $rt_createArray(jl_Object, 1);
                         var$10.data[0] = jl_Double_valueOf(var$0.$lnG.data[var$4]);
-                        w_Fmt_printf(var$8, var$9, $rt_s(3620), var$10);
+                        w_Fmt_printf(var$8, var$9, $rt_s(3621), var$10);
                         if (var$4 > (var$2 - 1 | 0))
                             break f;
                         var$11 = var$11 + 1 | 0;
                     }
                     var$0.$out0.$println0();
-                    var$0.$out0.$print($rt_s(3781));
+                    var$0.$out0.$print($rt_s(3782));
                     var$6 = var$6 + 1 | 0;
                 }
                 var$0.$out0.$println0();
             }
             if (var$1 == 1)
                 return;
-            var$0.$out0.$print($rt_s(3784));
+            var$0.$out0.$print($rt_s(3785));
             var$4 = 0;
             g: {
                 h: while (true) {
@@ -67718,22 +67782,22 @@ var main;
                         var$9 = var$0.$engl;
                         var$10 = $rt_createArray(jl_Object, 1);
                         var$10.data[0] = jl_Double_valueOf(var$0.$lnG.data[var$6] - var$0.$oldLnG.data[var$6]);
-                        w_Fmt_printf(var$8, var$9, $rt_s(3620), var$10);
+                        w_Fmt_printf(var$8, var$9, $rt_s(3621), var$10);
                         if (var$6 > (var$2 - 1 | 0))
                             break h;
                         var$5 = var$5 + 1 | 0;
                     }
                     var$0.$out0.$println0();
-                    var$0.$out0.$print($rt_s(3781));
+                    var$0.$out0.$print($rt_s(3782));
                     var$4 = var$4 + 1 | 0;
                 }
                 var$0.$out0.$println0();
             }
             var$8 = var$0.$out0;
-            var$9 = (((jl_StringBuilder__init_()).$append1($rt_s(3785))).$append11(var$0.$tolLogF0)).$append1($rt_s(3786));
+            var$9 = (((jl_StringBuilder__init_()).$append1($rt_s(3786))).$append11(var$0.$tolLogF0)).$append1($rt_s(3787));
             var$12 = var$0.$tolLnG;
             lkh_HaltaFall_$callClinit();
-            var$8.$println((((((var$9.$append11(var$12 / lkh_HaltaFall_ln10)).$append1($rt_s(3787))).$append11(var$0.$c.$ionicStrCalc)).$append1($rt_s(3788))).$append11(var$0.$c.$electricBalance)).$toString());
+            var$8.$println((((((var$9.$append11(var$12 / lkh_HaltaFall_ln10)).$append1($rt_s(3788))).$append11(var$0.$c.$ionicStrCalc)).$append1($rt_s(3789))).$append11(var$0.$c.$electricBalance)).$toString());
         }
     },
     lkh_HaltaFall_printArrays = (var$0, var$1, var$2) => {
@@ -67742,11 +67806,11 @@ var main;
             var$0.$out0.$flush();
             if (var$1) {
                 b: {
-                    var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3789))).$append2(var$0.$nva)).$toString());
+                    var$0.$out0.$println((((jl_StringBuilder__init_()).$append1($rt_s(3790))).$append2(var$0.$nva)).$toString());
                     var$3 = var$0.$nva;
                     var$4 = var$3 - 0 | 0;
                     if (var$4 >= 0) {
-                        var$0.$out0.$print($rt_s(3790));
+                        var$0.$out0.$print($rt_s(3791));
                         var$5 = 0;
                         c: while (true) {
                             if (var$5 > (var$4 / 20 | 0))
@@ -67758,7 +67822,7 @@ var main;
                                 var$9 = var$0.$engl;
                                 var$10 = $rt_createArray(jl_Object, 1);
                                 var$10.data[0] = jl_Integer_valueOf(var$0.$iva.data[var$7]);
-                                w_Fmt_printf(var$8, var$9, $rt_s(3614), var$10);
+                                w_Fmt_printf(var$8, var$9, $rt_s(3615), var$10);
                                 if (var$7 > (var$3 - 1 | 0))
                                     break c;
                                 var$6 = var$6 + 1 | 0;
@@ -67774,7 +67838,7 @@ var main;
                     var$3 = var$0.$cs.$Na;
                     var$4 = var$3 - 0 | 0;
                     if (var$4 >= 0) {
-                        var$0.$out0.$print($rt_s(3791));
+                        var$0.$out0.$print($rt_s(3792));
                         var$5 = 0;
                         e: while (true) {
                             if (var$5 > (var$4 / 20 | 0))
@@ -67786,13 +67850,13 @@ var main;
                                 var$9 = var$0.$engl;
                                 var$10 = $rt_createArray(jl_Object, 1);
                                 var$10.data[0] = jl_Integer_valueOf(var$0.$ivaBra.data[var$7]);
-                                w_Fmt_printf(var$8, var$9, $rt_s(3614), var$10);
+                                w_Fmt_printf(var$8, var$9, $rt_s(3615), var$10);
                                 if (var$7 > (var$3 - 1 | 0))
                                     break e;
                                 var$6 = var$6 + 1 | 0;
                             }
                             var$0.$out0.$println0();
-                            var$0.$out0.$print($rt_s(3771));
+                            var$0.$out0.$print($rt_s(3772));
                             var$5 = var$5 + 1 | 0;
                         }
                         var$0.$out0.$println0();
@@ -67801,7 +67865,7 @@ var main;
                 var$3 = var$0.$cs.$Na - 1 | 0;
                 var$4 = var$3 - 0 | 0;
                 if (var$4 >= 0) {
-                    var$0.$out0.$print($rt_s(3792));
+                    var$0.$out0.$print($rt_s(3793));
                     var$5 = 0;
                     f: while (true) {
                         if (var$5 > (var$4 / 20 | 0))
@@ -67813,13 +67877,13 @@ var main;
                             var$9 = var$0.$engl;
                             var$10 = $rt_createArray(jl_Object, 1);
                             var$10.data[0] = jl_Integer_valueOf(var$0.$ivaNov.data[var$7]);
-                            w_Fmt_printf(var$8, var$9, $rt_s(3614), var$10);
+                            w_Fmt_printf(var$8, var$9, $rt_s(3615), var$10);
                             if (var$7 > (var$3 - 1 | 0))
                                 break f;
                             var$6 = var$6 + 1 | 0;
                         }
                         var$0.$out0.$println0();
-                        var$0.$out0.$print($rt_s(3771));
+                        var$0.$out0.$print($rt_s(3772));
                         var$5 = var$5 + 1 | 0;
                     }
                     var$0.$out0.$println0();
@@ -67827,17 +67891,17 @@ var main;
             }
         }
         if (var$2) {
-            var$0.$out0.$print($rt_s(3793));
+            var$0.$out0.$print($rt_s(3794));
             var$2 = 0;
             while (var$2 < var$0.$cs.$Na) {
                 if (!(var$0.$lnA.data[var$2] > (-230258.0)))
-                    var$0.$out0.$print($rt_s(3794));
+                    var$0.$out0.$print($rt_s(3795));
                 else {
                     var$8 = var$0.$out0;
                     var$9 = var$0.$engl;
                     var$10 = $rt_createArray(jl_Object, 1);
                     var$10.data[0] = jl_Double_valueOf(var$0.$lnA.data[var$2]);
-                    w_Fmt_printf(var$8, var$9, $rt_s(3795), var$10);
+                    w_Fmt_printf(var$8, var$9, $rt_s(3796), var$10);
                 }
                 var$2 = var$2 + 1 | 0;
             }
@@ -67849,7 +67913,7 @@ var main;
         let var$1, $$je;
         a: {
             var$0.$out0.$flush();
-            var$0.$out0.$println($rt_s(3796));
+            var$0.$out0.$println($rt_s(3797));
             var$0.$cs.$printChemSystem(var$0.$out0);
             if (var$0.$c.$dbg >= 5)
                 try {
@@ -67866,7 +67930,7 @@ var main;
                     }
                 }
         }
-        var$0.$out0.$println($rt_s(3797));
+        var$0.$out0.$println($rt_s(3798));
         var$0.$out0.$flush();
     },
     lkh_HaltaFall_printArraysFasta = (var$0, var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8) => {
@@ -67879,7 +67943,7 @@ var main;
                 var$9 = var$0.$nfall - 1 | 0;
                 var$10 = var$9 - 0 | 0;
                 if (var$10 >= 0) {
-                    var$0.$out0.$print($rt_s(3798));
+                    var$0.$out0.$print($rt_s(3799));
                     var$11 = 0;
                     b: while (true) {
                         if (var$11 > (var$10 / 20 | 0))
@@ -67891,13 +67955,13 @@ var main;
                             var$15 = var$0.$engl;
                             var$16 = $rt_createArray(jl_Object, 1);
                             var$16.data[0] = jl_Integer_valueOf(var$0.$ifall.data[var$13]);
-                            w_Fmt_printf(var$14, var$15, $rt_s(3614), var$16);
+                            w_Fmt_printf(var$14, var$15, $rt_s(3615), var$16);
                             if (var$13 > (var$9 - 1 | 0))
                                 break b;
                             var$12 = var$12 + 1 | 0;
                         }
                         var$0.$out0.$println0();
-                        var$0.$out0.$print($rt_s(3781));
+                        var$0.$out0.$print($rt_s(3782));
                         var$11 = var$11 + 1 | 0;
                     }
                     var$0.$out0.$println0();
@@ -67909,7 +67973,7 @@ var main;
                 var$2 = var$0.$nfall - 1 | 0;
                 var$12 = var$2 - 0 | 0;
                 if (var$12 >= 0) {
-                    var$0.$out0.$print($rt_s(3799));
+                    var$0.$out0.$print($rt_s(3800));
                     var$13 = 0;
                     d: while (true) {
                         if (var$13 > (var$12 / 20 | 0))
@@ -67921,13 +67985,13 @@ var main;
                             var$15 = var$0.$engl;
                             var$16 = $rt_createArray(jl_Object, 1);
                             var$16.data[0] = jl_Integer_valueOf(var$0.$iber.data[var$18]);
-                            w_Fmt_printf(var$14, var$15, $rt_s(3614), var$16);
+                            w_Fmt_printf(var$14, var$15, $rt_s(3615), var$16);
                             if (var$18 > (var$2 - 1 | 0))
                                 break d;
                             var$17 = var$17 + 1 | 0;
                         }
                         var$0.$out0.$println0();
-                        var$0.$out0.$print($rt_s(3781));
+                        var$0.$out0.$print($rt_s(3782));
                         var$13 = var$13 + 1 | 0;
                     }
                     var$0.$out0.$println0();
@@ -67939,7 +68003,7 @@ var main;
                 var$12 = var$0.$cs.$mSol - 1 | 0;
                 var$17 = var$12 - 0 | 0;
                 if (var$17 >= 0) {
-                    var$0.$out0.$print($rt_s(3800));
+                    var$0.$out0.$print($rt_s(3801));
                     var$18 = 0;
                     f: while (true) {
                         if (var$18 > (var$17 / 15 | 0))
@@ -67951,13 +68015,13 @@ var main;
                             var$15 = var$0.$engl;
                             var$16 = $rt_createArray(jl_Object, 1);
                             var$16.data[0] = jl_Boolean_valueOf(var$0.$fall.data[var$1]);
-                            w_Fmt_printf(var$14, var$15, $rt_s(3801), var$16);
+                            w_Fmt_printf(var$14, var$15, $rt_s(3802), var$16);
                             if (var$1 > (var$12 - 1 | 0))
                                 break f;
                             var$9 = var$9 + 1 | 0;
                         }
                         var$0.$out0.$println0();
-                        var$0.$out0.$print($rt_s(3781));
+                        var$0.$out0.$print($rt_s(3782));
                         var$18 = var$18 + 1 | 0;
                     }
                     var$0.$out0.$println0();
@@ -67969,7 +68033,7 @@ var main;
                 var$2 = var$0.$cs.$Na - 1 | 0;
                 var$4 = var$2 - 0 | 0;
                 if (var$4 >= 0) {
-                    var$0.$out0.$print($rt_s(3802));
+                    var$0.$out0.$print($rt_s(3803));
                     var$11 = 0;
                     h: while (true) {
                         if (var$11 > (var$4 / 20 | 0))
@@ -67981,13 +68045,13 @@ var main;
                             var$15 = var$0.$engl;
                             var$16 = $rt_createArray(jl_Object, 1);
                             var$16.data[0] = jl_Boolean_valueOf(var$0.$falla.data[var$13]);
-                            w_Fmt_printf(var$14, var$15, $rt_s(3803), var$16);
+                            w_Fmt_printf(var$14, var$15, $rt_s(3804), var$16);
                             if (var$13 > (var$2 - 1 | 0))
                                 break h;
                             var$12 = var$12 + 1 | 0;
                         }
                         var$0.$out0.$println0();
-                        var$0.$out0.$print($rt_s(3781));
+                        var$0.$out0.$print($rt_s(3782));
                         var$11 = var$11 + 1 | 0;
                     }
                     var$0.$out0.$println0();
@@ -67999,7 +68063,7 @@ var main;
                 var$4 = var$0.$cs.$Na - 1 | 0;
                 var$11 = var$4 - 0 | 0;
                 if (var$11 >= 0) {
-                    var$0.$out0.$print($rt_s(3804));
+                    var$0.$out0.$print($rt_s(3805));
                     var$12 = 0;
                     j: while (true) {
                         if (var$12 > (var$11 / 20 | 0))
@@ -68011,13 +68075,13 @@ var main;
                             var$15 = var$0.$engl;
                             var$16 = $rt_createArray(jl_Object, 1);
                             var$16.data[0] = jl_Boolean_valueOf(var$0.$ber.data[var$17]);
-                            w_Fmt_printf(var$14, var$15, $rt_s(3803), var$16);
+                            w_Fmt_printf(var$14, var$15, $rt_s(3804), var$16);
                             if (var$17 > (var$4 - 1 | 0))
                                 break j;
                             var$13 = var$13 + 1 | 0;
                         }
                         var$0.$out0.$println0();
-                        var$0.$out0.$print($rt_s(3781));
+                        var$0.$out0.$print($rt_s(3782));
                         var$12 = var$12 + 1 | 0;
                     }
                     var$0.$out0.$println0();
@@ -68029,7 +68093,7 @@ var main;
                 var$2 = var$0.$nvaf - 1 | 0;
                 var$4 = var$2 - 0 | 0;
                 if (var$4 >= 0) {
-                    var$0.$out0.$print($rt_s(3805));
+                    var$0.$out0.$print($rt_s(3806));
                     var$5 = 0;
                     l: while (true) {
                         if (var$5 > (var$4 / 20 | 0))
@@ -68041,13 +68105,13 @@ var main;
                             var$15 = var$0.$engl;
                             var$16 = $rt_createArray(jl_Object, 1);
                             var$16.data[0] = jl_Integer_valueOf(var$0.$ivaf.data[var$11]);
-                            w_Fmt_printf(var$14, var$15, $rt_s(3614), var$16);
+                            w_Fmt_printf(var$14, var$15, $rt_s(3615), var$16);
                             if (var$11 > (var$2 - 1 | 0))
                                 break l;
                             var$6 = var$6 + 1 | 0;
                         }
                         var$0.$out0.$println0();
-                        var$0.$out0.$print($rt_s(3781));
+                        var$0.$out0.$print($rt_s(3782));
                         var$5 = var$5 + 1 | 0;
                     }
                     var$0.$out0.$println0();
@@ -68059,7 +68123,7 @@ var main;
                 var$2 = var$0.$nfSpar - 1 | 0;
                 var$4 = var$2 - 0 | 0;
                 if (var$4 >= 0) {
-                    var$0.$out0.$print($rt_s(3806));
+                    var$0.$out0.$print($rt_s(3807));
                     var$5 = 0;
                     n: while (true) {
                         if (var$5 > (var$4 / 15 | 0))
@@ -68071,13 +68135,13 @@ var main;
                             var$15 = var$0.$engl;
                             var$16 = $rt_createArray(jl_Object, 1);
                             var$16.data[0] = jl_Integer_valueOf(var$0.$ifSpar.data[var$7]);
-                            w_Fmt_printf(var$14, var$15, $rt_s(3807), var$16);
+                            w_Fmt_printf(var$14, var$15, $rt_s(3808), var$16);
                             if (var$7 > (var$2 - 1 | 0))
                                 break n;
                             var$6 = var$6 + 1 | 0;
                         }
                         var$0.$out0.$println0();
-                        var$0.$out0.$print($rt_s(3781));
+                        var$0.$out0.$print($rt_s(3782));
                         var$5 = var$5 + 1 | 0;
                     }
                     var$0.$out0.$println0();
@@ -68089,7 +68153,7 @@ var main;
                 var$3 = var$0.$nUt - 1 | 0;
                 var$5 = var$3 - 0 | 0;
                 if (var$5 >= 0) {
-                    var$0.$out0.$print($rt_s(3808));
+                    var$0.$out0.$print($rt_s(3809));
                     var$6 = 0;
                     p: while (true) {
                         if (var$6 > (var$5 / 15 | 0))
@@ -68101,13 +68165,13 @@ var main;
                             var$15 = var$0.$engl;
                             var$16 = $rt_createArray(jl_Object, 1);
                             var$16.data[0] = jl_Integer_valueOf(var$0.$fut.data[var$8]);
-                            w_Fmt_printf(var$14, var$15, $rt_s(3807), var$16);
+                            w_Fmt_printf(var$14, var$15, $rt_s(3808), var$16);
                             if (var$8 > (var$3 - 1 | 0))
                                 break p;
                             var$7 = var$7 + 1 | 0;
                         }
                         var$0.$out0.$println0();
-                        var$0.$out0.$print($rt_s(3781));
+                        var$0.$out0.$print($rt_s(3782));
                         var$6 = var$6 + 1 | 0;
                     }
                     var$0.$out0.$println0();
@@ -68231,7 +68295,7 @@ var main;
         return 0;
     },
     jur_SOLSet_getName = $this => {
-        return $rt_s(3809);
+        return $rt_s(3810);
     };
     function otpp_AsyncCallbackWrapper() {
         jl_Object.call(this);
@@ -68339,7 +68403,7 @@ var main;
         var$3 = jl_String_valueOf0(jl_Enum_getDeclaringClass($this));
         var$4 = jl_String_valueOf0(jl_Enum_getDeclaringClass($o));
         var$5 = jl_StringBuilder__init_();
-        jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(var$5, $rt_s(3810)), var$3), $rt_s(2830)), var$4);
+        jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(var$5, $rt_s(3811)), var$3), $rt_s(2830)), var$4);
         jl_IllegalArgumentException__init_1(var$2, jl_StringBuilder_toString(var$5));
         $rt_throw(var$2);
     },
@@ -68393,7 +68457,7 @@ var main;
         if (!($userinfo === null && $host === null && $port == (-1)))
             $uri.$append1($rt_s(2874));
         if ($userinfo !== null) {
-            $uri.$append1(jn_URI_quoteComponent($this, $userinfo, $rt_s(3811)));
+            $uri.$append1(jn_URI_quoteComponent($this, $userinfo, $rt_s(3812)));
             $uri.$append0(64);
         }
         if ($host !== null) {
@@ -68592,14 +68656,14 @@ var main;
         return var$1;
     },
     jm_RoundingMode__clinit_ = () => {
-        jm_RoundingMode_UP = jm_RoundingMode__init_($rt_s(3812), 0, 0);
-        jm_RoundingMode_DOWN = jm_RoundingMode__init_($rt_s(3813), 1, 1);
-        jm_RoundingMode_CEILING = jm_RoundingMode__init_($rt_s(3814), 2, 2);
-        jm_RoundingMode_FLOOR = jm_RoundingMode__init_($rt_s(3815), 3, 3);
-        jm_RoundingMode_HALF_UP = jm_RoundingMode__init_($rt_s(3816), 4, 4);
-        jm_RoundingMode_HALF_DOWN = jm_RoundingMode__init_($rt_s(3817), 5, 5);
-        jm_RoundingMode_HALF_EVEN = jm_RoundingMode__init_($rt_s(3818), 6, 6);
-        jm_RoundingMode_UNNECESSARY = jm_RoundingMode__init_($rt_s(3819), 7, 7);
+        jm_RoundingMode_UP = jm_RoundingMode__init_($rt_s(3813), 0, 0);
+        jm_RoundingMode_DOWN = jm_RoundingMode__init_($rt_s(3814), 1, 1);
+        jm_RoundingMode_CEILING = jm_RoundingMode__init_($rt_s(3815), 2, 2);
+        jm_RoundingMode_FLOOR = jm_RoundingMode__init_($rt_s(3816), 3, 3);
+        jm_RoundingMode_HALF_UP = jm_RoundingMode__init_($rt_s(3817), 4, 4);
+        jm_RoundingMode_HALF_DOWN = jm_RoundingMode__init_($rt_s(3818), 5, 5);
+        jm_RoundingMode_HALF_EVEN = jm_RoundingMode__init_($rt_s(3819), 6, 6);
+        jm_RoundingMode_UNNECESSARY = jm_RoundingMode__init_($rt_s(3820), 7, 7);
         jm_RoundingMode_$VALUES = jm_RoundingMode_$values();
     };
     function w_DedupLog$Sink() {
@@ -68693,7 +68757,7 @@ var main;
     w_DbOps$1_askContinue = (var$0, var$1, var$2) => {
         (jl_System_out()).$println(var$1);
         var$0.$val$warnings.$add(var$1);
-        return (typeof globalThis.confirm === 'function' ? globalThis.confirm($rt_ustr((((((jl_StringBuilder__init_()).$append1(var$1)).$append1($rt_s(3820))).$append1(var$2)).$append1($rt_s(342))).$toString())) : true) ? 1 : 0;
+        return (typeof globalThis.confirm === 'function' ? globalThis.confirm($rt_ustr((((((jl_StringBuilder__init_()).$append1(var$1)).$append1($rt_s(3821))).$append1(var$2)).$append1($rt_s(342))).$toString())) : true) ? 1 : 0;
     },
     ji_EOFException = $rt_classWithoutFields(ji_IOException),
     ji_EOFException__init_0 = $this => {
@@ -68852,7 +68916,7 @@ var main;
         return $res;
     },
     jur_UMultiLineEOLSet_getName = $this => {
-        return $rt_s(3821);
+        return $rt_s(3822);
     },
     ju_LinkedHashMapIterator$KeyIterator = $rt_classWithoutFields(ju_LinkedHashMapIterator),
     ju_LinkedHashMapIterator$KeyIterator__init_ = ($this, $map, $reversed) => {
@@ -68908,7 +68972,7 @@ var main;
         a: while (true) {
             if (var$4 >= var$3) {
                 if (var$0.$colsOut !== null && var$0.$colsIn !== null) {
-                    var$0.$out8.$println($rt_s(3822));
+                    var$0.$out8.$println($rt_s(3823));
                     return 0;
                 }
                 var$3 = var$0.$calc0.$run1(var$2.$toArray($rt_createArray(jl_String, 0)));
@@ -68918,11 +68982,11 @@ var main;
             }
             b: {
                 var$5 = var$1[var$4];
-                if (var$5.$startsWith($rt_s(3823)))
+                if (var$5.$startsWith($rt_s(3824)))
                     var$0.$colsOut = var$5.$substring0(9);
-                else if (var$5.$startsWith($rt_s(3824)))
+                else if (var$5.$startsWith($rt_s(3825)))
                     var$0.$colsIn = var$5.$substring0(8);
-                else if (!var$5.$startsWith($rt_s(3825)))
+                else if (!var$5.$startsWith($rt_s(3826)))
                     var$2.$add(var$5);
                 else {
                     var$6 = var$5.$indexOf0(58);
@@ -68942,7 +69006,7 @@ var main;
             }
             var$4 = var$4 + 1 | 0;
         }
-        var$0.$out8.$println(((((jl_StringBuilder__init_()).$append1($rt_s(11))).$append1(var$5)).$append1($rt_s(3826))).$toString());
+        var$0.$out8.$println(((((jl_StringBuilder__init_()).$append1($rt_s(11))).$append1(var$5)).$append1($rt_s(3827))).$toString());
         return 0;
     },
     p_PredomWeb_calcMillis = var$0 => {
@@ -68959,7 +69023,7 @@ var main;
     p_PredomWeb_writeColumns = (var$0, var$1, var$2, var$3, var$4, var$5) => {
         let var$6, var$7, var$8, var$9, var$10, var$11, $$je;
         var$6 = jl_StringBuilder__init_();
-        (((var$6.$append1($rt_s(3827))).$append0(32)).$append2(var$2)).$append0(10);
+        (((var$6.$append1($rt_s(3828))).$append0(32)).$append2(var$2)).$append0(10);
         while (var$3 <= var$4) {
             var$7 = var$5.data;
             var$6.$append2(var$3);
@@ -69047,7 +69111,7 @@ var main;
                 }
             }
         }
-        var$0.$out8.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3828))).$append1(var$1)).$append1($rt_s(3829))).$append1(var$11.$getMessage())).$toString());
+        var$0.$out8.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3829))).$append1(var$1)).$append1($rt_s(3830))).$append1(var$11.$getMessage())).$toString());
         return 0;
     },
     p_PredomWeb_readColumns = (var$0, var$1, var$2) => {
@@ -69097,7 +69161,7 @@ var main;
                 $$je = $rt_wrapException($$e);
                 if ($$je instanceof ji_IOException) {
                     var$7 = $$je;
-                    var$0.$out8.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3828))).$append1(var$1)).$append1($rt_s(3830))).$append1(var$7.$getMessage())).$toString());
+                    var$0.$out8.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3829))).$append1(var$1)).$append1($rt_s(3831))).$append1(var$7.$getMessage())).$toString());
                     return null;
                 } else {
                     throw $$e;
@@ -69111,8 +69175,8 @@ var main;
             try {
                 var$10 = var$5.data;
                 var$11 = var$10.length;
-                if (!(var$11 >= 1 && (var$10[0].$trim()).$equals((((jl_StringBuilder__init_()).$append1($rt_s(3831))).$append2(var$2)).$toString())))
-                    $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1($rt_s(3832))).$append2(var$2)).$append1($rt_s(7))).$toString()));
+                if (!(var$11 >= 1 && (var$10[0].$trim()).$equals((((jl_StringBuilder__init_()).$append1($rt_s(3832))).$append2(var$2)).$toString())))
+                    $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1($rt_s(3833))).$append2(var$2)).$append1($rt_s(7))).$toString()));
                 var$12 = 1;
                 e: {
                     f: {
@@ -69121,13 +69185,13 @@ var main;
                                 break e;
                             h: {
                                 var$4 = var$10[var$12].$trim();
-                                if (!(var$4.$length() && !var$4.$startsWith($rt_s(3827)))) {
+                                if (!(var$4.$length() && !var$4.$startsWith($rt_s(3828)))) {
                                     if (var$4.$length() <= 0)
                                         break h;
-                                    if (var$4.$equals((((jl_StringBuilder__init_()).$append1($rt_s(3831))).$append2(var$2)).$toString()))
+                                    if (var$4.$equals((((jl_StringBuilder__init_()).$append1($rt_s(3832))).$append2(var$2)).$toString()))
                                         break h;
                                     else
-                                        $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1($rt_s(3833))).$append2(var$12 + 1 | 0)).$append1($rt_s(3834))).$toString()));
+                                        $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1($rt_s(3834))).$append2(var$12 + 1 | 0)).$append1($rt_s(3835))).$toString()));
                                 }
                                 var$5 = (var$4.$split($rt_s(131))).data;
                                 var$6 = jl_Integer_parseInt(var$5[0]);
@@ -69162,14 +69226,14 @@ var main;
                                     var$17 = var$17 + 2 | 0;
                                 }
                                 if (var$16 != var$15.data.length)
-                                    $rt_throw(jl_IllegalArgumentException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3833))).$append2(var$12 + 1 | 0)).$append1($rt_s(665))).$append2(var$16)).$append1($rt_s(3835))).$toString()));
+                                    $rt_throw(jl_IllegalArgumentException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3834))).$append2(var$12 + 1 | 0)).$append1($rt_s(665))).$append2(var$16)).$append1($rt_s(3836))).$toString()));
                                 var$13[var$6] = var$15;
                             }
                             var$12 = var$12 + 1 | 0;
                         }
-                        $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1($rt_s(3833))).$append2(var$12 + 1 | 0)).$append1($rt_s(3836))).$toString()));
+                        $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1($rt_s(3834))).$append2(var$12 + 1 | 0)).$append1($rt_s(3837))).$toString()));
                     }
-                    $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(3833))).$append2(var$12 + 1 | 0)).$append1($rt_s(3837))).$append2(var$6)).$toString()));
+                    $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(3834))).$append2(var$12 + 1 | 0)).$append1($rt_s(3838))).$append2(var$6)).$toString()));
                 }
                 var$6 = 0;
             } catch ($$e) {
@@ -69200,7 +69264,7 @@ var main;
                 return var$9;
             }
             try {
-                $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1($rt_s(3838))).$append2(var$6)).$append1($rt_s(3839))).$toString()));
+                $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1($rt_s(3839))).$append2(var$6)).$append1($rt_s(3840))).$toString()));
             } catch ($$e) {
                 $$je = $rt_wrapException($$e);
                 if ($$je instanceof jl_RuntimeException) {
@@ -69211,7 +69275,7 @@ var main;
                 }
             }
         }
-        var$0.$out8.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3828))).$append1(var$1)).$append1($rt_s(3840))).$append1(var$7.$getMessage())).$toString());
+        var$0.$out8.$println((((((jl_StringBuilder__init_()).$append1($rt_s(3829))).$append1(var$1)).$append1($rt_s(3841))).$append1(var$7.$getMessage())).$toString());
         return null;
     },
     p_PredomWeb_access$000 = var$1 => {
@@ -69644,7 +69708,7 @@ var main;
         let var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, $$je;
         lkr_WriteChemSyst_$callClinit();
         if (var$1 === null)
-            $rt_throw(lkr_WriteChemSyst$WriteChemSystArgsException__init_((((((jl_StringBuilder__init_()).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3841))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3842))).$toString()));
+            $rt_throw(lkr_WriteChemSyst$WriteChemSystArgsException__init_((((((jl_StringBuilder__init_()).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3842))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3843))).$toString()));
         if (var$2 !== null && (var$2.$getName()).$length() > 0) {
             a: {
                 try {
@@ -69664,8 +69728,8 @@ var main;
                 $rt_throw(lkr_WriteChemSyst$WriteChemSystArgsException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(1127))).$append1(var$3)).$append1($rt_s(7))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(1128))).$toString()));
             if (var$2.$exists() && !(var$2.$canWrite() && var$2.$setWritable(1))) {
                 var$1 = new lkr_WriteChemSyst$WriteChemSystArgsException;
-                var$3 = (((jl_StringBuilder__init_()).$append1($rt_s(3843))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(14));
-                lkr_WriteChemSyst$WriteChemSystArgsException__init_0(var$1, ((((var$3.$append1(var$2.$getPath())).$append1($rt_s(7))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3844))).$toString());
+                var$3 = (((jl_StringBuilder__init_()).$append1($rt_s(3844))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(14));
+                lkr_WriteChemSyst$WriteChemSystArgsException__init_0(var$1, ((((var$3.$append1(var$2.$getPath())).$append1($rt_s(7))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3845))).$toString());
                 $rt_throw(var$1);
             }
             var$4 = (var$3.$substring(0, var$3.$length() - 4 | 0)).$concat($rt_s(1637));
@@ -69681,7 +69745,7 @@ var main;
                     var$12 = var$8.$mSol - var$8.$solidC | 0;
                     if (var$12 >= 0 && var$12 <= 100000) {
                         if (var$8.$solidC >= 0 && var$8.$solidC <= var$8.$Na) {
-                            var$1 = $rt_s(3845);
+                            var$1 = $rt_s(3846);
                             if (!(isNaN(var$8.$chemConcs.$temperature) ? 1 : 0))
                                 var$1 = ((((jl_StringBuilder__init_()).$append1(var$1)).$append1($rt_s(1549))).$append1(lc_Util_formatDbl3(var$8.$chemConcs.$temperature))).$toString();
                             if (!(isNaN(var$8.$chemConcs.$pressure) ? 1 : 0))
@@ -69700,7 +69764,7 @@ var main;
                                 if (var$9.$comment0.data[var$13] !== null && var$9.$comment0.data[var$13].$length() > 0) {
                                     var$14 = $rt_createArray(jl_Object, 1);
                                     var$14.data[0] = var$9.$comment0.data[var$13];
-                                    var$7.$write(w_Fmt_format0($rt_s(3846), var$14));
+                                    var$7.$write(w_Fmt_format0($rt_s(3847), var$14));
                                 }
                                 var$7.$write(lkr_WriteChemSyst_nl);
                                 var$13 = var$13 + 1 | 0;
@@ -69738,67 +69802,67 @@ var main;
                                         d: {
                                             if (!var$10.$plotType) {
                                                 if (var$13 && var$10.$Eh)
-                                                    var$7.$write($rt_s(3847));
+                                                    var$7.$write($rt_s(3848));
                                                 var$7.$write(((((((((jl_StringBuilder__init_()).$append1(var$9.$identC.data[var$10.$compY])).$append1($rt_s(34))).$append1(var$9.$identC.data[var$10.$compX])).$append1($rt_s(34))).$append1(var$9.$identC.data[var$10.$compMain])).$append1($rt_s(383))).$append1(lkr_WriteChemSyst_nl)).$toString());
                                                 break d;
                                             }
                                             if (var$10.$plotType == 1) {
                                                 var$7.$write((((jl_StringBuilder__init_()).$append1(var$9.$identC.data[var$10.$compY])).$append1($rt_s(34))).$toString());
                                                 if (var$13 && var$10.$Eh)
-                                                    var$7.$write($rt_s(3847));
+                                                    var$7.$write($rt_s(3848));
                                                 var$7.$write(((((jl_StringBuilder__init_()).$append1(var$9.$identC.data[var$10.$compX])).$append1($rt_s(383))).$append1(lkr_WriteChemSyst_nl)).$toString());
                                                 break d;
                                             }
                                             if (var$10.$plotType == 2) {
-                                                var$7.$write(((((((jl_StringBuilder__init_()).$append1($rt_s(3848))).$append1(lc_Util_formatDbl4(var$10.$yLow))).$append1($rt_s(383))).$append1(lc_Util_formatDbl4(var$10.$yHigh))).$append1($rt_s(34))).$toString());
+                                                var$7.$write(((((((jl_StringBuilder__init_()).$append1($rt_s(3849))).$append1(lc_Util_formatDbl4(var$10.$yLow))).$append1($rt_s(383))).$append1(lc_Util_formatDbl4(var$10.$yHigh))).$append1($rt_s(34))).$toString());
                                                 if (var$13 && var$10.$Eh)
-                                                    var$7.$write($rt_s(3847));
+                                                    var$7.$write($rt_s(3848));
                                                 var$7.$write(((((jl_StringBuilder__init_()).$append1(var$9.$identC.data[var$10.$compX])).$append1($rt_s(383))).$append1(lkr_WriteChemSyst_nl)).$toString());
                                                 break d;
                                             }
                                             if (var$10.$plotType == 3) {
-                                                var$7.$write(((((((jl_StringBuilder__init_()).$append1($rt_s(3849))).$append1(lc_Util_formatDbl4(var$10.$yLow))).$append1($rt_s(383))).$append1(lc_Util_formatDbl4(var$10.$yHigh))).$append1($rt_s(34))).$toString());
+                                                var$7.$write(((((((jl_StringBuilder__init_()).$append1($rt_s(3850))).$append1(lc_Util_formatDbl4(var$10.$yLow))).$append1($rt_s(383))).$append1(lc_Util_formatDbl4(var$10.$yHigh))).$append1($rt_s(34))).$toString());
                                                 if (var$13 && var$10.$Eh)
-                                                    var$7.$write($rt_s(3847));
+                                                    var$7.$write($rt_s(3848));
                                                 var$7.$write(((((jl_StringBuilder__init_()).$append1(var$9.$identC.data[var$10.$compX])).$append1($rt_s(383))).$append1(lkr_WriteChemSyst_nl)).$toString());
                                                 break d;
                                             }
                                             if (var$10.$plotType == 4) {
-                                                var$1 = (((jl_StringBuilder__init_()).$append1($rt_s(3850))).$append1(var$9.$identC.data[var$10.$compY])).$append1($rt_s(34));
+                                                var$1 = (((jl_StringBuilder__init_()).$append1($rt_s(3851))).$append1(var$9.$identC.data[var$10.$compY])).$append1($rt_s(34));
                                                 var$16 = var$10.$yLow;
                                                 var$1 = ((((var$1.$append1(lc_Util_formatDbl4(var$16))).$append1($rt_s(383))).$append1(lc_Util_formatDbl4(var$10.$yHigh))).$append1($rt_s(34))).$toString();
                                                 var$7.$write(var$1);
                                                 if (var$13 && var$10.$Eh)
-                                                    var$7.$write($rt_s(3847));
+                                                    var$7.$write($rt_s(3848));
                                                 var$7.$write(((((jl_StringBuilder__init_()).$append1(var$9.$identC.data[var$10.$compX])).$append1($rt_s(383))).$append1(lkr_WriteChemSyst_nl)).$toString());
                                                 break d;
                                             }
                                             if (var$10.$plotType == 5) {
-                                                var$7.$write(((((((jl_StringBuilder__init_()).$append1($rt_s(3851))).$append1(lc_Util_formatDbl4(var$10.$yLow))).$append1($rt_s(383))).$append1(lc_Util_formatDbl4(var$10.$yHigh))).$append1($rt_s(34))).$toString());
+                                                var$7.$write(((((((jl_StringBuilder__init_()).$append1($rt_s(3852))).$append1(lc_Util_formatDbl4(var$10.$yLow))).$append1($rt_s(383))).$append1(lc_Util_formatDbl4(var$10.$yHigh))).$append1($rt_s(34))).$toString());
                                                 if (var$13 && var$10.$Eh)
-                                                    var$7.$write($rt_s(3847));
+                                                    var$7.$write($rt_s(3848));
                                                 var$7.$write(((((jl_StringBuilder__init_()).$append1(var$9.$identC.data[var$10.$compX])).$append1($rt_s(383))).$append1(lkr_WriteChemSyst_nl)).$toString());
                                                 break d;
                                             }
                                             if (var$10.$plotType == 6) {
-                                                var$7.$write(((((((jl_StringBuilder__init_()).$append1($rt_s(3852))).$append1(lc_Util_formatDbl4(var$10.$yLow))).$append1($rt_s(383))).$append1(lc_Util_formatDbl4(var$10.$yHigh))).$append1($rt_s(34))).$toString());
+                                                var$7.$write(((((((jl_StringBuilder__init_()).$append1($rt_s(3853))).$append1(lc_Util_formatDbl4(var$10.$yLow))).$append1($rt_s(383))).$append1(lc_Util_formatDbl4(var$10.$yHigh))).$append1($rt_s(34))).$toString());
                                                 if (var$13 && var$10.$Eh)
-                                                    var$7.$write($rt_s(3847));
+                                                    var$7.$write($rt_s(3848));
                                                 var$7.$write(((((jl_StringBuilder__init_()).$append1(var$9.$identC.data[var$10.$compX])).$append1($rt_s(383))).$append1(lkr_WriteChemSyst_nl)).$toString());
                                                 break d;
                                             }
                                             if (var$10.$plotType == 7) {
-                                                var$7.$write(((((((jl_StringBuilder__init_()).$append1($rt_s(3853))).$append1(lc_Util_formatDbl4(var$10.$yLow))).$append1($rt_s(383))).$append1(lc_Util_formatDbl4(var$10.$yHigh))).$append1($rt_s(34))).$toString());
+                                                var$7.$write(((((((jl_StringBuilder__init_()).$append1($rt_s(3854))).$append1(lc_Util_formatDbl4(var$10.$yLow))).$append1($rt_s(383))).$append1(lc_Util_formatDbl4(var$10.$yHigh))).$append1($rt_s(34))).$toString());
                                                 if (var$13 && var$10.$Eh)
-                                                    var$7.$write($rt_s(3847));
+                                                    var$7.$write($rt_s(3848));
                                                 var$7.$write(((((jl_StringBuilder__init_()).$append1(var$9.$identC.data[var$10.$compX])).$append1($rt_s(383))).$append1(lkr_WriteChemSyst_nl)).$toString());
                                                 break d;
                                             }
                                             if (var$10.$plotType != 8)
                                                 break d;
-                                            var$7.$write($rt_s(3854));
+                                            var$7.$write($rt_s(3855));
                                             if (var$13 && var$10.$Eh)
-                                                var$7.$write($rt_s(3847));
+                                                var$7.$write($rt_s(3848));
                                             var$7.$write(((((jl_StringBuilder__init_()).$append1(var$9.$identC.data[var$10.$compX])).$append1($rt_s(383))).$append1(lkr_WriteChemSyst_nl)).$toString());
                                         }
                                         var$7.$flush();
@@ -69840,12 +69904,12 @@ var main;
                                     var$3 = lkr_WriteChemSyst_engl;
                                     var$14 = $rt_createArray(jl_Object, 1);
                                     var$14.data[0] = var$9.$ident.data[var$13];
-                                    var$7.$write(w_Fmt_format(var$3, $rt_s(3855), var$14));
+                                    var$7.$write(w_Fmt_format(var$3, $rt_s(3856), var$14));
                                 } else {
                                     var$3 = lkr_WriteChemSyst_engl;
                                     var$14 = $rt_createArray(jl_Object, 1);
                                     var$14.data[0] = var$9.$ident.data[var$13];
-                                    var$7.$write(w_Fmt_format(var$3, $rt_s(3856), var$14));
+                                    var$7.$write(w_Fmt_format(var$3, $rt_s(3857), var$14));
                                 }
                                 var$15 = var$13 - var$8.$Na | 0;
                                 if (var$1.$length() > 0)
@@ -69873,22 +69937,22 @@ var main;
                                 if (var$9.$comment0.data[var$13] !== null && var$9.$comment0.data[var$13].$length() > 0) {
                                     var$14 = $rt_createArray(jl_Object, 1);
                                     var$14.data[0] = var$9.$comment0.data[var$13];
-                                    var$7.$write(w_Fmt_format0($rt_s(3846), var$14));
+                                    var$7.$write(w_Fmt_format0($rt_s(3847), var$14));
                                 }
                                 var$7.$write(lkr_WriteChemSyst_nl);
                                 var$13 = var$13 + 1 | 0;
                             }
-                            $rt_throw(lkr_WriteChemSyst$WriteChemSystArgsException__init_((((((((((((((jl_StringBuilder__init_()).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3857))).$append1(var$9.$ident.data[var$13])).$append1($rt_s(3858))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3859))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3860))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(14))).$append1(var$4)).$append1($rt_s(7))).$toString()));
+                            $rt_throw(lkr_WriteChemSyst$WriteChemSystArgsException__init_((((((((((((((jl_StringBuilder__init_()).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3858))).$append1(var$9.$ident.data[var$13])).$append1($rt_s(3859))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3860))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3861))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(14))).$append1(var$4)).$append1($rt_s(7))).$toString()));
                         }
-                        $rt_throw(lkr_WriteChemSyst$DataLimitsException__init_(((((((((jl_StringBuilder__init_()).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(1839))).$append2(var$8.$solidC)).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3861))).$append2(var$8.$Na)).$append1($rt_s(3862))).$toString()));
+                        $rt_throw(lkr_WriteChemSyst$DataLimitsException__init_(((((((((jl_StringBuilder__init_()).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(1839))).$append2(var$8.$solidC)).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3862))).$append2(var$8.$Na)).$append1($rt_s(3863))).$toString()));
                     }
-                    $rt_throw(lkr_WriteChemSyst$DataLimitsException__init_(((((((jl_StringBuilder__init_()).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(1843))).$append2(var$12)).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3863))).$toString()));
+                    $rt_throw(lkr_WriteChemSyst$DataLimitsException__init_(((((((jl_StringBuilder__init_()).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(1843))).$append2(var$12)).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3864))).$toString()));
                 }
-                $rt_throw(lkr_WriteChemSyst$DataLimitsException__init_(((((((jl_StringBuilder__init_()).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(1845))).$append2(var$8.$nx)).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3864))).$toString()));
+                $rt_throw(lkr_WriteChemSyst$DataLimitsException__init_(((((((jl_StringBuilder__init_()).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(1845))).$append2(var$8.$nx)).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3865))).$toString()));
             }
-            $rt_throw(lkr_WriteChemSyst$DataLimitsException__init_(((((((jl_StringBuilder__init_()).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(1847))).$append2(var$8.$Na)).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3865))).$toString()));
+            $rt_throw(lkr_WriteChemSyst$DataLimitsException__init_(((((((jl_StringBuilder__init_()).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(1847))).$append2(var$8.$Na)).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3866))).$toString()));
         }
-        $rt_throw(lkr_WriteChemSyst$WriteChemSystArgsException__init_((((((jl_StringBuilder__init_()).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3841))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3866))).$toString()));
+        $rt_throw(lkr_WriteChemSyst$WriteChemSystArgsException__init_((((((jl_StringBuilder__init_()).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3842))).$append1(lkr_WriteChemSyst_nl)).$append1($rt_s(3867))).$toString()));
     },
     lkr_WriteChemSyst__clinit_ = () => {
         ju_Locale_$callClinit();
@@ -70321,7 +70385,7 @@ var main;
                                             if ($nonCap > 57)
                                                 break a;
                                             if ($nameBuilder === null) {
-                                                var$8 = jur_PatternSyntaxException__init_($rt_s(3867), $this.$toString(), $this.$index0);
+                                                var$8 = jur_PatternSyntaxException__init_($rt_s(3868), $this.$toString(), $this.$index0);
                                                 $rt_throw(var$8);
                                             }
                                             $nameBuilder.$append0($nonCap);
@@ -70412,7 +70476,7 @@ var main;
             if ($this.$pattern0.data[$this.$index0] != 123) {
                 var$2 = jl_String__init_($this.$pattern0, jur_Lexer_nextIndex($this), 1);
                 var$3 = jl_StringBuilder__init_();
-                jl_StringBuilder_append(jl_StringBuilder_append(var$3, $rt_s(3868)), var$2);
+                jl_StringBuilder_append(jl_StringBuilder_append(var$3, $rt_s(3869)), var$2);
                 return jl_StringBuilder_toString(var$3);
             }
             jur_Lexer_nextIndex($this);
@@ -70433,13 +70497,13 @@ var main;
         $res = $sb.$toString();
         if ($res.$length() == 1) {
             var$2 = jl_StringBuilder__init_();
-            jl_StringBuilder_append(jl_StringBuilder_append(var$2, $rt_s(3868)), $res);
+            jl_StringBuilder_append(jl_StringBuilder_append(var$2, $rt_s(3869)), $res);
             return jl_StringBuilder_toString(var$2);
         }
         b: {
             c: {
                 if ($res.$length() > 3) {
-                    if ($res.$startsWith($rt_s(3868)))
+                    if ($res.$startsWith($rt_s(3869)))
                         break c;
                     if ($res.$startsWith($rt_s(723)))
                         break c;
@@ -70768,7 +70832,7 @@ var main;
     let ju_IllegalFormatFlagsException__init_0 = ($this, $flags) => {
         let var$2;
         var$2 = jl_StringBuilder__init_();
-        jl_StringBuilder_append(jl_StringBuilder_append(var$2, $rt_s(3869)), $flags);
+        jl_StringBuilder_append(jl_StringBuilder_append(var$2, $rt_s(3870)), $flags);
         ju_IllegalFormatException__init_($this, jl_StringBuilder_toString(var$2));
         $this.$flags4 = $flags;
     },
@@ -70937,7 +71001,7 @@ var main;
                                     var$4 = new jl_IllegalArgumentException;
                                     var$5 = $this.$index2;
                                     var$6 = jl_StringBuilder__init_();
-                                    jl_StringBuilder_append0(jl_StringBuilder_append(var$6, $rt_s(3870)), var$5);
+                                    jl_StringBuilder_append0(jl_StringBuilder_append(var$6, $rt_s(3871)), var$5);
                                     jl_IllegalArgumentException__init_1(var$4, jl_StringBuilder_toString(var$6));
                                     $rt_throw(var$4);
                                 }
@@ -71145,7 +71209,7 @@ var main;
         ld_LibDB_readElements(0, var$2, var$3);
         var$4 = jl_Double_parseDouble($rt_str(w_WebEngine_input$js_body$_1("t")));
         var$5 = $rt_str(w_WebEngine_input$js_body$_1("p")).$trim();
-        var$6 = !var$5.$equalsIgnoreCase($rt_s(3871)) ? jl_Double_parseDouble(var$5) : jl_Math_max(1.0, lkH_IAPWSF95_pSat(var$4));
+        var$6 = !var$5.$equalsIgnoreCase($rt_s(3872)) ? jl_Double_parseDouble(var$5) : jl_Math_max(1.0, lkH_IAPWSF95_pSat(var$4));
         var$5 = d_DBSearch__init_0(var$2, var$3, var$4, var$6);
         var$5.$allSolids = jl_Integer_parseInt($rt_str(w_WebEngine_input$js_body$_1("allSolids")));
         var$5.$redoxN = jl_Boolean_parseBoolean($rt_str(w_WebEngine_input$js_body$_1("redoxN")));
@@ -71162,20 +71226,20 @@ var main;
         }
         var$2 = ju_ArrayList__init_();
         var$5.$searchComplexes(var$3, w_DbOps$1__init_0(var$2));
-        var$8 = d_WebSearchResults_remove(var$5, w_WebEngine_strings($rt_s(3872)));
-        w_Json_putStrings(var$1, $rt_s(3260), var$5.$speciesNames());
-        w_Json_putStrings(var$1, $rt_s(3873), var$8);
-        w_Json_putRaw(var$1, $rt_s(3874), d_WebSearchResults_details(var$5));
+        var$8 = d_WebSearchResults_remove(var$5, w_WebEngine_strings($rt_s(3873)));
+        w_Json_putStrings(var$1, $rt_s(3261), var$5.$speciesNames());
+        w_Json_putStrings(var$1, $rt_s(3874), var$8);
+        w_Json_putRaw(var$1, $rt_s(3875), d_WebSearchResults_details(var$5));
         w_Json_putStrings(var$1, $rt_s(3201), var$2);
         var$2 = var$5.$checkTemperature();
-        w_Json_putStrings(var$1, $rt_s(3875), var$2.$species);
+        w_Json_putStrings(var$1, $rt_s(3876), var$2.$species);
         if (!var$2.$ok)
             return 0;
         if (jl_Boolean_parseBoolean($rt_str(w_WebEngine_input$js_body$_1("includeH2O"))))
             var$5.$includeWater(var$3);
         var$2 = ji_StringWriter__init_();
         var$5.$writeDataFile(var$2, var$3);
-        w_Json_put(var$1, $rt_s(3876), var$2.$toString());
+        w_Json_put(var$1, $rt_s(3877), var$2.$toString());
         return 1;
     },
     w_DbOps_toText = var$1 => {
@@ -71191,57 +71255,57 @@ var main;
             var$4 = (-1);
             switch (var$1.$hashCode0()) {
                 case -1262044953:
-                    if (!var$1.$equals($rt_s(3877)))
+                    if (!var$1.$equals($rt_s(3878)))
                         break a;
                     var$4 = 4;
                     break a;
                 case -1168265039:
-                    if (!var$1.$equals($rt_s(3878)))
+                    if (!var$1.$equals($rt_s(3879)))
                         break a;
                     var$4 = 10;
                     break a;
                 case -1148612802:
-                    if (!var$1.$equals($rt_s(3879)))
+                    if (!var$1.$equals($rt_s(3880)))
                         break a;
                     var$4 = 5;
                     break a;
                 case -582942731:
-                    if (!var$1.$equals($rt_s(3880)))
+                    if (!var$1.$equals($rt_s(3881)))
                         break a;
                     var$4 = 7;
                     break a;
                 case 699522427:
-                    if (!var$1.$equals($rt_s(3881)))
+                    if (!var$1.$equals($rt_s(3882)))
                         break a;
                     var$4 = 8;
                     break a;
                 case 835542239:
-                    if (!var$1.$equals($rt_s(3882)))
+                    if (!var$1.$equals($rt_s(3883)))
                         break a;
                     var$4 = 9;
                     break a;
                 case 1144264199:
-                    if (!var$1.$equals($rt_s(3883)))
+                    if (!var$1.$equals($rt_s(3884)))
                         break a;
                     var$4 = 6;
                     break a;
                 case 1435944538:
-                    if (!var$1.$equals($rt_s(3884)))
+                    if (!var$1.$equals($rt_s(3885)))
                         break a;
                     var$4 = 0;
                     break a;
                 case 1441916609:
-                    if (!var$1.$equals($rt_s(3885)))
+                    if (!var$1.$equals($rt_s(3886)))
                         break a;
                     var$4 = 1;
                     break a;
                 case 1739957862:
-                    if (!var$1.$equals($rt_s(3886)))
+                    if (!var$1.$equals($rt_s(3887)))
                         break a;
                     var$4 = 3;
                     break a;
                 case 1770154412:
-                    if (!var$1.$equals($rt_s(3887)))
+                    if (!var$1.$equals($rt_s(3888)))
                         break a;
                     var$4 = 2;
                     break a;
@@ -71261,13 +71325,13 @@ var main;
                 w_Json_putStrings(var$2, $rt_s(3129), w_DbMaint_singleComponentChoices(var$3, jl_Boolean_parseBoolean($rt_str(w_WebEngine_input$js_body$_1("includeH2O")))));
                 return 1;
             case 3:
-                w_Json_putStrings(var$2, $rt_s(3888), w_DbMaint_singleComponent(var$3, $rt_str(w_WebEngine_input$js_body$_1("component"))));
-                w_Json_put(var$2, $rt_s(3889), $rt_s(2577));
+                w_Json_putStrings(var$2, $rt_s(3889), w_DbMaint_singleComponent(var$3, $rt_str(w_WebEngine_input$js_body$_1("component"))));
+                w_Json_put(var$2, $rt_s(3890), $rt_s(2577));
                 return 1;
             case 4:
                 break;
             case 5:
-                w_Json_put3(var$2, $rt_s(3890), w_DbMaint_addShow($rt_str(w_WebEngine_input$js_body$_1("file")), var$3));
+                w_Json_put3(var$2, $rt_s(3891), w_DbMaint_addShow($rt_str(w_WebEngine_input$js_body$_1("file")), var$3));
                 return 1;
             case 6:
                 var$6 = $rt_str(w_WebEngine_input$js_body$_1("file"));
@@ -71280,10 +71344,10 @@ var main;
                 var$13 = w_WebEngine_strings($rt_s(3139));
                 var$14 = $rt_str(w_WebEngine_input$js_body$_1("reference"));
                 var$1 = $rt_str(w_WebEngine_input$js_body$_1("comment"));
-                w_Json_put3(var$2, $rt_s(3891), w_DbMaint_addSaveReaction(var$6, var$3, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$1));
+                w_Json_put3(var$2, $rt_s(3892), w_DbMaint_addSaveReaction(var$6, var$3, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$1));
                 return 1;
             case 7:
-                w_Json_putStrings(var$2, $rt_s(3892), w_DbMaint_addDeleteReaction($rt_str(w_WebEngine_input$js_body$_1("file")), var$3, $rt_str(w_WebEngine_input$js_body$_1("line"))));
+                w_Json_putStrings(var$2, $rt_s(3893), w_DbMaint_addDeleteReaction($rt_str(w_WebEngine_input$js_body$_1("file")), var$3, $rt_str(w_WebEngine_input$js_body$_1("line"))));
                 return 1;
             case 8:
                 w_DbMaint_addRemoveComponents($rt_str(w_WebEngine_input$js_body$_1("file")), var$3, w_WebEngine_strings($rt_s(3182)));
@@ -71297,7 +71361,7 @@ var main;
             default:
                 $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1($rt_s(3203))).$append1(var$1)).$append1($rt_s(7))).$toString()));
         }
-        w_Json_put3(var$2, $rt_s(3893), w_DbMaint_addCheck($rt_str(w_WebEngine_input$js_body$_1("file"))));
+        w_Json_put3(var$2, $rt_s(3894), w_DbMaint_addCheck($rt_str(w_WebEngine_input$js_body$_1("file"))));
         return 1;
     },
     ju_Collections = $rt_classWithoutFields(),
@@ -71452,7 +71516,7 @@ var main;
     jnc_CoderMalfunctionError, "CoderMalfunctionError", 5, jl_Error, [], 1, 0, 0, ["$_init_15", $rt_wrapFunction1(jnc_CoderMalfunctionError__init_)],
     ju_AbstractMap, 0, jl_Object, [ju_Map], 1025, 0, 0, ["$_init_0", $rt_wrapFunction0(ju_AbstractMap__init_), "$put2", $rt_wrapFunction2(ju_AbstractMap_put), "$keySet", $rt_wrapFunction0(ju_AbstractMap_keySet)],
     ju_HashMap, 0, ju_AbstractMap, [jl_Cloneable, ji_Serializable], 1, 0, 0, ["$newElementArray", $rt_wrapFunction1(ju_HashMap_newElementArray), "$_init_0", $rt_wrapFunction0(ju_HashMap__init_1), "$_init_9", $rt_wrapFunction1(ju_HashMap__init_0), "$_init_34", $rt_wrapFunction2(ju_HashMap__init_2), "$containsKey", $rt_wrapFunction1(ju_HashMap_containsKey), "$get2", $rt_wrapFunction1(ju_HashMap_get), "$entryByKey", $rt_wrapFunction1(ju_HashMap_entryByKey), "$findNonNullKeyEntry", $rt_wrapFunction3(ju_HashMap_findNonNullKeyEntry),
-    "$findNullKeyEntry", $rt_wrapFunction0(ju_HashMap_findNullKeyEntry), "$keySet", $rt_wrapFunction0(ju_HashMap_keySet), "$put2", $rt_wrapFunction2(ju_HashMap_put), "$rehash0", $rt_wrapFunction1(ju_HashMap_rehash), "$rehash", $rt_wrapFunction0(ju_HashMap_rehash0), "$removeEntry", $rt_wrapFunction1(ju_HashMap_removeEntry), "$removeByKey", $rt_wrapFunction1(ju_HashMap_removeByKey), "$size", $rt_wrapFunction0(ju_HashMap_size)],
+    "$findNullKeyEntry", $rt_wrapFunction0(ju_HashMap_findNullKeyEntry), "$isEmpty", $rt_wrapFunction0(ju_HashMap_isEmpty), "$keySet", $rt_wrapFunction0(ju_HashMap_keySet), "$put2", $rt_wrapFunction2(ju_HashMap_put), "$rehash0", $rt_wrapFunction1(ju_HashMap_rehash), "$rehash", $rt_wrapFunction0(ju_HashMap_rehash0), "$removeEntry", $rt_wrapFunction1(ju_HashMap_removeEntry), "$removeByKey", $rt_wrapFunction1(ju_HashMap_removeByKey), "$size", $rt_wrapFunction0(ju_HashMap_size)],
     ju_LinkedHashMap, 0, ju_HashMap, [ju_SequencedMap], 1, 0, 0, ["$_init_0", $rt_wrapFunction0(ju_LinkedHashMap__init_0), "$newElementArray", $rt_wrapFunction1(ju_LinkedHashMap_newElementArray), "$getOrDefault", $rt_wrapFunction2(ju_LinkedHashMap_getOrDefault), "$get2", $rt_wrapFunction1(ju_LinkedHashMap_get), "$put2", $rt_wrapFunction2(ju_LinkedHashMap_put), "$putImpl0", $rt_wrapFunction4(ju_LinkedHashMap_putImpl), "$keySet", $rt_wrapFunction0(ju_LinkedHashMap_keySet), "$sequencedKeySet", $rt_wrapFunction0(ju_LinkedHashMap_sequencedKeySet),
     "$values0", $rt_wrapFunction0(ju_LinkedHashMap_values), "$sequencedValues", $rt_wrapFunction0(ju_LinkedHashMap_sequencedValues), "$remove1", $rt_wrapFunction1(ju_LinkedHashMap_remove), "$removeLinkedEntry", $rt_wrapFunction1(ju_LinkedHashMap_removeLinkedEntry), "$removeEldestEntry", $rt_wrapFunction1(ju_LinkedHashMap_removeEldestEntry)],
     jur_PosPlusGroupQuantifierSet, "PosPlusGroupQuantifierSet", 3, jur_GroupQuantifierSet, [], 0, 0, 0, ["$_init_28", $rt_wrapFunction3(jur_PosPlusGroupQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_PosPlusGroupQuantifierSet_matches)],
@@ -71826,8 +71890,8 @@ var main;
     jur_CharClass$12, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_131", $rt_wrapFunction2(jur_CharClass$12__init_), "$contains0", $rt_wrapFunction1(jur_CharClass$12_contains)],
     jur_CharClass$11, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_130", $rt_wrapFunction4(jur_CharClass$11__init_), "$contains0", $rt_wrapFunction1(jur_CharClass$11_contains)],
     s_SedCalc, 0, jl_Object, [], 1, 0, () => s_SedCalc_$callClinit(), ["$_init_152", $rt_wrapFunction3(s_SedCalc__init_), "$start", $rt_wrapFunction2(s_SedCalc_start), "$run1", $rt_wrapFunction1(s_SedCalc_run), "$dispatchArg", $rt_wrapFunction1(s_SedCalc_dispatchArg), "$readDataFile", $rt_wrapFunction1(s_SedCalc_readDataFile), "$showErrMsgBxCancel", $rt_wrapFunction2(s_SedCalc_showErrMsgBxCancel), "$showErrMsgBx", $rt_wrapFunction2(s_SedCalc_showErrMsgBx), "$showErrMsgBx0", $rt_wrapFunction1(s_SedCalc_showErrMsgBx0),
-    "$showMsg", $rt_wrapFunction2(s_SedCalc_showMsg), "$showMsg0", $rt_wrapFunction1(s_SedCalc_showMsg0), "$prepareCalculations", $rt_wrapFunction0(s_SedCalc_prepareCalculations), "$calculate", $rt_wrapFunction1(s_SedCalc_calculate), "$calculationsOK", $rt_wrapFunction0(s_SedCalc_calculationsOK), "$failedPoints", $rt_wrapFunction0(s_SedCalc_failedPoints), "$calculationMillis", $rt_wrapFunction0(s_SedCalc_calculationMillis), "$finishCalculations", $rt_wrapFunction0(s_SedCalc_finishCalculations), "$setPathDef0",
-    $rt_wrapFunction1(s_SedCalc_setPathDef), "$setPathDef1", $rt_wrapFunction1(s_SedCalc_setPathDef0), "$setPathDef", $rt_wrapFunction0(s_SedCalc_setPathDef1)],
+    "$showMsg", $rt_wrapFunction2(s_SedCalc_showMsg), "$showMsg0", $rt_wrapFunction1(s_SedCalc_showMsg0), "$prepareCalculations", $rt_wrapFunction0(s_SedCalc_prepareCalculations), "$calculate", $rt_wrapFunction1(s_SedCalc_calculate), "$calculationsOK", $rt_wrapFunction0(s_SedCalc_calculationsOK), "$chem", $rt_wrapFunction0(s_SedCalc_chem), "$failedPoints", $rt_wrapFunction0(s_SedCalc_failedPoints), "$calculationMillis", $rt_wrapFunction0(s_SedCalc_calculationMillis), "$finishCalculations", $rt_wrapFunction0(s_SedCalc_finishCalculations),
+    "$setPathDef0", $rt_wrapFunction1(s_SedCalc_setPathDef), "$setPathDef1", $rt_wrapFunction1(s_SedCalc_setPathDef0), "$setPathDef", $rt_wrapFunction0(s_SedCalc_setPathDef1)],
     otci_Base46, 0, jl_Object, [], 17, 0, 0, 0,
     jur_CharClass$10, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_130", $rt_wrapFunction4(jur_CharClass$10__init_), "$contains0", $rt_wrapFunction1(jur_CharClass$10_contains)],
     jur_CharClass$17, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_130", $rt_wrapFunction4(jur_CharClass$17__init_), "$contains0", $rt_wrapFunction1(jur_CharClass$17_contains)],
@@ -71916,8 +71980,8 @@ var main;
     jt_DateFormatElement$WeekdayText, "DateFormatElement$WeekdayText", 9, jt_DateFormatElement, [], 1, 0, 0, ["$_init_194", $rt_wrapFunction2(jt_DateFormatElement$WeekdayText__init_), "$format12", $rt_wrapFunction2(jt_DateFormatElement$WeekdayText_format), "$equals", $rt_wrapFunction1(jt_DateFormatElement$WeekdayText_equals), "$hashCode0", $rt_wrapFunction0(jt_DateFormatElement$WeekdayText_hashCode)],
     ju_TreeMap$EntrySet, 0, ju_AbstractSet, [ju_SequencedSet], 0, 0, 0, ["$_init_55", function(var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8) { ju_TreeMap$EntrySet__init_(this, var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8); }, "$iterator", $rt_wrapFunction0(ju_TreeMap$EntrySet_iterator)],
     otji_JSWrapper, 0, jl_Object, [], 17, 0, 0, 0,
-    ju_HashSet, "HashSet", 2, ju_AbstractSet, [jl_Cloneable, ji_Serializable], 1, 0, 0, ["$_init_0", $rt_wrapFunction0(ju_HashSet__init_1), "$_init_35", $rt_wrapFunction1(ju_HashSet__init_0), "$add", $rt_wrapFunction1(ju_HashSet_add), "$contains1", $rt_wrapFunction1(ju_HashSet_contains), "$iterator", $rt_wrapFunction0(ju_HashSet_iterator), "$size", $rt_wrapFunction0(ju_HashSet_size)],
-    s_SedWeb$1, 0, s_SedCalc, [], 0, 0, 0, ["$_init_168", $rt_wrapFunction4(s_SedWeb$1__init_), "$calculate", $rt_wrapFunction1(s_SedWeb$1_calculate)],
+    ju_HashSet, "HashSet", 2, ju_AbstractSet, [jl_Cloneable, ji_Serializable], 1, 0, 0, ["$_init_0", $rt_wrapFunction0(ju_HashSet__init_1), "$_init_35", $rt_wrapFunction1(ju_HashSet__init_0), "$add", $rt_wrapFunction1(ju_HashSet_add), "$contains1", $rt_wrapFunction1(ju_HashSet_contains), "$isEmpty", $rt_wrapFunction0(ju_HashSet_isEmpty), "$iterator", $rt_wrapFunction0(ju_HashSet_iterator), "$size", $rt_wrapFunction0(ju_HashSet_size)],
+    s_SedWeb$1, 0, s_SedCalc, [], 0, 0, 0, ["$_init_168", $rt_wrapFunction4(s_SedWeb$1__init_), "$calculate", $rt_wrapFunction1(s_SedWeb$1_calculate), "$finishCalculations", $rt_wrapFunction0(s_SedWeb$1_finishCalculations)],
     jnc_BufferUnderflowException, "BufferUnderflowException", 5, jl_RuntimeException, [], 1, 0, 0, ["$_init_0", $rt_wrapFunction0(jnc_BufferUnderflowException__init_)],
     ji_OutputStreamWriter, 0, ji_Writer, [], 1, 0, 0, ["$_init_5", $rt_wrapFunction2(ji_OutputStreamWriter__init_2), "$_init_154", $rt_wrapFunction2(ji_OutputStreamWriter__init_1), "$_init_155", $rt_wrapFunction2(ji_OutputStreamWriter__init_0), "$close", $rt_wrapFunction0(ji_OutputStreamWriter_close), "$flush", $rt_wrapFunction0(ji_OutputStreamWriter_flush), "$write5", $rt_wrapFunction3(ji_OutputStreamWriter_write)],
     ld_CSVparser, 0, jl_Object, [], 1, 0, () => ld_CSVparser_$callClinit(), 0,
@@ -72220,8 +72284,8 @@ var main;
     "The reaction coefficient is outside \"reasonable\" range", "Error: species name is \"@\" (must contain additional characters)", "Error: species ", " contains a comma (,)", "Line kept as it is (it can not be read): \"", "Error: empty reaction", "Please: give the name of the component", "Please: link component \"", "to some element(s)", "It is not possible to delete", "because it is used in", "one or more reactions.", "Can\'t format argument of ", " using ", " conversion", "This stream is already closed",
     "checkConcsInAxesAndMain - plotType =", ", compMain =", ", compX =", ", compY =", "PreviousMatch", "NonCapFSet", "ok", "ms", "error", "datSet", "remove", "search", "elements", "run", "list", "read", "write", "datDefaults", "datMove", "datRead", "datMerge", "dbToText", "files", "names", "args", "databases", "model", "defaulted", "set", "warnings", "add", "unknown operation \"", "ec", "modchemsyst", "plotps", "predom", "plotpdf", "sed", "modreaction", "points", "failed", "calcMillis", "steps", "unknown program \"",
     "info", "Either src or dest is null", "java.version", "21", "os.name", "TeaVM", "file.separator", "path.separator", "java.io.tmpdir", "java.vm.version", "/tmp", "0.0", "0.000", "0.0000", "0.00000", "0.000000", "0E", "0E+", "errFlags (1 to 7): ", "The numerical solution is uncertain (round-off errors).", "Too many iterations when solving the mass balance equations.", "Failed to find a satisfactory combination of solids.", "Too many iterations trying to find the solids at equilibrium.", "Activity factors did not converge.",
-    "Some aqueous concentration(s) too large (>", "): uncertain activity coefficients.", "Calculation interrupted by the user.", "UTF Error", "DotAll", "Duplicate format flags: ", "decomposed Hangul syllable:", "Missing format with for specifier ", "EC finished", "power of ten too big", "WordBoundary", "Directory does not exist", "Error while reading file \"", "na", "nx", "nSolids", "solidC", "temperature", "pressure", "a", "species", "plotType", "compX", "compY", "compMain", "yLow", "yHigh", "Eh", "oneArea",
-    "inputYMinMax", "title", "endLines", "diagram", "hur", "cLow", "cHigh", "concs", "not \"key=value\": ", "(components|species|concs)\\[(\\d+)\\]\\.(\\w+)(?:\\[(\\d+)\\])?", "diagram.", "unknown key: ", "index out of range (0 to ", "not a number: ", "not a finite number: ", "not a whole number: ", "out of range (", " or more", "Error in \"NamesEtc\"-constructor: na=", ", ms=", "   ms must be >na and >mSol.", "\"pSat\": tC = NaN", "\"pSat\": tC = ", " (must be >=0 and <373.946 C )", "\"rho1bar\": tC = NaN",
+    "Some aqueous concentration(s) too large (>", "): uncertain activity coefficients.", "Calculation interrupted by the user.", "UTF Error", "DotAll", "Duplicate format flags: ", "decomposed Hangul syllable:", "Missing format with for specifier ", "-hide=", "EC finished", "power of ten too big", "WordBoundary", "Directory does not exist", "Error while reading file \"", "na", "nx", "nSolids", "solidC", "temperature", "pressure", "a", "species", "plotType", "compX", "compY", "compMain", "yLow", "yHigh", "Eh",
+    "oneArea", "inputYMinMax", "title", "endLines", "diagram", "hur", "cLow", "cHigh", "concs", "not \"key=value\": ", "(components|species|concs)\\[(\\d+)\\]\\.(\\w+)(?:\\[(\\d+)\\])?", "diagram.", "unknown key: ", "index out of range (0 to ", "not a number: ", "not a finite number: ", "not a whole number: ", "out of range (", " or more", "Error in \"NamesEtc\"-constructor: na=", ", ms=", "   ms must be >na and >mSol.", "\"pSat\": tC = NaN", "\"pSat\": tC = ", " (must be >=0 and <373.946 C )", "\"rho1bar\": tC = NaN",
     "\"rho1bar\": tC = ", " (must be >=-20 and <=110 C )", "\"rhoSat\": tC = NaN", "\"rhoSat\": tC = ", "\"rho(T,P)\" tC = NaN", "\"rho(T,P)\" pBar = NaN", "\"rho(T,P)\" ", "rho(T,P): input tC=", ", pbar=", "iter=", " r=", " step=", ", pCalc=", ", pMin=", ", pMax=", ", rMin=", ", rMax=", ", sign*step = ", "\"rho(", ")\": too many iterations. rhoMin = ", " at pMin=", ", rhoMax = ", " at pMax=", "\"rho\": too many iterations. rhoMin = ", "; target p=", ", r=", "\"rho(T,P)\" pBar = ", " (must be >=-30 and <=1000 C)",
     "\"rho(T,P)\" tC = ", "tK=", ", τ=", ", δ=", "i=", ", θ=", ", ψ=", ", Δ=", ", dψ_dδ=", ", dΔ_dδ=", ", dΔbi_dδ=", "φr_δ=", "Water exists as either steam or ice-Ih at p = ", " bar (pressure below the tripple point).", "Water exists as steam at:  t = ", " C and p = ", " bar.", "Ice-Ih is the stable phase at t = ", " bar (melting pressure: ", " bar).", "Ice-III is the stable phase at t = ", "Ice-V is the stable phase at t = ", "Ice-VII is the stable phase at t = ", "Ice-VI is the stable phase at t = ", "\"isWaterLiquid\": input pressure p=",
     " bar, must be >0 and <206000 bar.", "\"isWaterLiquid\": input temperature t=", " C, must be > (-273.15) C.", "SIT-coefficients.dta", "\"haltaFall.Factor\": nIon=", " (must be >0)", "--- Warning: %s, z=%3d, charge imbalance:%9.4f%n", "\"haltaFall.Factor\": There are charge imbalanced reactions in the input file.", "Error in \"haltaFall.Factor.beginFactor\" ", "\"haltaFall.Factor\": z.length=", " noll.length=", ", both must be >=", " (nIon)", "factorStart(", "), activityCoeffsModel =", "\"haltaFall.Factor.factorStart\": ",

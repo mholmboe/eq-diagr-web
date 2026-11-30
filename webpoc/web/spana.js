@@ -55,6 +55,8 @@
   let frameMemo = {};
   // log K of each reaction when the file was opened (to mark and undo changes)
   let origLogK = {};
+  // the species whose curves are left out of a diagram of SED (see drawCurves); for the file of the tab
+  let hidden = new Set();
   // live mode (see "live mode" below): the diagram follows the settings
   const live = () => $("live").checked;
   let lastMs = 0, liveTimer = null, liveSaveTimer = null, stopTimer = null;
@@ -88,7 +90,7 @@
       return false;
     }
     document.documentElement.classList.remove("plotonly");
-    overlays = []; holding = false; frameMemo = {}; kOrder = [];
+    overlays = []; holding = false; frameMemo = {}; kOrder = []; hidden = new Set();
     $("temp").value = "";                         // (set to the temperature of this file by reload)
     if (linked.size) dropLinkOptions(true);       // (the options of a link belonged to the file it brought)
     fileName = name.replace(/\.(dat|txt)$/i, "") || "diagram";
@@ -516,6 +518,42 @@
     document.querySelectorAll(".predOnly").forEach(e => e.classList.toggle("hidden", t !== 0));
     if (!$("nsteps").value) $("nsteps").placeholder = "50";
     $("nsteps").max = t === 0 ? 1000 : 300;
+    drawCurves();
+  }
+
+  // ---- the curves shown
+  // SED draws a curve for every species (in a solubility diagram: for every
+  // component). The list under the axes leaves curves out of the drawing: the
+  // H+ and OH- of a diagram of an acid, the ligand of a solubility diagram. The
+  // calculation is that of the whole system, and the table of results has all
+  // species; only the plot file is another one (the argument -hide of the
+  // browser build, adapters/SedWeb.java). The choice holds for the file of
+  // the tab, by the names of the species, and goes with a link to the diagram.
+  // The names that the diagram type can draw a curve for, as SED lists them
+  // (Plot.preparePlot); none for Predom and for the diagrams with one curve.
+  function curveNames() {
+    const t = form.plotType;
+    if (!model || t === 0 || t === 5 || t === 6 || t === 8) return [];
+    const comps = model.components.map(c => c.name.trim());
+    if (t === 2) return comps.filter(n => !isProton(n) && !isElectron(n) && !isWater(n));
+    const sp = model.species.filter(x => !x.name.trim().startsWith("*"));
+    // fractions: the species of the component (the others have none)
+    let names = t === 1 && form.compY >= 0 ? [comps[form.compY]].concat(sp.filter(x => x.a[form.compY] !== 0).map(x => x.name.trim()))
+      : comps.concat(sp.map(x => x.name.trim()));
+    if (t !== 7) names = names.filter(n => !isElectron(n));
+    return [...new Set(names)];
+  }
+  const hiddenNow = () => curveNames().filter(n => hidden.has(n));
+  function drawCurves() {
+    const names = curveNames(), box = $("curvesBox");
+    box.classList.toggle("hidden", names.length < 2);
+    $("curvesList").innerHTML = names.map(n =>
+      `<label class="check"><input type="checkbox" data-curve="${esc(n)}"${hidden.has(n) ? "" : " checked"}><span>${nameHtml(n)}</span></label>`).join("");
+    drawCurvesSum();
+  }
+  function drawCurvesSum() {
+    const all = curveNames().length, off = hiddenNow().length;
+    $("curvesSum").textContent = !off ? "all" : off === all ? "none" : `${all - off} of ${all}`;
   }
 
   function axes() {
@@ -813,6 +851,9 @@
         a.push("-tbl", `-tble:${tableExt()}`, sep === " " ? "-tbls: " : `-tbls:${sep}`,
                `-tblcs:${cs || " "}`, `-tblce:${ce || " "}`);
       if (v("thr")) a.push(`-thr=${v("thr")}`);
+      // the curves left out, in the order of the list (names have no tab)
+      const h = hiddenNow();
+      if (h.length) a.push(`-hide=${h.join("\t")}`);
     }
     if (A && $("dbg").checked) a.push("-dbg");
     if (A && $("dbgH").value !== "1") a.push(`-dbg=${$("dbgH").value}`);
@@ -955,7 +996,8 @@
     setBusy(false);
     const ms = Math.round(performance.now() - t0), info = r.info || {};
     lastMs = ms;
-    last = { name: outName(), plt: r.files[`${base}.plt`] || "", csv: r.files[`${base}.${ext}`] || "", ext, snap, tcorr: corr.info };
+    last = { name: outName(), plt: r.files[`${base}.plt`] || "", csv: r.files[`${base}.${ext}`] || "", ext, snap, tcorr: corr.info,
+             hidden: new Set(program === "sed" ? hiddenNow() : []) };
     drawTcorr(corr.info);
     $("dlCsvExt").textContent = "." + ext;
     showLog(r.log || r.error);
@@ -1084,6 +1126,7 @@
   // what a has that b has not: the differing settings, as a's values
   const OPT_TEXT = { i: v => `I = ${v === "-1" ? "calculated" : v || 0}`, t: v => v ? `t = ${v} °C` : "t of the file", n: v => `${v || 50} steps`,
                      m: v => `activity model ${["Davies", "SIT", "HKF"][+v] || "default"}`, aqu: () => "aqueous species only",
+                     hide: v => v ? `without the curves of ${v.split("\t").map(NM).join(", ")}` : "with all curves",
                      tk: v => v ? "with temperature correction" : "without temperature correction" };
   function differs(a, b) {
     if (!a || !b) return [];
@@ -1352,7 +1395,7 @@
       const low = T.fractions ? Math.max(yMin, 0.005) : yMin;
       // twice the same name (a component in the X-axis is also a species): the first one
       return T.names.map((n, i) => [n, a[i + 1] + f * (b[i + 1] - a[i + 1])])
-        .filter(([n, v], i) => v >= low && v <= yMax && T.names.indexOf(n) === i)
+        .filter(([n, v], i) => v >= low && v <= yMax && T.names.indexOf(n) === i && !(last.hidden && last.hidden.has(n)))
         .sort((p, q) => q[1] - p[1]).slice(0, 6)
         .map(([n, v]) => `<span class="sp">${nameHtml(n)} ${fmt(v, d)}</span>`).join("");
     }
@@ -1769,9 +1812,21 @@
     const old = form.compY, i = +e.target.value;
     form.compY = i;
     if (form.plotType === 0) { if (old >= 0 && old !== form.compX) makeFixed(old); makeVaried(i); }
-    drawConcs(); checkDirty();
+    drawCurves(); drawConcs(); checkDirty();
   });
   $("compMain").addEventListener("change", e => { form.compMain = +e.target.value; checkConcs(); checkDirty(); });
+  // the curves shown (the change reaches updateStale through the listener of the settings)
+  $("curvesList").addEventListener("change", e => {
+    const n = e.target.dataset.curve;
+    if (n === undefined) return;
+    if (e.target.checked) hidden.delete(n); else hidden.add(n);
+    drawCurvesSum();
+  });
+  for (const [id, show] of [["curvesAll", true], ["curvesNone", false]])
+    $(id).addEventListener("click", () => {
+      for (const n of curveNames()) { if (show) hidden.delete(n); else hidden.add(n); }
+      drawCurves(); updateStale();
+    });
   $("yLow").addEventListener("change", e => { form.yLow = parseFloat(e.target.value); checkConcs(); checkDirty(); });
   $("yHigh").addEventListener("change", e => { form.yHigh = parseFloat(e.target.value); checkConcs(); checkDirty(); });
   $("eh").addEventListener("change", e => {
@@ -1924,6 +1979,8 @@
   function linkOptions() {
     const o = {};
     for (const id of LINK_IDS) { const v = used(id) ? optValue(id) : optDefault(id); if (v !== optDefault(id)) o[id] = v; }
+    const h = model ? hiddenNow() : [];
+    if (h.length) o.hide = h;                 // the curves left out of the diagram
     return o;
   }
   const NUMBER = /^-?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
@@ -1940,8 +1997,10 @@
       if (el.type === "checkbox") el.checked = v; else el.value = v;
     }
     if (!$("temp").value) { $("temp").value = String(fileTemp()); tempAuto = $("temp").value; }
+    // (names of species: short texts, compared with those of the file only)
+    hidden = new Set(Array.isArray(o.hide) ? o.hide.filter(n => typeof n === "string" && n.length <= 60).slice(0, 1000) : []);
     syncOptSlides(); drawLinkNote();
-    if (model) { drawTcorr(null); checkConcs(); drawConcs(); updateStale(); }
+    if (model) { drawCurves(); drawTcorr(null); checkConcs(); drawConcs(); updateStale(); }
     return true;
   }
   const choice = id => { const el = $(id); return (el.options[el.selectedIndex] || {}).textContent || el.value; };
