@@ -93,7 +93,11 @@ assuming electroneutrality (Na<sup>+</sup> or Cl<sup>&minus;</sup> is added to b
 <table class="opts">
 <tr><td><b>allow reversed axes</b></td><td>normally the lower value of a range is shown first. Tick this to keep a
 range in the order you give it, see <a href="SP_Data_File_Concs.htm">concentrations</a>.</td></tr>
-<tr><td><b>Steps</b></td><td>the number of calculation steps in each axis (default 50). More steps give smoother
+<tr><td><b>Steps</b></td><td>the number of calculation steps in each axis. Without a number, SED takes 300 steps, the most it can, and PREDOM
+50 (the desktop programs take 50 in both). A diagram of SED takes a part of a second, and with few steps a curve
+that falls steeply at the Y-axis, as in a logarithmic diagram with a total concentration from 0 on the X-axis,
+begins visibly away from the axis. In PREDOM the time grows with the square of the number: try a diagram with 50
+steps, and raise the number when the diagram is the one you want. More steps give smoother
 curves and sharper borders in predominance diagrams, and take longer.</td></tr>
 <tr><td><b>Temperature</b></td><td>for activity coefficients and Eh. The field shows the temperature of the data
 file, or 25&nbsp;&deg;C when the file has none, until you give another one.

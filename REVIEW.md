@@ -782,3 +782,11 @@ Two things follow. The first start takes longer: the element file of the KTH dat
 
 The UI test checks the start with the eq-diagr database in its first step and then chooses the KTH database, for which most of the later steps were written.
 
+## 300 steps for SED without a number (2026-12-02)
+
+A suggestion from the teacher of the course, with a case: H+ and oxalate from the eq-diagr database, ox 2- exchanged for H2ox, a logarithmic diagram against the total concentration of H2ox from 0 to 50 mM. With the 50 steps of the programs the curves begin at 1 mM, 1.9 % of the X-axis from the Y-axis, since the point at 0 has no oxalate and the curves fall to minus infinity there; with 300 steps they begin at 0.3 % and the gap is not seen. Measured in the page: 1.9, 0.97, 0.5 and 0.3 % with 50, 100, 200 and 300 steps; at 200 the gap can still be made out.
+
+The diagram tab now gives SED `-n=300`, the most SED takes, when the Steps field is empty, also in normal mode; a number in the field is used as before, and Predom keeps 50, since its time grows with the square of the steps. The cost, measured with four examples in WebKit and Firefox: 80 to 180 ms for the first tutorial diagram, 146 to 469 ms for the logarithmic example, and for the slowest example ("Eh calculated", logarithmic) 0.33 to 1.2 s, or 0.56 to 2.9 s with a calculated ionic strength. The progress box shows from half a second. In live mode the slowest systems follow a slider less closely than before; 50 in the Steps field brings the old speed back.
+
+This is a second place where a diagram of the web version differs from one made by the desktop programs with the same file and no options, here in smoothness only. The examples test compares the engine with the desktop programs at the same number of steps and is not affected.
+

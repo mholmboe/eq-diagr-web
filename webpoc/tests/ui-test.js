@@ -125,7 +125,7 @@ const STEPS = [
     assert.equal(await sp.$eval("#ptype", s => s.value), "3", "a logarithmic diagram by default");
     await sp.click("#make");
     await sp.waitForFunction(() => /equilibrium calculations/.test(document.getElementById("status").textContent), null, { timeout: 20000 });
-    assert.match(await sp.textContent("#status"), /^SED: 51 equilibrium calculations/);
+    assert.match(await sp.textContent("#status"), /^SED: 301 equilibrium calculations/);     // (300 steps without a number: the default of the page for SED)
     assert.ok(await sp.$$eval("#plot svg path, #plot svg text", p => p.length) > 10, "the plot is drawn");
     await t.page.waitForFunction(() => [...document.querySelectorAll("#sideFiles [data-file]")].some(b => b.dataset.file === "H+_Fe2+.dat"));
     assert.equal(await t.page.$("#tabs .tab.active .dirty"), null, "saved, so not marked as changed");
@@ -286,7 +286,13 @@ const STEPS = [
     assert.equal(await sp.textContent("#curvesSum"), "all");
     assert.deepEqual(await list(), ["H+", "PO4 3-", "HPO4 2-", "H2PO4-", "H3PO4", "OH-"]);
     const all = await made();
-    assert.match(all.status, /^SED: /);
+    // (without a number of steps SED takes 300, the default of the page; a number given is used)
+    assert.match(all.status, /^SED: 301 equilibrium calculations/);
+    assert.equal(await sp.getAttribute("#nsteps", "placeholder"), "300");
+    await sp.evaluate(() => { for (const d of document.querySelectorAll("#settings details:not(#curvesBox)")) d.open = true; });
+    await sp.fill("#nsteps", "50"); await sp.dispatchEvent("#nsteps", "change");
+    assert.match((await made()).status, /^SED: 51 equilibrium calculations/);
+    await sp.fill("#nsteps", ""); await sp.dispatchEvent("#nsteps", "change");
     assert.match(all.text, /OH/);
     // without H+ and OH-: a change that dims the diagram, then a diagram without their curves and labels
     await sp.$eval("#curvesBox", e => { e.open = true; });
@@ -344,6 +350,7 @@ const STEPS = [
     assert.ok(/HPO/.test(fr.text) && !/H3PO4|H₃PO₄/.test(fr.text.replace(/\s/g, "")) , "no label of H3PO4");
     await sp.selectOption("#ptype", { label: "Predominance area diagram (Predom)" }).catch(() => sp.selectOption("#ptype", "0"));
     assert.ok(await sp.$eval("#curvesBox", e => getComputedStyle(e).display === "none"), "no list of curves for Predom");
+    assert.equal(await sp.getAttribute("#nsteps", "placeholder"), "50", "Predom keeps the 50 steps of the program");
     await t.page.click('#tabs .tab:has(.t:text-is("curves")) .x');
     const ask = await t.page.waitForSelector('dialog[open] button:text-is("Don\'t save")', { timeout: 1500 }).catch(() => null);
     if (ask) await ask.click();

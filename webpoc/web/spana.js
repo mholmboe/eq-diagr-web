@@ -516,7 +516,7 @@
     $("title").value = form.title;
     document.querySelectorAll(".sedOnly").forEach(e => e.classList.toggle("hidden", t === 0));
     document.querySelectorAll(".predOnly").forEach(e => e.classList.toggle("hidden", t !== 0));
-    if (!$("nsteps").value) $("nsteps").placeholder = "50";
+    $("nsteps").placeholder = String(t === 0 ? 50 : SED_STEPS);
     $("nsteps").max = t === 0 ? 1000 : 300;
     drawCurves();
   }
@@ -815,6 +815,13 @@
   // memory, so a phone, and a computer that tells of 4 GB or less, has at
   // most SHARE_SMALL.
   const SHARE_STEPS = 300, SHARE_MAX = 8, SHARE_SMALL = 4;
+  // SED without a number of steps: 300, the most it takes, where the program
+  // itself would take 50. Its diagrams take a part of a second, and with 50
+  // steps the curves have corners, and a curve that falls steeply at the
+  // Y-axis (a total concentration from 0 on the X-axis, in a logarithmic
+  // diagram) begins a fiftieth of the axis away from it. Predom keeps the 50
+  // of the program: its time grows with the square of the steps.
+  const SED_STEPS = 300;
   // the number of steps Predom makes with the value of the field (as PredomCalc: 50 without one, 4 to 1000)
   function predomSteps() {
     const n = used("nsteps") ? parseInt($("nsteps").value.trim(), 10) : NaN;
@@ -831,6 +838,7 @@
     // (and the options that came with a link to the diagram)
     const t = form.plotType, a = [], A = adv(), v = id => used(id) ? $(id).value.trim() : "";
     if (v("nsteps")) a.push(`-n=${v("nsteps")}`);
+    else if (t !== 0) a.push(`-n=${SED_STEPS}`);
     // (the temperature of the file is the one the programs use without "-t"; a file without
     // a temperature needs it for the activity coefficients)
     if (v("temp") && !(hasTemp() && parseFloat(v("temp")) === model.temperature)) a.push(`-t=${v("temp")}`);
