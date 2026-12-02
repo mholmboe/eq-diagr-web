@@ -13,7 +13,7 @@
   // The version of the web app (that of the release on GitHub), and the
   // repository where the source is and where problems are reported. Without a
   // repository the Help menu cannot report a problem.
-  const VERSION = "0.3.1", REPO = "https://github.com/mholmboe/eq-diagr-web";
+  const VERSION = "0.3.2", REPO = "https://github.com/mholmboe/eq-diagr-web";
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -296,6 +296,12 @@
       `<li${k === current ? ' class="current"' : ""}><button class="item" data-file="${esc(k)}" title="Open ${esc(k)}">${esc(k)}</button>` +
       `<button class="rm" data-rm="${esc(k)}" title="Remove from this browser" aria-label="Remove ${esc(k)}">×</button></li>`).join("")
       : `<li class="empty-li">None yet. Search a chemical system, or open a .dat file.</li>`;
+    // when the storage of the browser cannot be used, the files are in the memory of the page (store.js)
+    const why = Store.temporary(), note = $("sideNote");
+    note.textContent = why ? "The storage of this browser cannot be used now, so the files are kept only until this page is closed or reloaded. Download the files you want to keep."
+      : "Files stay in this browser.";
+    note.classList.toggle("warn", !!why);
+    note.title = why ? "The browser says: " + why : "";
     if (dbInfo === null) {
       dbInfoLoading = dbInfoLoading || BuiltinDb.startupInfo().catch(() => ({ builtin: null, names: [] }));
       const info = await dbInfoLoading;

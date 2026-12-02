@@ -52,6 +52,7 @@ body.sidesplitting, body.sidesplitting * { cursor: col-resize !important; user-s
 .sidelist li > button.side-db { font-family: inherit; white-space: normal; }
 .sidelist .empty-li { font-size: var(--text-sm); color: var(--muted); padding: var(--space-2) var(--space-4); }
 .side-note { font-size: var(--text-xs); color: var(--muted); padding: var(--space-5) var(--space-5) 0; margin: 0; }
+.side-note.warn { color: var(--warn); }
 
 .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .tabs { display: flex; flex: none; overflow-x: auto; border-bottom: 1px solid var(--line); background: var(--panel); scrollbar-width: thin; }

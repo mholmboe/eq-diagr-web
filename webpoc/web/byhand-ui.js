@@ -210,7 +210,8 @@
     }
     try {
       await Store.put("files", name, dat);
-      status("ok", `Saved in this browser as ${name} and opened as a diagram.`);
+      if (Store.temporary()) status("", `The storage of this browser cannot be used now (${Store.temporary()}): ${name} is kept until the page is closed or reloaded, and opened as a diagram. Download the data file to keep it.`);
+      else status("ok", `Saved in this browser as ${name} and opened as a diagram.`);
       if (inApp) { EqView.filesChanged(); EqView.app.openDiagram({ file: name, reload: replaced }); }
       else location.href = "spana.html?file=" + encodeURIComponent(name);
     } catch (e) {

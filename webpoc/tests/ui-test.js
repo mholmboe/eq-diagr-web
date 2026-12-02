@@ -1168,8 +1168,50 @@ const STEPS = [
       .catch(async () => { throw new Error("not in the list of files: " + await t.page.$$eval("#sideFiles [data-file]", x => x.map(b => b.dataset.file).join(", "))); });
     const sp = await t.spana();
     await sp.waitForFunction(() => !document.getElementById("make").disabled);
-    // when the file cannot be saved at all, the diagram is opened all the same, and the tab says that it is not saved
+    assert.equal(await t.page.evaluate(() => Store.temporary()), null, "saved in the storage of the browser");
+    assert.equal(await t.page.textContent("#sideNote"), "Files stay in this browser.");
+    // The storage stays lost (Safari can be in that state until it is started again): every new connection
+    // is closed too. The file is then kept in the memory of the page, the diagram is opened and made, and the
+    // list of files says that the files are there for this visit only.
+    const closeAll = async () => { for (const f of t.page.frames()) await f.evaluate(() => (window.__idb || []).forEach(d => d.close())).catch(() => {}); };
+    await t.page.evaluate(() => { window.__idbDead = true; });
+    await closeAll();
     await t.page.click("#tabs .tab .t");
+    await t.menu("File", "New chemical system");
+    await db.click('#ptable button:text-is("Cl")');
+    await db.click("#search");
+    await db.waitForFunction(() => /species found/.test(document.getElementById("status").textContent));
+    await db.click("#toDiagram");
+    await t.page.waitForFunction(() => /^H\+_Cl-/.test(document.querySelector("#tabs .tab.active .t").textContent), null, { timeout: 8000 })
+      .catch(async () => { throw new Error("no diagram tab without storage: " + await db.textContent("#status")); });
+    assert.match(await db.textContent("#status"), /^The storage of this browser cannot be used now \(.*\): H\+_Cl-\.dat is kept until the page is closed or reloaded/);
+    await t.page.waitForFunction(() => /cannot be used now, so the files are kept only until this page is closed/.test(document.getElementById("sideNote").textContent));
+    assert.ok(await t.page.$eval("#sideNote", e => e.classList.contains("warn") && /^The browser says: /.test(e.title)));
+    // (the files saved before cannot be read and are not listed; the new one is)
+    assert.deepEqual(await t.page.$$eval("#sideFiles [data-file]", x => x.map(b => b.dataset.file)), ["H+_Cl-.dat"]);
+    const sp1 = await t.spana();
+    await sp1.waitForFunction(() => !document.getElementById("make").disabled);
+    await sp1.click("#make");
+    await sp1.waitForFunction(() => /^SED: /.test(document.getElementById("status").textContent), null, { timeout: 20000 });
+    assert.ok(await sp1.$$eval("#plot svg path", p => p.length) > 5, "the diagram is made");
+    // the storage works again: the file kept in the memory is written to it, and the note goes
+    await t.page.evaluate(() => { window.__idbDead = false; });
+    await t.page.evaluate(async () => { await Store.keys("files"); });
+    await t.page.waitForFunction(() => Store.temporary() === null);
+    const inStorage = await t.page.evaluate(() => new Promise((res, rej) => {
+      const r = indexedDB.open("eq-diagr-web", 1);
+      r.onerror = () => rej(r.error);
+      r.onsuccess = () => { const q = r.result.transaction("files").objectStore("files").getAllKeys(); q.onsuccess = () => { r.result.close(); res(q.result.map(String)); }; };
+    }));
+    assert.ok(inStorage.includes("H+_Cl-.dat") && inStorage.includes("H+_F-.dat"), "in the storage of the browser: " + inStorage.join(", "));
+    await t.page.click("#tabs .tab .t");
+    await t.menu("File", "New chemical system");
+    await t.page.waitForFunction(() => document.getElementById("sideNote").textContent === "Files stay in this browser.")
+      .catch(async () => { throw new Error("the note stays: " + await t.page.textContent("#sideNote")); });
+    await db.click('#ptable button:text-is("F")');
+    await db.click("#search");
+    await db.waitForFunction(() => /species found/.test(document.getElementById("status").textContent));
+    // when the file cannot be saved at all, the diagram is opened all the same, and the tab says that it is not saved
     await db.evaluate(() => { Store.realPut = Store.put; Store.put = () => Promise.reject(new Error("no room")); });
     await db.click("#toDiagram");
     // (the name is taken: the tab asks for another one)
@@ -1183,7 +1225,7 @@ const STEPS = [
     const sp2 = await t.spana();
     await sp2.waitForFunction(() => !document.getElementById("make").disabled);
     assert.match(await sp2.textContent("#sysSummary"), /2 components/);
-    for (const name of ["unsaved", "H+_F-"]) {
+    for (const name of ["unsaved", "H+_Cl-", "H+_F-"]) {
       await t.page.click(`#tabs .tab:has(.t:text-is("${name}")) .x`);
       const no = await t.page.waitForSelector('dialog[open] button:text-is("Don\'t save")', { timeout: 1500 }).catch(() => null);
       if (no) await no.click();
@@ -1740,7 +1782,12 @@ async function runBrowser(name, url) {
   // (the connections to IndexedDB that the pages open, for the step that closes them)
   await ctx.addInitScript(() => {
     const open = IDBFactory.prototype.open;
-    IDBFactory.prototype.open = function (...a) { const r = open.apply(this, a); r.addEventListener("success", () => { (window.__idb = window.__idb || []).push(r.result); }); return r; };
+    // (with __idbDead set in the window of the app, every new connection is closed at once: a storage that stays lost)
+    IDBFactory.prototype.open = function (...a) {
+      const r = open.apply(this, a);
+      r.addEventListener("success", () => { (window.__idb = window.__idb || []).push(r.result); let dead = false; try { dead = !!window.top.__idbDead; } catch (e) {} if (dead) r.result.close(); });
+      return r;
+    };
   });
   await ctx.addInitScript(() => { if (window === window.top && !sessionStorage.getItem("started")) { localStorage.setItem("eqdiagr.mode", "normal"); sessionStorage.setItem("started", "1"); } });
   await page.goto(url + "/app.html");

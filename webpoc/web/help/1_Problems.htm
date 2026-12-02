@@ -42,13 +42,17 @@ calculation</span>), and try fewer steps.</li>
 <li>Your data files are gone: they are kept in one browser on one computer, see
 <a href="S_Interacting_w_Windows.htm">files in the browser</a>. Safari also deletes the stored data of a site that
 was not visited during seven days of use, so download the files you want to keep.</li>
-<li id="Storage">A red line at the bottom says <span class="ui">Could not save the file in this browser</span>,
-with &quot;The database connection is closing&quot;: Safari closes its connection to the storage of a page that was
-open for long (a tab in the background, a computer that slept). Versions up to 0.3.0 did not open it again; reload
-the page, and the files already saved are still there. From version 0.3.1 the program opens the connection again
-by itself. If the browser gives the page no storage at all (some private windows, or a full disk), the diagram is
-opened all the same and a line says that the file was not saved: keep it with
-<span class="ui">File &gt; Download data file</span>.</li>
+<li id="Storage">A line under the list of files says <span class="ui">The storage of this browser cannot be used
+now, so the files are kept only until this page is closed or reloaded</span>: the browser does not let the page use
+its storage, and the program keeps your files in the memory of the page meanwhile. Everything works, but the files
+are gone when the page is closed: keep them with <span class="ui">File &gt; Download data file</span>. Point at the
+line to see what the browser answered. Safari loses its connection to the storage when a page was open for long (a
+tab in the background, a computer that slept), and can stay in that state; some private windows have no storage; or
+the disk is full. In Safari, quit the browser and start it again. If the line is still there, remove the stored
+data of the site (Safari &gt; Settings &gt; Privacy &gt; Manage Website Data), which also removes the files saved
+there. When the storage answers again, the files kept in the memory are written to it and the line goes away.
+Versions up to 0.3.0 stopped with a red line, <span class="ui">Could not save the file in this browser</span>, and
+opened no diagram: reload the page to get the present version.</li>
 <li>The program looks as before after a new version: the browser shows its stored copy. Reload the page, and check
 the version under <span class="ui">Help &gt; About Eq-Diagr</span>.</li>
 </ul>

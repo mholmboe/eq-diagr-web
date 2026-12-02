@@ -452,6 +452,7 @@
     }
     try {
       await Store.put("files", name, last.dat);
+      if (Store.temporary()) status("", `The storage of this browser cannot be used now (${Store.temporary()}): ${name} is kept until the page is closed or reloaded. Download the data file to keep it.`);
       if (window.EqView && EqView.app) { EqView.filesChanged(); EqView.app.openDiagram({ file: name, reload: replaced }); }
       else location.href = "spana.html?file=" + encodeURIComponent(name);
     }

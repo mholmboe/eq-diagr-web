@@ -1018,7 +1018,7 @@
     else if (r.ok && last.plt) status("ok", `${program === "sed" ? "SED" : "Predom"}: ${(info.points || 0).toLocaleString("en")} equilibrium calculations in ${ms} ms` +
                                      (info.workers > 1 ? ` (${info.workers} engines in parallel)` : "") +
                                      (info.failed ? `; ${info.failed} failed (see the messages)` : "") +
-                                     (saved ? `; the data file is saved in this browser as ${saved}${K_NOTE()}` : "") +
+                                     (saved ? `; ${savedAs(saved)}${K_NOTE()}` : "") +
                                      (corr.info && corr.info.t !== corr.info.tRef ? `; temperature correction: log K at ${corr.info.t} °C for ${corr.info.rows.length} of ${corr.info.rows.length + corr.info.uncorrected.length} reactions` : "") +
                                      (dropped ? `; ${KEEP_MAX} diagrams are held, so the oldest was let go` : ""));
     else { status("fail", "The diagram was not made; see the messages below."); if (!quiet) $("logDetails").open = true; }
@@ -1048,7 +1048,7 @@
     liveSaveTimer = setTimeout(async () => {
       if (!model || busy || !(dat !== savedDat || !stored)) return;
       const name = await autoSave();
-      if (name) status("ok", `The data file is saved in this browser as ${name}${K_NOTE()}.`);
+      if (name) status("ok", `${savedAs(name).replace(/^t/, "T")}${K_NOTE()}.`);
     }, 2000);
   }
   // Live mode opens the Chemical system section, where the sliders of the log K
@@ -1494,6 +1494,9 @@
   }
 
   // ---------------------------------------------------------------- my files (browser storage)
+  // (when the storage of the browser cannot be used, the file is in the memory of the page: store.js)
+  const savedAs = name => Store.temporary() ? `the data file is kept as ${name} until the page is closed (the storage of this browser cannot be used now)`
+    : `the data file is saved in this browser as ${name}`;
   async function refreshMyFiles() {
     let keys = [];
     try { keys = await Store.keys("files"); } catch (e) {}

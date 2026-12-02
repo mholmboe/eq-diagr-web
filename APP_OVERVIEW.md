@@ -337,7 +337,7 @@ Unsure
 
 Written by `webpoc/make_overview_appendix.py` from the files as they are; run it again after a change to them.
 
-### A. Menu configuration: `webpoc/web/app.js`, lines 375–457
+### A. Menu configuration: `webpoc/web/app.js`, lines 381–463
 
 ```js
   // an item: {label, cmd} runs a command of the active view; {label, act} runs
@@ -604,7 +604,7 @@ dialog.eqdlg .btns { display: flex; flex-direction: row-reverse; gap: var(--spac
     <ul id="sideFiles" class="sidelist"></ul>
     <div class="side-h"><span>Databases</span><button id="sideLoadDb" title="Load database files from this computer">Load…</button></div>
     <ul id="sideDbs" class="sidelist"></ul>
-    <p class="side-note">Files stay in this browser.</p>
+    <p class="side-note" id="sideNote">Files stay in this browser.</p>
   </aside>
   <div class="sidesplit" id="sideSplit" role="separator" aria-orientation="vertical" aria-label="Width of the file list" tabindex="0" title="Drag to change the width of the file list; double-click for the width from the start"></div>
   <div class="work">
