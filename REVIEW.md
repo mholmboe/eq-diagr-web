@@ -774,3 +774,11 @@ The same user tried version 0.3.1 and had "the same problem", in Safari but not 
 
 Tested with three stand-ins for a storage that does not work, in Chromium and WebKit: every new connection closed at once, an opening that never answers, and an opening that is refused. In all three the search result is opened and plotted and the file is listed. The UI step also lets the storage come back and finds the files in IndexedDB. Not known: what the user's Safari does. If the line under the list of files appears there, its tooltip has the answer of the browser; if it does not appear and the app works, the first correction was enough and the user had not reloaded the page.
 
+## The eq-diagr database is the default (2026-12-02)
+
+On request. Without a choice in the browser and without `?db=` in the link, the app starts with the database of the eq-diagr release (169 components, with the organic ligands, the literature references and the temperature data) and no longer with the KTH course database (58 components, 25 °C only). The eq-diagr database is first in the list of the Chemical system tab and in the Database menu. A browser in which a database was chosen keeps that choice, so those who used the app before see no change unless they had never chosen one. A class that should start with the KTH database gets the link with `?db=kth`.
+
+Two things follow. The first start takes longer: the element file of the KTH database is text and is read by the page at once, while `Reactions.elb` is binary and is read by the engine, so the periodic table waits for the engine (3.9 MB) to load. And the lists of species are longer: iron(II) with H+ gives more hydrolysis products and solids than in the KTH database.
+
+The UI test checks the start with the eq-diagr database in its first step and then chooses the KTH database, for which most of the later steps were written.
+

@@ -2,8 +2,8 @@
 // database files a page starts with.
 //  - Files the user loaded, remembered in browser storage ("databases"/"current"),
 //    come first.
-//  - Otherwise a bundled database: the one chosen earlier ("databases"/"builtin"),
-//    else the one in the link (app.html?db=release), else the KTH course database.
+//  - Otherwise a bundled database: the one in the link (app.html?db=kth), else
+//    the one chosen earlier ("databases"/"builtin"), else the eq-diagr database.
 // The bundled files are not copied into browser storage; only the choice is.
 (function (global) {
   // temp: the temperature of the log K values, and how far the temperature data of the
@@ -11,10 +11,10 @@
   // table: its own limit). "partly": a part of the reactions has no such data. "only": none
   // has, but for two reactions (KTH) or six (Medusa-Hydra).
   const SETS = {
-    kth: { label: "KTH course KD1280 (58 components, 25 °C only)", short: "KTH course database KD1280", temp: "25 °C only",
-           files: ["data/kth/KD1280.skv", "data/kth/KD1280.elm"] },
     release: { label: "eq-diagr database (169 components, 25 °C, partly up to 300 °C)", short: "eq-diagr database", temp: "25 °C, partly up to 300 °C",
                files: ["data/release/Reactions.db", "data/release/Reactions.elb", "data/release/References.txt"] },
+    kth: { label: "KTH course KD1280 (58 components, 25 °C only)", short: "KTH course database KD1280", temp: "25 °C only",
+           files: ["data/kth/KD1280.skv", "data/kth/KD1280.elm"] },
     sample: { label: "small sample (9 elements, 25 °C, up to 100 or 300 °C)", short: "small sample database", temp: "25 °C, up to 100 or 300 °C",
               files: ["data/sample/Reactions.db", "data/sample/Reactions.elb"] },
     // the alternative databases of the release (other_databases), in advanced mode
@@ -27,7 +27,7 @@
     soltherm: { label: "Soltherm (25 °C, up to 300–600 °C)", short: "Soltherm database", temp: "25 °C, up to 300–600 °C", adv: true,
                 files: ["data/release/other_databases/Soltherm.txt", "data/release/other_databases/Soltherm.elt", "data/release/other_databases/Soltherm_References.txt"] }
   };
-  const DEFAULT = "kth";
+  const DEFAULT = "release";
 
   function linkChoice() {
     let q = "";

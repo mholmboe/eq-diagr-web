@@ -17,13 +17,13 @@ A link can hand students the app with a given database, a chemical system with i
 Add `?db=` and a name to the address of the app:
 
 ```
-https://mholmboe.github.io/eq-diagr-web/?db=release
+https://mholmboe.github.io/eq-diagr-web/?db=kth
 ```
 
 | Name | Database |
 |---|---|
-| `kth` | KTH course database KD1280, 58 components, log *K* at 25 °C only (the database without a link) |
-| `release` | the eq-diagr database, 169 components, log *K* at 25 °C with data for other temperatures for a part of the reactions (up to 100 or 300 °C), and the literature references |
+| `release` | the eq-diagr database, 169 components, log *K* at 25 °C with data for other temperatures for a part of the reactions (up to 100 or 300 °C), and the literature references (the database without a link) |
+| `kth` | KTH course database KD1280, 58 components, log *K* at 25 °C only |
 | `sample` | the small sample of the eq-diagr source: H, C, N, F, Na, P, S, Cl, Ca |
 | `wateq4f`, `minteq`, `hydra`, `soltherm` | Wateq4F, MintEQ v4, Medusa-Hydra and Soltherm (in the Database menu these are shown in advanced mode) |
 
@@ -97,7 +97,7 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 
 ## What it does
 
-- **Chemical system tab** (DataBase): choose components in a periodic table, search the database (the KTH course database KD1280 by default; the eq-diagr database and others can be chosen or loaded, also databases in the CHESS format, `.tdb`), leave species out, and make a data file (`.dat`). A click on a species shows its reaction with log *K*, the enthalpy data and the references. Three databases come with the app: the KTH course database (log *K* at 25 °C only), the database of the eq-diagr release (with its literature references and data for other temperatures) and a small sample. The name of each database in the list tells the temperature of its log *K* values and how far its temperature data reach. A database of your own is loaded as a `.db` file with its `.elb` file, or as a text database (`.txt` or `.skv`) with its `.elt` or `.elm` file, and a references file (`References.txt`) shows the literature references.
+- **Chemical system tab** (DataBase): choose components in a periodic table, search the database (the eq-diagr database by default; the KTH course database KD1280 and others can be chosen or loaded, also databases in the CHESS format, `.tdb`), leave species out, and make a data file (`.dat`). A click on a species shows its reaction with log *K*, the enthalpy data and the references. Three databases come with the app: the database of the eq-diagr release (the default, with its literature references and data for other temperatures), the KTH course database (log *K* at 25 °C only) and a small sample. The name of each database in the list tells the temperature of its log *K* values and how far its temperature data reach. A database of your own is loaded as a `.db` file with its `.elb` file, or as a text database (`.txt` or `.skv`) with its `.elt` or `.elm` file, and a references file (`References.txt`) shows the literature references.
 - **Manual input**: p*K*a or p*K*b values, stepwise or cumulative stability constants, solubility products and standard potentials from a textbook, written as a data file or as a text database.
 - **Diagram tabs** (Spana, SED, Predom): diagram type, axes and concentrations, with pH, pe or Eh entered directly; logarithmic, fraction, solubility, predominance (Pourbaix) and titration diagrams; exchange of components and switching reactions off.
 - **Curves shown**: under the axes of a diagram of SED, a list of the species (in a solubility diagram: of the components) where the curves not wanted in the diagram are unticked, for example H⁺ and OH⁻ in the diagram of an acid. The calculation and the table of results are those of all species.

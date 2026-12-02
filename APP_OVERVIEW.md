@@ -300,7 +300,7 @@ Validation and UX
 - Diagram tab: `min/max` of the option fields (steps, text height, fraction threshold) are not enforced; out-of-range values go to SED, which reports them in the log.
 - Ionic strength "−1 = calculated" is explained only in a tooltip.
 - The calculation options of the diagram tab are remembered only through "Save as defaults" (advanced mode; `eqdiagr.calcDefaults`), which leaves out the temperature, the title, the diagram name and the tick steps. The search options are remembered without a button.
-- The add-data editor accepts only `.txt` databases, so the default KTH `.skv` database cannot be extended in the browser.
+- The add-data editor accepts only `.txt` databases, so the KTH `.skv` database cannot be extended in the browser.
 - The KTH database KD1280 has no log K for H2SO4; the search leaves such species out with a note (the desktop DataBase stops instead).
 - Water is a component only with the advanced option "include H2O as a component" (asked first; the diagram tab warns when no ionic strength is given).
 - PDF export uses the 14 standard PDF fonts without embedding them (small files, same widths everywhere; a viewer may substitute a similar font). EPS (advanced) still comes from PlotPS with the plotter lettering and does not follow the diagram style.
@@ -379,8 +379,8 @@ Written by `webpoc/make_overview_appendix.py` from the files as they are; run it
     { label: "Database", items: [
       { label: "Load database files…", act: () => $("openDb").click() },
       { group: "Databases that come with the program" },
-      { label: `KTH course database KD1280 (${BuiltinDb.SETS.kth.temp})`, act: () => chem("useDb", "kth"), check: () => dbChoice() === "kth" },
       { label: `eq-diagr database (${BuiltinDb.SETS.release.temp})`, act: () => chem("useDb", "release"), check: () => dbChoice() === "release" },
+      { label: `KTH course database KD1280 (${BuiltinDb.SETS.kth.temp})`, act: () => chem("useDb", "kth"), check: () => dbChoice() === "kth" },
       { label: `Small sample database (${BuiltinDb.SETS.sample.temp})`, act: () => chem("useDb", "sample"), check: () => dbChoice() === "sample" },
       { label: `Wateq4F (${BuiltinDb.SETS.wateq4f.temp})`, act: () => chem("useDb", "wateq4f"), check: () => dbChoice() === "wateq4f", adv: true },
       { label: `MintEQ v4 (${BuiltinDb.SETS.minteq.temp})`, act: () => chem("useDb", "minteq"), check: () => dbChoice() === "minteq", adv: true },

@@ -49,12 +49,18 @@ async function launch(name) {
 // ---------------------------------------------------------------- the steps
 // Each step is [name, async (t) => {...}]; t has the page and helpers.
 const STEPS = [
-  ["app starts with the KTH database and H+ selected", async t => {
+  ["the app starts with the eq-diagr database and H+ selected; the KTH database is chosen for the steps that follow", async t => {
     await t.page.waitForFunction(() => document.querySelectorAll("#menus > div").length === 5);
     const db = await t.frame("database.html");
-    await db.waitForFunction(() => /KTH course database/.test(document.getElementById("dbstatus").textContent), null, { timeout: 15000 });
+    await db.waitForFunction(() => /^The eq-diagr database: Reactions\.db \(169 components/.test(document.getElementById("dbstatus").textContent), null, { timeout: 30000 });
     assert.deepEqual(await db.$$eval("#chosen button", b => b.map(x => x.textContent.replace("×", "").trim())), ["H+"]);
+    assert.equal(await db.$eval("#builtin", e => e.options[0].value + " " + e.value), "release release", "the default is the first of the list, and chosen");
+    assert.equal(await t.page.textContent("#sideDbs"), "eq-diagr database");
     assert.equal(await t.page.textContent("#tabs .tab.active .t"), "Chemical system");
+    // (most steps were written for the KTH course database, the default until version 0.3.2)
+    await t.menu("Database", "KTH course database KD1280");
+    await db.waitForFunction(() => /^The KTH course database/.test(document.getElementById("dbstatus").textContent), null, { timeout: 15000 });
+    assert.deepEqual(await db.$$eval("#chosen button", b => b.map(x => x.textContent.replace("×", "").trim())), ["H+"]);
     await t.shot("01-chemical-system-start");
   }],
   ["File menu opens, with disabled items while no diagram is open", async t => {

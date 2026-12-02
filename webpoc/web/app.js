@@ -13,7 +13,7 @@
   // The version of the web app (that of the release on GitHub), and the
   // repository where the source is and where problems are reported. Without a
   // repository the Help menu cannot report a problem.
-  const VERSION = "0.3.2", REPO = "https://github.com/mholmboe/eq-diagr-web";
+  const VERSION = "0.3.3", REPO = "https://github.com/mholmboe/eq-diagr-web";
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -417,8 +417,8 @@
     { label: "Database", items: [
       { label: "Load database files…", act: () => $("openDb").click() },
       { group: "Databases that come with the program" },
-      { label: `KTH course database KD1280 (${BuiltinDb.SETS.kth.temp})`, act: () => chem("useDb", "kth"), check: () => dbChoice() === "kth" },
       { label: `eq-diagr database (${BuiltinDb.SETS.release.temp})`, act: () => chem("useDb", "release"), check: () => dbChoice() === "release" },
+      { label: `KTH course database KD1280 (${BuiltinDb.SETS.kth.temp})`, act: () => chem("useDb", "kth"), check: () => dbChoice() === "kth" },
       { label: `Small sample database (${BuiltinDb.SETS.sample.temp})`, act: () => chem("useDb", "sample"), check: () => dbChoice() === "sample" },
       { label: `Wateq4F (${BuiltinDb.SETS.wateq4f.temp})`, act: () => chem("useDb", "wateq4f"), check: () => dbChoice() === "wateq4f", adv: true },
       { label: `MintEQ v4 (${BuiltinDb.SETS.minteq.temp})`, act: () => chem("useDb", "minteq"), check: () => dbChoice() === "minteq", adv: true },

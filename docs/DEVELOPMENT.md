@@ -97,7 +97,7 @@ Two limits of this verification should be stated. The comparison is with eq-diag
 
 ## Differences from the desktop programs
 
-The app merges DataBase, Spana and the database tools into one window with tabs, and has a normal mode with the options that most diagrams need and an advanced mode with the rest, following the "advanced" preference of the desktop programs. The default database is that of the KTH course KD1280; the database of the eq-diagr release and five others (a small sample, Wateq4F, MintEQ v4, Medusa-Hydra and Soltherm) are bundled.
+The app merges DataBase, Spana and the database tools into one window with tabs, and has a normal mode with the options that most diagrams need and an advanced mode with the rest, following the "advanced" preference of the desktop programs. The default database is that of the eq-diagr release (until version 0.3.2 it was that of the KTH course KD1280); the KTH database and five others (a small sample, Wateq4F, MintEQ v4, Medusa-Hydra and Soltherm) are bundled.
 
 Functions that the desktop programs do not have were added for teaching: a live mode in which the diagram follows the settings, with sliders for concentrations, log *K* values, the ionic strength and the temperature of the calculation; diagrams held in the drawing with broken lines for comparison; coordinates and species read off the diagram at the pointer, with a zoom of the diagram on the screen; a temperature correction of the constants of a data file, with the enthalpy data of the eq-diagr database; panels whose borders can be dragged; a diagram style with fonts, colours, axes and page options; a link that carries a data file; colour themes; and a search in the help.
 
