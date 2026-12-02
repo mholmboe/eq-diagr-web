@@ -68,12 +68,79 @@ The KTH database has log&nbsp;<i>K</i> values at 25&nbsp;&deg;C only.</li>
 <li><b>Solids</b> <span class="adv">(advanced mode)</span>: include all solids, or exclude those whose names end
 with "(cr)" or "(c)", see <a href="DB_Solid_solub.htm">solids</a>. In normal mode all solids are included.</li>
 <li><b>Redox equilibria</b> <span class="adv">(advanced mode)</span>: when e<sup>&minus;</sup> is a component, the
-redox reactions of nitrogen, sulfur and phosphorus can be left out, for example to keep N<sub>2</sub>(g) or
-NH<sub>4</sub><sup>+</sup> from forming in a nitrate solution. In normal mode they are all included.</li>
+redox reactions of nitrogen, sulfur and phosphorus can be left out, for example to keep sulfate from being reduced
+to sulfide; see <a href="#RedoxNSP">below</a>. In normal mode they are all included.</li>
 <li><b>Include H<sub>2</sub>O as a component</b> <span class="adv">(advanced mode)</span>: for databases that have
 water as a component, see <a href="ChEq_H2O.htm">water</a>. Water is normally not needed as a component, because
 its activity is taken as one.</li>
 </ul>
+
+<h4 id="RedoxNSP">Redox equilibria of nitrogen, sulfur and phosphorus</h4>
+
+<p>When e<sup>&minus;</sup> is a component, the search takes more than the reactions of the components you
+selected. For each of them it also takes the other components of the same element that the database relates to
+it by redox reactions, with all their species. With Fe<sup>2+</sup> you get
+Fe<sup>3+</sup> with its hydroxide complexes and solids, and with SO<sub>4</sub><sup>2&minus;</sup> you get
+HS<sup>&minus;</sup>, H<sub>2</sub>S, sulfite, thiosulfate, the polysulfides and S(cr). For iron and most other
+metals this is what is wanted.</p>
+
+<p>For nitrogen, sulfur and phosphorus it often is not, since their redox reactions can be too slow to take place
+in an experiment, while an equilibrium calculation assumes that they do:</p>
+
+<ul class="plain">
+<li><b>Sulfur.</b> Sulfate is not reduced to sulfide at 25&nbsp;&deg;C without bacteria. The calculation forms
+HS<sup>&minus;</sup> and H<sub>2</sub>S at low Eh all the same, and with a metal in the system its sulfides (for
+iron FeS(cr) and FeS<sub>2</sub>(cr)) then take over the diagram.</li>
+<li><b>Nitrogen.</b> Nitrate is reduced only by bacteria or with a catalyst. In the calculation N<sub>2</sub> is the
+stable form over most of the Eh range of water, with NH<sub>4</sub><sup>+</sup> below it, and nitrate is left only
+at the highest Eh values.</li>
+<li><b>Phosphorus.</b> Phosphate is in practice not reduced in water solutions. The calculation forms the lower
+oxidation states (phosphite, hypophosphite and PH<sub>3</sub>) only at Eh values below those at which water is
+reduced to hydrogen, but their species are all in the data file.</li>
+</ul>
+
+<p>Unticking an element leaves out its other components, so that the component you selected is neither oxidised nor
+reduced, while e<sup>&minus;</sup> still acts on the rest of the system. A typical case is iron in a sulfate
+solution, where the diagram should show Fe(II) and Fe(III) without the sulfides. The table shows what is left out of
+a search in the eq-diagr database:</p>
+
+<table class="opts">
+<tr><th>Unticked</th><th>Component selected</th><th>Left out</th><th>Stays</th></tr>
+<tr><td>nitrogen</td><td>NO<sub>3</sub><sup>&minus;</sup></td>
+<td>NO<sub>2</sub><sup>&minus;</sup> and HNO<sub>2</sub>, NH<sub>3</sub> and NH<sub>4</sub><sup>+</sup>,
+N<sub>2</sub>H<sub>4</sub>, NH<sub>2</sub>OH, NO and N<sub>2</sub>O</td>
+<td>N<sub>2</sub>, NO<sub>2</sub> and N<sub>2</sub>O<sub>4</sub>, dissolved and as gases</td></tr>
+<tr><td>sulfur</td><td>SO<sub>4</sub><sup>2&minus;</sup></td>
+<td>HS<sup>&minus;</sup>, H<sub>2</sub>S and S<sup>2&minus;</sup>, the polysulfides, sulfite, thiosulfate,
+SO<sub>2</sub>(g), S(cr), and the sulfides of the metals in the system</td>
+<td>only sulfate, with its complexes and solids</td></tr>
+<tr><td>phosphorus</td><td>PO<sub>4</sub><sup>3&minus;</sup></td>
+<td>phosphite, hypophosphite and hypophosphate (P<sub>2</sub>O<sub>6</sub><sup>4&minus;</sup>) with their acids,
+PH<sub>3</sub></td>
+<td>P(cr)</td></tr>
+</table>
+
+<p>The option leaves out the other components of the element and nothing more. A species that the database writes
+as formed from your component in one reaction stays in the result. With NO<sub>3</sub><sup>&minus;</sup> the
+eq-diagr database has</p>
+
+<p style="margin-left:2em">2&nbsp;NO<sub>3</sub><sup>&minus;</sup> + 12&nbsp;H<sup>+</sup> +
+10&nbsp;e<sup>&minus;</sup> &#8652; N<sub>2</sub>(g) + 6&nbsp;H<sub>2</sub>O</p>
+
+<p>so that N<sub>2</sub>(g) is still there with nitrogen unticked. For a nitrate that is not reduced at all, also
+untick N<sub>2</sub>(g), the dissolved <code>*N2</code> and the other species of the column "Stays" in the result of
+the search (see <span class="ui">Searching</span> above).</p>
+
+<p>With an element unticked, two of its components can be selected together, for example
+SO<sub>4</sub><sup>2&minus;</sup> and HS<sup>&minus;</sup>. They are then independent of each other, each with its
+own total concentration, and the search does not warn that they may be related by redox reactions.</p>
+
+<p>In the KTH database the options for sulfur and phosphorus work in the same way: sulfate brings HS<sup>&minus;</sup>,
+H<sub>2</sub>S, S<sup>2&minus;</sup> and S(c), and phosphate brings phosphite and hypophosphite. Nitrate and ammonia
+are not joined by any reaction there, so the option for nitrogen changes nothing.</p>
+
+<p>The options have no effect without e<sup>&minus;</sup> among the components. The choice is remembered in this
+browser, and the desktop DataBase has the same three options.</p>
 
 <h4>Making the data file</h4>
 

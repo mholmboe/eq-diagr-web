@@ -790,3 +790,11 @@ The diagram tab now gives SED `-n=300`, the most SED takes, when the Steps field
 
 This is a second place where a diagram of the web version differs from one made by the desktop programs with the same file and no options, here in smoothness only. The examples test compares the engine with the desktop programs at the same number of steps and is not affected.
 
+
+## Help: why the redox options are for N, S and P (2026-12-02)
+
+The question was why the options of the search have boxes for nitrogen, sulfur and phosphorus. The help had one sentence on them. "Searching the database" now has a section "Redox equilibria of nitrogen, sulfur and phosphorus": what the search adds when e- is a component, why this is often not wanted for these three elements (sulfate is not reduced without bacteria, nitrate not without bacteria or a catalyst, phosphate not at all in practice), and a table of what is left out of a search in the eq-diagr database.
+
+The searches for the table showed that the old sentence was wrong on one point. It said that the option keeps N2(g) from forming in a nitrate solution. The option leaves out the other components of the element (NO2-, NH3) with their species, and nothing more: the eq-diagr database writes N2(g), dissolved N2, NO2 and N2O4 as formed from NO3- in one reaction, so they stay in the result with nitrogen unticked, as P(cr) stays with phosphate. The help says so, and that these species are unticked in the result of the search. For sulfate nothing of another oxidation state stays. Two more things are stated from the searches: with an element unticked, two of its components (SO4 2- and HS-) are found together without the warning about redox reactions; and in the KTH database the option for nitrogen changes nothing, since no reaction joins nitrate and ammonia there.
+
+The statements on where the reduced forms are stable were checked against the log K values of the database at pH 7: N2 between pe -3.7 and 12 (1 mM nitrogen, 1 bar N2) where water is stable from -7 to 13.8, sulfide below pe -3.7, phosphite below pe -11.7 and hence only where water is not stable. No diagram was calculated for them.
