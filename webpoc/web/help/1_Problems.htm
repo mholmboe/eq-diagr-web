@@ -40,7 +40,17 @@ in the diagram's Options.</li>
 <li>A calculation takes too long: click <span class="ui">Stop</span> (or <span class="ui">Run &gt; Stop the
 calculation</span>), and try fewer steps.</li>
 <li>Your data files are gone: they are kept in one browser on one computer, see
-<a href="S_Interacting_w_Windows.htm">files in the browser</a>.</li>
+<a href="S_Interacting_w_Windows.htm">files in the browser</a>. Safari also deletes the stored data of a site that
+was not visited during seven days of use, so download the files you want to keep.</li>
+<li id="Storage">A red line at the bottom says <span class="ui">Could not save the file in this browser</span>,
+with &quot;The database connection is closing&quot;: Safari closes its connection to the storage of a page that was
+open for long (a tab in the background, a computer that slept). Versions up to 0.3.0 did not open it again; reload
+the page, and the files already saved are still there. From version 0.3.1 the program opens the connection again
+by itself. If the browser gives the page no storage at all (some private windows, or a full disk), the diagram is
+opened all the same and a line says that the file was not saved: keep it with
+<span class="ui">File &gt; Download data file</span>.</li>
+<li>The program looks as before after a new version: the browser shows its stored copy. Reload the page, and check
+the version under <span class="ui">Help &gt; About Eq-Diagr</span>.</li>
 </ul>
 
 <p>The programs make the same calculations as the desktop programs. If you find an error in the results, check

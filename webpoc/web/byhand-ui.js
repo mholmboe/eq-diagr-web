@@ -213,7 +213,13 @@
       status("ok", `Saved in this browser as ${name} and opened as a diagram.`);
       if (inApp) { EqView.filesChanged(); EqView.app.openDiagram({ file: name, reload: replaced }); }
       else location.href = "spana.html?file=" + encodeURIComponent(name);
-    } catch (e) { status("fail", "Could not save the file in this browser: " + e.message); }
+    } catch (e) {
+      // the diagram all the same, from the text: the file can be saved from its tab, or downloaded
+      if (inApp) {
+        status("fail", `The file could not be saved in this browser (${e.message}). The diagram is opened without it: download the data file to keep it.`);
+        EqView.app.openDiagram({ name, text: dat });
+      } else status("fail", "Could not save the file in this browser: " + e.message);
+    }
   });
   $("toDb").addEventListener("click", async () => {
     if (!result || !result.ok) return;

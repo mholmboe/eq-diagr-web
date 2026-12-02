@@ -63,6 +63,24 @@ In two cases, on purpose; the account of both is in `docs/DEVELOPMENT.md`.
 - **A fixed ionic strength.** The desktop release 0.4.0 (and the KTH package 0.4.0) does not apply a fixed ionic strength with the Davies and HKF models: the diagram is labelled with the ionic strength but calculated at I = 0. The web version applies it, as the desktop versions before 0.4.0 did (`patches/0003`). Without an ionic strength, and with a calculated one (−1), the results are those of the desktop.
 - **A database search at another temperature than 25 °C.** For a reaction that the search rewrites through a redox reaction (a formate complex searched with carbonate and the electron, a U(VI) species searched with U⁴⁺), and that has an enthalpy but no heat capacity, the desktop 0.4.0 gives a log *K* that is wrong by tens of units. The web version gives the value that follows from the enthalpies (`patches/0004`). At 25 °C the results are those of the desktop.
 
+## Troubleshooting
+
+The app runs in the browser alone, so most problems come from the browser: its storage, its cache, or its age. The version of the app is shown under **Help > About Eq-Diagr**; say which one you have when you report a problem.
+
+| What you see | Why, and what to do |
+|---|---|
+| The page stays empty, or nothing happens | The app needs JavaScript and Web Workers. Use a recent Firefox, Chrome, Edge or Safari, and reload the page. |
+| "Could not save the file in this browser: … The database connection is closing." in red at the bottom | Safari closes its connection to the storage of a page that was open for long (a tab in the background, a computer that slept), and versions up to 0.3.0 did not open it again, so that "Create a diagram" stopped there. Reload the page; the files already saved are still there. From version 0.3.1 the app opens the connection again by itself. |
+| "The file could not be saved in this browser" although the page was just loaded | The browser gives the page no storage (some private windows), or the storage is full. From version 0.3.1 the diagram is opened all the same; keep the file with **File > Download data file (.dat)**. |
+| The data files of last week are gone | They are kept in one browser on one computer, not in a private window, and they go when the site data of the browser are cleared. Safari also deletes the stored data of a site that was not visited during seven days of use. Download the files you want to keep, and open them again with **File > Open data or plot file…**. |
+| The app looks as before after a new version was announced | The browser shows its stored copy. Reload the page, with Shift held down if needed, and check the version under **Help > About Eq-Diagr**. |
+| A search or a diagram stops with a message | Open **Search messages** (Chemical system tab) or **Program messages** (diagram tab): they show what the programs wrote, as the message windows of the desktop programs do. |
+| Parts of a diagram are missing | The calculation failed at some points; the status line says how many, and **Program messages** which. In a predominance diagram with gaps in its lines, try more steps (advanced mode). |
+| A calculation takes long | Click **Stop** in the box over the diagram, and use fewer steps. A predominance diagram with 1000 steps is about a million equilibrium calculations. |
+| The diagram differs from that of the desktop programs | See "Where the results differ from the desktop release 0.4.0" above. Otherwise compare the options: the temperature, the ionic strength and the activity model. |
+
+The help of the app has a page on this too: **Help > Help contents**, then "problems?".
+
 ## Reporting problems
 
 Report a problem with the web version at https://github.com/mholmboe/eq-diagr-web/issues (a GitHub account is needed, and the report is public), or with **Help > Report a problem…** in the app, which opens the same form with the version of the app and the browser filled in. A link to the diagram (**File > Copy a link to this diagram**) pasted in the report lets anyone open it as you had it.
@@ -152,7 +170,7 @@ npm install && npm run install-browsers
 npm run test:ui
 ```
 
-49 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
+50 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
 
 ## Documentation
 

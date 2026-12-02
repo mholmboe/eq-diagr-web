@@ -89,7 +89,7 @@ The claim that the browser version calculates as the desktop programs do rests o
 |---|---|---|
 | `node webpoc/tests/test-engine.js` | EC against the reference outputs of upstream, and HaltaFall against PHREEQC and the Fortran EC (test cases of the upstream haltaFall repository); SED and Predom plot files, database searches, plot conversions and data-file changes against files written by the desktop jars; the drawing of labels against the desktop formula routine | 259 of 259 |
 | `node webpoc/tests/test-examples.js` | the plot files of the 17 example files of the release against those of the desktop jars, byte for byte | 17 of 17 |
-| `npm run test:ui` | 49 steps through the app in Chromium, WebKit and Firefox with Playwright, each with an empty profile | 49 of 49 in each |
+| `npm run test:ui` | 50 steps through the app in Chromium, WebKit and Firefox with Playwright, each with an empty profile | 50 of 50 in each |
 
 The engine tests run the worker code in Node (`tests/node-engine.js`), so they need neither a browser nor Java. They include tests of `engine-client.js` alone with a stand-in for the worker (`tests/client/tests.js`): a failed write, a worker that fails, a worker that does not start. The example test uses the desktop jars (`build-cli.sh`) and Java where they are present, and checks that the plots kept in `tests/examples-ref/` are still what the jars make; elsewhere, as in the workflow on GitHub, the kept plots are the reference (`--save` writes them again). Both are fast enough (about 30 s) to run after every change of the engine or of `diagram.js`.
 

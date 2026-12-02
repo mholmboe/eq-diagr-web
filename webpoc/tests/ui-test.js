@@ -1148,6 +1148,49 @@ const STEPS = [
     assert.match(await db.textContent("#status"), /Left out, without log K in the database: H2SO4/);
     assert.ok(!(await db.$eval("#toDiagram", b => b.disabled)));
   }],
+  ["a connection to the browser storage that the browser closed is opened again: the search result is saved and opened", async t => {
+    // Safari closes the connections to IndexedDB when it loses its storage process (a tab long in
+    // the background, a computer that slept); every transaction on them then fails with "The
+    // database connection is closing". Here every connection of the page is closed (see the init script).
+    await t.page.click("#tabs .tab .t");
+    await t.menu("File", "New chemical system");
+    const db = await t.frame("database.html");
+    await db.click('#ptable button:text-is("F")');       // (fluoride, the only component of its element, is chosen at once)
+    await db.click("#search");
+    await db.waitForFunction(() => /species found/.test(document.getElementById("status").textContent));
+    let closed = 0;
+    for (const f of t.page.frames()) closed += await f.evaluate(() => { const c = window.__idb || []; c.forEach(d => d.close()); return c.length; }).catch(() => 0);
+    assert.ok(closed >= 2, "the connections of the window and of the tab were open: " + closed);
+    await db.click("#toDiagram");
+    await t.page.waitForFunction(() => /^H\+_F-/.test(document.querySelector("#tabs .tab.active .t").textContent), null, { timeout: 8000 })
+      .catch(async () => { throw new Error("no diagram tab: " + await db.textContent("#status")); });
+    await t.page.waitForFunction(() => [...document.querySelectorAll("#sideFiles [data-file]")].some(b => b.dataset.file === "H+_F-.dat"))
+      .catch(async () => { throw new Error("not in the list of files: " + await t.page.$$eval("#sideFiles [data-file]", x => x.map(b => b.dataset.file).join(", "))); });
+    const sp = await t.spana();
+    await sp.waitForFunction(() => !document.getElementById("make").disabled);
+    // when the file cannot be saved at all, the diagram is opened all the same, and the tab says that it is not saved
+    await t.page.click("#tabs .tab .t");
+    await db.evaluate(() => { Store.realPut = Store.put; Store.put = () => Promise.reject(new Error("no room")); });
+    await db.click("#toDiagram");
+    // (the name is taken: the tab asks for another one)
+    await db.waitForSelector('dialog[open] button:text-is("Save")');
+    await db.fill("dialog[open] input", "unsaved.dat");
+    await db.click('dialog[open] button:text-is("Save")');
+    await t.page.waitForFunction(() => document.querySelector("#tabs .tab.active .t").textContent === "unsaved")
+      .catch(async () => { throw new Error("no tab of the unsaved file: " + await db.textContent("#status") + " | tab: " + await t.page.textContent("#tabs .tab.active .t") + " | dialog: " + await t.page.$$eval("dialog[open]", x => x.map(d => d.textContent.slice(0, 120)).join())); });
+    assert.match(await db.textContent("#status"), /could not be saved in this browser \(no room\)/);
+    assert.ok(!(await t.page.$$eval("#sideFiles [data-file]", x => x.map(b => b.dataset.file))).includes("unsaved.dat"));
+    const sp2 = await t.spana();
+    await sp2.waitForFunction(() => !document.getElementById("make").disabled);
+    assert.match(await sp2.textContent("#sysSummary"), /2 components/);
+    for (const name of ["unsaved", "H+_F-"]) {
+      await t.page.click(`#tabs .tab:has(.t:text-is("${name}")) .x`);
+      const no = await t.page.waitForSelector('dialog[open] button:text-is("Don\'t save")', { timeout: 1500 }).catch(() => null);
+      if (no) await no.click();
+      await t.page.waitForFunction(n => !document.querySelector("dialog[open]") && ![...document.querySelectorAll("#tabs .tab .t")].some(e => e.textContent === n), name);
+    }
+    await db.evaluate(() => { Store.put = Store.realPut; delete Store.realPut; });
+  }],
   ["constants as stepwise pKa or pKb: the values of phosphoric acid; a step changes alone", async t => {
     await t.page.click("#tabs .tab .t");
     await t.menu("File", "New chemical system");
@@ -1694,6 +1737,11 @@ async function runBrowser(name, url) {
       await page.screenshot({ path: path.resolve(ROOT, SHOTS, `${file}.png`) });
     }
   };
+  // (the connections to IndexedDB that the pages open, for the step that closes them)
+  await ctx.addInitScript(() => {
+    const open = IDBFactory.prototype.open;
+    IDBFactory.prototype.open = function (...a) { const r = open.apply(this, a); r.addEventListener("success", () => { (window.__idb = window.__idb || []).push(r.result); }); return r; };
+  });
   await ctx.addInitScript(() => { if (window === window.top && !sessionStorage.getItem("started")) { localStorage.setItem("eqdiagr.mode", "normal"); sessionStorage.setItem("started", "1"); } });
   await page.goto(url + "/app.html");
   for (const [step, fn] of RUN) {
