@@ -40,10 +40,14 @@
     const frame = document.createElement("iframe");
     const q = new URLSearchParams({ embed: "1" });
     if (opts.file) q.set("file", opts.file);
-    frame.src = `${PAGES[kind]}?${q}`;
+    tab.url = `${PAGES[kind]}?${q}`;
+    frame.src = tab.url;
     frame.title = tab.title;
     tab.frame = frame;
-    tab.ready = new Promise(res => frame.addEventListener("load", () => res(tab), { once: true }));
+    // ready: the page of the tab is there (see "a tab that did not load")
+    tab.ready = new Promise(res => { tab.loaded = res; });
+    frame.addEventListener("load", () => loadEnded(tab));
+    watch(tab);
     $("views").appendChild(frame);
     tabs.push(tab);
     drawTabs();
@@ -51,6 +55,79 @@
     return tab;
   }
   const view = tab => { try { return tab && tab.frame.contentWindow && tab.frame.contentWindow.EqView; } catch (e) { return null; } };
+
+  // ---- a tab that did not load
+  // The pages of the tabs come from the server one by one, so a tab can fail while
+  // the window works. The host then answers with an error page of its own (GitHub
+  // Pages: "We're having a really bad day"), which the frame would show as it is,
+  // or the connection is lost. A page that has come has connected itself to this
+  // window (EqView, app-view.js) when its frame reports "load", and app-view.js
+  // reports a script or a style sheet of the page that did not come
+  // (EqApp.viewBroken). Without that the tab shows a message with "Try again" in
+  // place of the frame, and tab.ready waits for the page. A frame may report
+  // nothing at all (WebKit, when the server is not reached): after PROBE_MS the
+  // server is asked for the page, and the message is shown if it is not reached.
+  // A frame that reports nothing within LOAD_MS gets the message too, and loses
+  // it if the page comes after all.
+  const LOAD_MS = 20000, PROBE_MS = 4000, FAIL_TEXT = "This tab did not load.";
+  function watch(tab) {
+    clearTimeout(tab.timer);
+    const waiting = () => tabs.includes(tab) && !tab.ok && (!tab.failed || tab.failed.trying);
+    const turn = tab.turn = (tab.turn || 0) + 1;       // (the answers of an earlier try are not for this one)
+    tab.timer = setTimeout(async () => {
+      let reached = true;
+      try { await fetch(tab.url, { cache: "no-store" }); } catch (e) { reached = false; }
+      if (tab.turn !== turn || !waiting()) return;
+      if (!reached) { loadFailed(tab, false, "The server could not be reached."); return; }
+      tab.timer = setTimeout(() => { if (tab.turn === turn && waiting()) loadFailed(tab, true); }, LOAD_MS - PROBE_MS);
+    }, PROBE_MS);
+  }
+  function loadEnded(tab) {
+    if (tab.ok || !tabs.includes(tab)) return;     // (a page may load another one later, as the help does)
+    clearTimeout(tab.timer);
+    if (!view(tab) || tab.broken) { loadFailed(tab, false); return; }
+    tab.ok = true;
+    const was = tab.failed;
+    tab.failed = null;
+    // (a page with a status line has written its own by now)
+    if (tab.status === FAIL_TEXT) { tab.status = ""; tab.statusCls = ""; }
+    if (was && tab === active) activate(tab);
+    tab.loaded(tab);
+  }
+  async function loadFailed(tab, slow, known) {
+    const f = tab.failed = { why: "" };
+    tab.status = FAIL_TEXT; tab.statusCls = "fail";
+    if (tab === active) activate(tab);
+    // what the server answers for the page now (the frame does not tell)
+    let why;
+    if (known) why = known;
+    else if (slow) why = `The page has not come after ${LOAD_MS / 1000} seconds.`;
+    else if (typeof tab.broken === "string") why = `A file of the page did not come: ${tab.broken.split(/[?#]/)[0].split("/").pop()}.`;
+    else {
+      try { const r = await fetch(tab.url, { cache: "no-store" }); why = r.ok ? "" : `The server answered with the error ${r.status}.`; }
+      catch (e) { why = "The server could not be reached."; }
+    }
+    if (tab.failed !== f) return;
+    f.why = why;
+    drawLoadFail();
+  }
+  function drawLoadFail() {
+    const f = active && active.failed;
+    $("loadFail").hidden = !f;
+    if (!f) return;
+    $("loadFailWhy").textContent = f.why;
+    $("loadFailRetry").disabled = !!f.trying;
+    $("loadFailRetry").textContent = f.trying ? "Trying again…" : "Try again";
+  }
+  $("loadFailRetry").addEventListener("click", () => {
+    const tab = active;
+    if (!tab || !tab.failed || tab.failed.trying) return;
+    tab.failed.trying = true; tab.broken = false;
+    tab.tries = (tab.tries || 0) + 1;
+    drawLoadFail();
+    tab.frame.src = `${tab.url}&retry=${tab.tries}`;
+    watch(tab);
+  });
   const find = kind => tabs.find(t => t.kind === kind);
   async function ensure(kind) {
     const t = find(kind) || openTab(kind);
@@ -62,7 +139,8 @@
   function activate(tab) {
     if (!tab) return;
     active = tab;
-    for (const t of tabs) t.frame.hidden = t !== tab;
+    for (const t of tabs) t.frame.hidden = t !== tab || !!t.failed;
+    drawLoadFail();
     drawTabs();
     showStatus();
     drawSidebar();
@@ -83,6 +161,7 @@
     }
     const i = tabs.indexOf(tab);
     tabs.splice(i, 1);
+    clearTimeout(tab.timer);
     tab.frame.remove();
     if (active === tab) activate(tabs[Math.min(i, tabs.length - 1)] || find("chem"));
     else drawTabs();
@@ -603,6 +682,11 @@
       drawTabs();
     },
     filesChanged() { drawSidebar(); },
+    // a script or a style sheet of a page did not come, before the page was there
+    viewBroken(win, url) {
+      const t = tabOf(win);
+      if (t && !t.ok && !t.broken) t.broken = url || true;
+    },
     viewDirty(win, d) {
       const t = tabOf(win);
       if (!t || t.dirty === d) return;

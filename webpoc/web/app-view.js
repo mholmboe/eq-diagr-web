@@ -78,6 +78,15 @@
   EqView.setAdvanced(storedAdvanced());
 
   if (!embedded) return;
+  // A script or a style sheet of the page that the server did not send (it answers
+  // with an error): the page is then there but does not work, and the app shows
+  // its message in the tab, with "Try again" (app.js: a tab that did not load).
+  window.addEventListener("error", e => {
+    const t = e.target;
+    if (!t || t === window || !app.viewBroken) return;
+    if (t.tagName === "SCRIPT" && t.src) app.viewBroken(window, t.src);
+    else if (t.tagName === "LINK" && /\bstylesheet\b/i.test(t.rel || "") && t.href) app.viewBroken(window, t.href);
+  }, true);
   document.addEventListener("DOMContentLoaded", () => {
     // the status line of the view is shown in the app's status bar
     const s = document.getElementById("status");

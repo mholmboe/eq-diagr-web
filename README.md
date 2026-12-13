@@ -70,6 +70,7 @@ The app runs in the browser alone, so most problems come from the browser: its s
 | What you see | Why, and what to do |
 |---|---|
 | The page stays empty, or nothing happens | The app needs JavaScript and Web Workers. Use a recent Firefox, Chrome, Edge or Safari, and reload the page. |
+| "This tab did not load", with a button **Try again**, in place of a tab | The server did not send the page of that tab, or a file of it, or the connection was lost; the line under the button says which. The host of the site (GitHub Pages) has short failures now and then. Click **Try again**, at once or a little later. The window, the other tabs and your files are not affected. Before version 0.3.6 the tab showed the error page of the host instead ("We're having a really bad day"), and the page had to be reloaded. |
 | A line in ochre under the list of files: "The storage of this browser cannot be used now, so the files are kept only until this page is closed or reloaded" | The browser does not let the page use its storage (IndexedDB), and the app keeps the files in the memory of the page meanwhile. Everything works, but the files are gone when the page is closed, so download the ones you want to keep (**File > Download data file (.dat)**). Point at the line to see what the browser answered. Known causes: Safari loses its connection to the storage when a page was open for long (a tab in the background, a computer that slept) and can stay in that state for new connections too; some private windows have no storage; the disk is full. In Safari, quit the browser (Cmd-Q) and start it again. If the line is still there, remove the stored data of the site (Safari > Settings > Privacy > Manage Website Data, search for `github.io`), which also removes the files saved there. When the storage answers again, the app writes the files it kept to it and the line goes away. |
 | "Could not save the file in this browser: … The database connection is closing." in red at the bottom, and no diagram | The same cause, in versions up to 0.3.0, which stopped there; 0.3.1 opened the diagram but could not list or reopen files. Reload the page to get version 0.3.2 or later (**Help > About Eq-Diagr**). |
 | The data files of last week are gone | They are kept in one browser on one computer, not in a private window, and they go when the site data of the browser are cleared. Safari also deletes the stored data of a site that was not visited during seven days of use. Download the files you want to keep, and open them again with **File > Open data or plot file…**. |
@@ -171,7 +172,7 @@ npm install && npm run install-browsers
 npm run test:ui
 ```
 
-50 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
+51 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
 
 ## Documentation
 

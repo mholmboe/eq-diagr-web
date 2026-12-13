@@ -27,7 +27,15 @@
   <div class="sidesplit" id="sideSplit" role="separator" aria-orientation="vertical" aria-label="Width of the file list" tabindex="0" title="Drag to change the width of the file list; double-click for the width from the start"></div>
   <div class="work">
     <div class="tabs" id="tabs" role="tablist" aria-label="Open views"></div>
-    <div class="views" id="views"></div>
+    <div class="views" id="views">
+      <div class="loadfail" id="loadFail" role="alert" hidden>
+        <h2>This tab did not load</h2>
+        <p>The server did not send this part of the program, or the connection was lost. This usually passes in a short while.</p>
+        <p>Your data files and databases are not affected.</p>
+        <p><button class="primary" id="loadFailRetry">Try again</button></p>
+        <p class="why" id="loadFailWhy"></p>
+      </div>
+    </div>
   </div>
 </div>
 <footer class="statusbar">

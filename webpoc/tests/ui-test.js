@@ -1649,6 +1649,58 @@ const STEPS = [
     await t.page.click('dialog[open] button:text-is("Don\'t save")');
     await t.page.waitForFunction(() => !document.querySelector("dialog[open]") && ![...document.querySelectorAll("#tabs .tab .t")].some(e => /Ba oxalate/.test(e.textContent)));
   }],
+  ["a tab whose page the server did not send shows a message; Try again loads it, with the file that was opened", async t => {
+    // (as GitHub Pages answers when it fails: an error page of its own, with a status 5xx)
+    const HOST = "<!doctype html><title>Unicorn!</title><h1>We're having a really bad day.</h1>";
+    const failed = () => t.page.waitForFunction(() => !document.getElementById("loadFail").hidden &&
+      document.getElementById("loadFailWhy").textContent && document.getElementById("loadFailRetry").textContent === "Try again" && !document.getElementById("loadFailRetry").disabled);
+    const shown = () => t.page.$$eval("#views iframe", f => f.filter(x => !x.hidden).length);
+    const dat = [" 2, 2, 0, 0,   /t= 25", "H+", "PO4 3-", "HPO4 2- , 12.35  1 1", "OH- , -14  -1 0", ""].join("\n");
+    // the page of the tab is not sent: a file from this computer is opened into a tab that fails
+    await t.page.route(/\/spana\.html/, r => r.fulfill({ status: 503, contentType: "text/html", body: HOST }));
+    await t.page.setInputFiles("#openDat", { name: "not sent.dat", mimeType: "text/plain", buffer: Buffer.from(dat) });
+    await failed();
+    assert.equal(await t.page.textContent("#loadFail h2"), "This tab did not load");
+    assert.equal(await t.page.textContent("#loadFailWhy"), "The server answered with the error 503.");
+    assert.equal(await t.page.textContent("#tabs .tab.active .t"), "not sent");
+    assert.equal(await shown(), 0, "the error page of the host is not shown");
+    assert.equal(await t.page.$eval("#sbStatus", s => s.textContent + "|" + s.className), "This tab did not load.|sb-status fail");
+    // the other tabs are as they were, and the message comes back with its tab
+    await t.page.click('#tabs .tab:has(.t:text-is("Chemical system")) .t');
+    assert.equal(await t.page.$eval("#loadFail", e => e.hidden), true);
+    assert.equal(await shown(), 1);
+    await t.page.click('#tabs .tab:has(.t:text-is("not sent")) .t');
+    assert.equal(await t.page.$eval("#loadFail", e => e.hidden), false);
+    // Try again while the server still fails: the message stays
+    await t.page.click("#loadFailRetry");
+    await failed();
+    assert.equal(await shown(), 0);
+    // the page comes, but one of its scripts does not: the page is there and does not work
+    const before = t.errors.length;
+    await t.page.unroute(/\/spana\.html/);
+    await t.page.route(/\/diagram\.js/, r => r.fulfill({ status: 503, contentType: "text/html", body: HOST }));
+    await t.page.click("#loadFailRetry");
+    await t.page.waitForFunction(() => /diagram\.js/.test(document.getElementById("loadFailWhy").textContent));
+    await failed();
+    assert.equal(await t.page.textContent("#loadFailWhy"), "A file of the page did not come: diagram.js.");
+    assert.equal(await shown(), 0);
+    // (the page without its script reports errors of its own, which are expected here)
+    t.errors.splice(before);
+    // everything comes: the tab is shown, with the file that was opened, and makes its diagram
+    await t.page.unroute(/\/diagram\.js/);
+    await t.page.click("#loadFailRetry");
+    await t.page.waitForFunction(() => document.getElementById("loadFail").hidden);
+    assert.equal(await shown(), 1);
+    const sp = await t.spana();
+    assert.ok(/not sent/.test(await sp.textContent("#fileName")), await sp.textContent("#fileName"));
+    await sp.waitForFunction(() => !document.getElementById("make").disabled);
+    await sp.click("#make");
+    await sp.waitForFunction(() => /^SED: \d+ equilibrium calculations/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
+    assert.ok(/^SED: /.test(await t.page.textContent("#sbStatus")), "the status of the tab is that of its page again");
+    // (the file is as it was opened, so the tab closes without a question)
+    await t.page.click('#tabs .tab:has(.t:text-is("not sent")) .x');
+    await t.page.waitForFunction(() => !document.querySelector("dialog[open]") && ![...document.querySelectorAll("#tabs .tab .t")].some(e => /not sent/.test(e.textContent)));
+  }],
   ["the colour themes (View menu) reach the views and are remembered", async t => {
     const pick = async label => { await t.menu("View"); await t.page.click(`.menu:not([hidden]) button span:text-is("${label}")`); await wait(200); };
     const db = await t.frame("database.html");
@@ -1761,6 +1813,7 @@ async function runBrowser(name, url) {
   page.on("pageerror", e => result.errors.push(String(e)));
   const t = {
     page,
+    errors: result.errors,       // the page errors so far (a step that makes a page fail takes its own out)
     // the frame of a view; waits until the tab's page has loaded
     async frame(sub) {
       for (let i = 0; i < 100; i++) {
