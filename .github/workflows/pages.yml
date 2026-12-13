@@ -34,6 +34,8 @@ jobs:
       # the 17 example files, read, written back and plotted, against the plots
       # of the desktop programs kept in webpoc/tests/examples-ref
       - run: node webpoc/tests/test-examples.js
+      # the proton condition against single equilibrium calculations (EC)
+      - run: node webpoc/tests/test-protcond.js
 
   # The steps of the UI test in Chromium (WebKit and Firefox are run by hand:
   # npm run test:ui). The job does not hold back the publishing, and a failure

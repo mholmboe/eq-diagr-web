@@ -169,6 +169,26 @@
   /* the diagrams kept for comparison: a line sample, what differs, rename and remove */
   #kept { margin: var(--space-3) var(--space-2) 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; }
   #kept[hidden] { display: none; }
+  /* the proton condition under the diagram, and its panel in the settings */
+  .protres { margin: var(--space-3) var(--space-2) 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font-size: var(--text-sm); }
+  .protres[hidden] { display: none; }
+  .protres p { margin: 2px 0; }
+  .protres .eq { font-size: var(--text-base); color: var(--fg); overflow-wrap: anywhere; }
+  .protres .ph { font-weight: 600; color: var(--fg); }
+  .protres .dim { color: var(--muted); }
+  .protres details { margin-top: var(--space-2); }
+  .protres table { border-collapse: collapse; margin-top: var(--space-2); }
+  .protres td, .protres th { padding: 1px var(--space-4) 1px 0; text-align: left; font-weight: 400; }
+  .protres th { color: var(--muted); }
+  .protres td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .protres tr.out td { color: var(--muted); }
+  #protTable select, #protAdds select { width: 100%; min-width: 7em; }
+  #protAdds input { width: 100%; min-width: 5em; }
+  #protAdds td:last-child { width: 1%; }
+  .protcut { margin-top: var(--space-3); align-items: center; }
+  .protcut label { margin: 0; }
+  .protcut input { width: 5em; }
+  @media print { .protres details { display: none; } }
   #kept .k { display: inline-flex; align-items: center; gap: var(--space-2); border: 1px solid var(--line); border-radius: 12px; padding: 1px var(--space-2) 1px var(--space-4); background: var(--panel); max-width: 100%; }
   #kept .k svg { flex: none; }
   #kept .k button { border: 0; background: none; padding: 0 var(--space-2); font-size: var(--text-sm); font-weight: 400; color: var(--fg); min-width: 0; }
@@ -308,6 +328,22 @@
         <p class="warn" id="concWarn"></p>
       </details>
 
+      <!-- the proton condition of the solution, in a logarithmic diagram with pH on the X-axis (spana.js, protcond.js) -->
+      <details class="panel" id="protPanel" hidden>
+        <summary>Proton condition (beta)</summary>
+        <p class="note" id="protNote"></p>
+        <div id="protBody">
+          <label class="check"><input id="protOn" type="checkbox"> <span>Show the proton condition in the diagram</span></label>
+          <p class="note" id="protSetupBox" hidden>The proton condition is read in a diagram of logarithmic concentrations with pH on the X-axis. <button type="button" id="protSetup">Set up that diagram</button></p>
+          <div class="scroll"><table class="grid" id="protTable"></table></div>
+          <label>Known additions <span class="note">(mol/kg; each is a helpline in the diagram)</span></label>
+          <table class="grid" id="protAdds"></table>
+          <div class="row tight" style="margin-top:4px"><button type="button" id="protAdd">Add a known addition</button></div>
+          <div class="row tight protcut"><label for="protCut">Reduced condition: leave out the terms below</label>
+            <input id="protCut" type="number" min="0" max="100" step="any" value="1"> <span>% of the largest</span></div>
+        </div>
+      </details>
+
       <details class="panel" id="sysPanel">
         <summary>Chemical system</summary>
         <p class="note" id="sysSummary"></p>
@@ -339,7 +375,7 @@
         </div>
         <!-- (always there in advanced mode, so that nothing moves: what the temperature does and does not change) -->
         <p class="note adv-only" id="tempNote">The temperature changes the activity coefficients (when an ionic strength is given) and the Eh scale. It does not change the log <i>K</i> values, which are those of the data file<span id="tempFile"></span>, unless the correction below is ticked.</p>
-        <label class="check adv-only" id="tcorrBox" title="The log K of each reaction is changed from the temperature of the data file to the temperature given here, with the enthalpy and heat capacity of the reaction in the eq-diagr database (the van't Hoff equation with a constant heat capacity). Reactions the database has no temperature data for keep their value and are named above the settings. The data file itself is not changed."><input id="tcorr" type="checkbox"> <span>Temperature correction: log <i>K</i> at this temperature</span></label>
+        <label class="check adv-only" id="tcorrBox" title="The log K of each reaction is changed from the temperature of the data file to the temperature given here, with the enthalpy and heat capacity of the reaction in the eq-diagr database (the van't Hoff equation with a constant heat capacity). Reactions the database has no temperature data for keep their value and are named above the settings. The data file itself is not changed."><input id="tcorr" type="checkbox"> <span>Temperature correction: log <i>K</i> at this temperature (beta)</span></label>
         <div class="two adv-only">
           <div><label for="model">Activity coefficients</label>
             <select id="model"><option value="">default (HKF)</option><option value="0">Davies</option><option value="1">SIT</option><option value="2">simplified HKF</option></select></div>
@@ -393,6 +429,8 @@
       <div class="paper" id="plot"><div class="empty">Open a data file, or make one with the database search.</div></div>
       <p id="readout" class="note" hidden aria-live="off"></p>
       <div id="kept" class="note" hidden></div>
+      <!-- the proton condition of the diagram shown (spana.js drawProtResult) -->
+      <div id="protRes" class="protres" hidden></div>
       <div class="row" id="exportBar">
         <!-- (closed with a class, not "hidden": the items are also the commands of the File menu, app-view.js) -->
         <div class="expwrap" id="expWrap">
@@ -520,6 +558,7 @@
 <script src="dialogs.js"></script>
 <script src="textfile.js"></script>
 <script src="tempcorr.js"></script>
+<script src="protcond.js"></script>
 <script src="spana.js"></script>
 </body>
 </html>

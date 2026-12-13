@@ -40,15 +40,21 @@ public final class Fmt {
       char lc = Character.toLowerCase(conv);
       if (lc != 'e' && lc != 'f' && lc != 'g') {sb.append(m.group()); continue;}
       String flags = m.group(2);
-      if (!flags.replace("-", "").isEmpty()) {
+      // "-" (left-justified) is left to the %s that takes the place of the conversion;
+      // " " and "+" (a space or a plus before a value that is not negative, as SED's
+      // table writes the activity of water) are written here
+      if (!flags.replace("-", "").replace(" ", "").replace("+", "").isEmpty()) {
         throw new IllegalArgumentException("Fmt: flags '" + flags + "' with %" + conv + " not supported");
       }
       int prec = m.group(4) == null ? 6 : Integer.parseInt(m.group(4).substring(1));
       double x = ((Number) a[i]).doubleValue();
       String s = lc == 'e' ? e(x, prec) : lc == 'f' ? f(x, prec) : g(x, prec);
       if (Character.isUpperCase(conv)) {s = s.toUpperCase(Locale.ROOT);}
+      if (!s.startsWith("-") && !Double.isNaN(x)) {
+        if (flags.contains("+")) {s = "+" + s;} else if (flags.contains(" ")) {s = " " + s;}
+      }
       a[i] = s;
-      sb.append('%').append(flags).append(m.group(3) == null ? "" : m.group(3)).append('s');
+      sb.append('%').append(flags.contains("-") ? "-" : "").append(m.group(3) == null ? "" : m.group(3)).append('s');
     }
     sb.append(fmt.substring(last));
     return String.format(l, sb.toString(), a);

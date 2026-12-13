@@ -47,7 +47,7 @@ The browser-specific changes exist because TeaVM's Java library is not the JVM's
 | Difference between TeaVM and the JVM | Consequence | Remedy at build time |
 |---|---|---|
 | `float` values are JavaScript doubles, and `(float)` casts are dropped | plot coordinates, which are computed in `float` and rounded to integers, differed in the last unit; in Predom a label could move by a whole step | `webec.FloatMath.round`, and `patch_plot_floats.py`, which rounds after each `float` operation in `Plot` and `Plot_Predom` |
-| `Formatter` has no `%e`, `%g` and `%n` | numbers in tables and messages were not written | `String.format` and `printf` are routed through `webec.Fmt` |
+| `Formatter` has no `%e`, `%g` and `%n` | numbers in tables and messages were not written | `String.format` and `printf` are routed through `webec.Fmt` (with the flags `-`, space and `+`; until 2026-12-13 the space flag stopped the table of SED at the column of the water activity) |
 | no `java.awt` | `GraphLib` uses `Point`, `Line2D` and `Rectangle2D` as plain geometry | stand-in classes in `webec.awt` |
 | no Swing | message boxes, `SwingWorker` | text output and stand-ins (`webec.swing`, `patch_console.py`, `patch_dblib.py`) |
 | the charset is known as "UTF-8" only | "UTF8" was not found | replaced in the copied sources |
@@ -89,7 +89,8 @@ The claim that the browser version calculates as the desktop programs do rests o
 |---|---|---|
 | `node webpoc/tests/test-engine.js` | EC against the reference outputs of upstream, and HaltaFall against PHREEQC and the Fortran EC (test cases of the upstream haltaFall repository); SED and Predom plot files, database searches, plot conversions and data-file changes against files written by the desktop jars; the drawing of labels against the desktop formula routine | 259 of 259 |
 | `node webpoc/tests/test-examples.js` | the plot files of the 17 example files of the release against those of the desktop jars, byte for byte | 17 of 17 |
-| `npm run test:ui` | 51 steps through the app in Chromium, WebKit and Firefox with Playwright, each with an empty profile | 51 of 51 in each |
+| `node webpoc/tests/test-protcond.js` | the proton condition (a feature of the browser version): its pH against EC solving the same solution in one calculation, within 0.003, and the written and reduced conditions against those worked out by hand | 42 of 42 (2026-12-13) |
+| `npm run test:ui` | 52 steps through the app in Chromium, WebKit and Firefox with Playwright, each with an empty profile | 52 of 52 in each |
 
 The engine tests run the worker code in Node (`tests/node-engine.js`), so they need neither a browser nor Java. They include tests of `engine-client.js` alone with a stand-in for the worker (`tests/client/tests.js`): a failed write, a worker that fails, a worker that does not start. The example test uses the desktop jars (`build-cli.sh`) and Java where they are present, and checks that the plots kept in `tests/examples-ref/` are still what the jars make; elsewhere, as in the workflow on GitHub, the kept plots are the reference (`--save` writes them again). Both are fast enough (about 30 s) to run after every change of the engine or of `diagram.js`.
 

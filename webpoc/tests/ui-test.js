@@ -1701,6 +1701,93 @@ const STEPS = [
     await t.page.click('#tabs .tab:has(.t:text-is("not sent")) .x');
     await t.page.waitForFunction(() => !document.querySelector("dialog[open]") && ![...document.querySelectorAll("#tabs .tab .t")].some(e => /not sent/.test(e.textContent)));
   }],
+  ["the proton condition: its diagram, the species added, the zero level, a known addition and the reduced condition", async t => {
+    // 0.01 M NH4HCO3, in a file with a fraction diagram
+    const dat = [" 3, 4, 0, 0,   /t= 25", "H+", "CO3 2-", "NH3", "HCO3- , 10.329  1 1 0", "H2CO3 , 16.681  2 1 0", "NH4+ , 9.25  1 0 1", "OH- , -14  -1 0 0",
+                 "CO3 2-, H+,", "LAV, -1 -12, T, 0.01, T, 0.01", ""].join("\n");
+    await t.page.setInputFiles("#openDat", { name: "proton.dat", mimeType: "text/plain", buffer: Buffer.from(dat) });
+    await t.page.waitForFunction(() => document.querySelector("#tabs .tab.active .t").textContent.includes("proton"));
+    const sp = await t.spana();
+    await sp.waitForFunction(() => !document.getElementById("make").disabled);
+    // (the charges are written with a typographic minus)
+    const plain = s => s.replace(/[–−]/g, "-").replace(/\s+/g, " ").trim();
+    const text = async sel => plain(await sp.$eval(sel, e => e.textContent));
+    const legend = async () => (await sp.$$eval("#plot svg .legend text", x => x.map(e => e.textContent))).map(plain);
+    const change = async (sel, v) => { await sp.fill(sel, v); await sp.dispatchEvent(sel, "change"); };
+    assert.equal(await sp.$eval("#ptype", e => e.value), "1", "the file has a fraction diagram");
+    assert.equal(await sp.$eval("#protPanel", e => e.hidden), false, "a system with H+ has the panel");
+    assert.equal(await sp.$eval("#protRes", e => e.hidden), true, "nothing under the diagram before it is asked for");
+    await sp.click("#protPanel > summary");
+    assert.equal(await sp.$eval("#protSetupBox", e => e.hidden), false, "the diagram of the file is not the one of the condition");
+    // the button sets up the logarithmic diagram with pH on the X-axis, and plots it
+    await sp.click("#protSetup");
+    await sp.waitForFunction(() => /^SED: \d+ equilibrium calculations/.test(document.getElementById("status").textContent) && !!document.getElementById("protPH"), null, { timeout: 30000 });
+    assert.equal(await sp.$eval("#ptype", e => e.value), "3");
+    assert.ok(await sp.$eval("#protOn", e => e.checked) && await sp.$eval("#protSetupBox", e => e.hidden));
+    // counted from the components (CO3 2- and NH3 as what was added): a solution of two bases
+    assert.equal(await text("#protEq"), "[H+] + [HCO3-] + 2 [H2CO3] + [NH4+] = [OH-]");
+    assert.equal(await text("#protPH"), "pH 11.15");
+    // what was dissolved: NH4HCO3. The zero level follows the species added.
+    await sp.selectOption('[data-padded="CO3 2-"]', "HCO3-");
+    await sp.selectOption('[data-padded="NH3"]', "NH4+");
+    assert.equal(await sp.$eval('[data-pzero="CO3 2-"]', e => e.value), "HCO3-");
+    assert.equal(await text("#protEq"), "[H+] + [H2CO3] = [OH-] + [CO32-] + [NH3]");
+    assert.equal(await text("#protPH"), "pH 7.78", "as EC gives for this solution (7.781)");
+    assert.equal(await text("#protRed"), "Reduced, without the 2 terms below 1 % of the largest one: [H2CO3] = [CO32-] + [NH3], which gives pH 7.78.");
+    // in the drawing: the two sides and the pH, named under the diagram
+    assert.deepEqual(await legend(), ["left side: [H+] + [H2CO3]", "right side: [OH-] + [CO32-] + [NH3]", "pH 7.78: the two sides are equal"]);
+    assert.equal(await sp.$$eval('#plot svg path[clip-path][stroke-dasharray]', x => x.length), 3);
+    assert.ok(await sp.$eval("#staleBadge", b => b.hidden), "the diagram is not calculated again");
+    // another zero level: a constant, drawn as a helpline; the pH is the same
+    await sp.focus('[data-pzero="CO3 2-"]');
+    await sp.selectOption('[data-pzero="CO3 2-"]', "H2CO3");
+    assert.equal(await sp.evaluate(() => document.activeElement.dataset.pzero), "CO3 2-", "the list keeps the focus when the tables are written again");
+    assert.equal(await text("#protEq"), "[H+] + C(HCO3-) = [OH-] + 2 [CO32-] + [NH3] + [HCO3-]");
+    assert.equal(await text("#protPH"), "pH 7.78");
+    assert.equal(await text("#protRed"), "Reduced, without the 3 terms below 1 % of the largest one: C(HCO3-) = [NH3] + [HCO3-], which gives pH 7.82 (+0.04).");
+    assert.ok((await legend()).includes("helpline: C(HCO3-) = 0.01"), (await legend()).join(" | "));
+    // a known addition: 0.01 M of a strong acid, with a name of its own
+    await sp.click("#protAdd");
+    assert.equal(await sp.evaluate(() => document.activeElement.dataset.pc), "0", "the concentration of the new addition has the focus");
+    await change('[data-pc="0"]', "0.01");
+    assert.equal(await text("#protEq"), "[H+] + C(HCO3-) = [OH-] + 2 [CO32-] + [NH3] + [HCO3-] + C(acid)");
+    assert.equal(await text("#protPH"), "pH 4.18", "0.01 M H2CO3 with 0.01 M NH4+ (4.176)");
+    assert.match(await text("#protRed"), /C\(HCO3-\) = C\(acid\), which has no species left and so gives no pH/);
+    await change('[data-pname="0"]', "HCl");
+    assert.match(await text("#protEq"), / \+ HCl$/);
+    assert.ok((await legend()).includes("helpline: HCl = 0.01"));
+    await sp.selectOption('[data-pkind="0"]', "base");
+    assert.equal(await text("#protEq"), "[H+] + HCl + C(HCO3-) = [OH-] + 2 [CO32-] + [NH3] + [HCO3-]", "a base is on the left side");
+    await sp.click('[data-prm="0"]');
+    assert.equal(await text("#protPH"), "pH 7.78");
+    assert.equal(await sp.$$eval("#protAdds tr", r => r.length), 0);
+    // the limit of the reduced condition, and the terms
+    await sp.selectOption('[data-pzero="CO3 2-"]', "HCO3-");
+    await change("#protCut", "50");
+    assert.equal(await text("#protRed"), "Reduced, without the 3 terms below 50 % of the largest one: [H2CO3] = [NH3], which gives pH 7.80 (+0.02).");
+    await sp.click("#protTerms > summary");
+    assert.equal(await sp.$$eval("#protTerms tr", r => r.length), 6);
+    assert.equal(await sp.$$eval("#protTerms tr.out", r => r.length), 3);
+    await t.shot("26-proton-condition");
+    // the lines are in the SVG and PDF files
+    const [d1] = await Promise.all([t.page.waitForEvent("download"), exportItem(sp, "#dlSvg")]);
+    assert.ok(/left side: /.test(fs.readFileSync(await d1.path(), "utf8")), "the legend of the condition in the SVG file");
+    const [d2] = await Promise.all([t.page.waitForEvent("download"), exportItem(sp, "#dlPdf")]);
+    const pdf = fs.readFileSync(await d2.path(), "latin1");
+    assert.ok(/\(left side: \[\) Tj/.test(pdf) && /re W n/.test(pdf), "and in the PDF file");
+    // switched off: the diagram is as the program draws it
+    await sp.uncheck("#protOn");
+    assert.equal(await sp.$eval("#protRes", e => e.hidden), true);
+    assert.equal(await sp.$$eval("#plot svg .legend", x => x.length), 0);
+    // another diagram type: the condition says what it needs
+    await sp.check("#protOn");
+    await sp.selectOption("#ptype", "1");
+    await sp.click("#make");
+    await sp.waitForFunction(() => /not one of logarithmic concentrations/.test(document.getElementById("protRes").textContent), null, { timeout: 30000 });
+    assert.equal(await sp.$eval("#protSetupBox", e => e.hidden), false);
+    await t.page.click('#tabs .tab:has(.t:text-is("proton")) .x');
+    await t.page.waitForFunction(() => !document.querySelector("dialog[open]") && ![...document.querySelectorAll("#tabs .tab .t")].some(e => /proton/.test(e.textContent)));
+  }],
   ["the colour themes (View menu) reach the views and are remembered", async t => {
     const pick = async label => { await t.menu("View"); await t.page.click(`.menu:not([hidden]) button span:text-is("${label}")`); await wait(200); };
     const db = await t.frame("database.html");

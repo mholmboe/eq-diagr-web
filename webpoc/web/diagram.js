@@ -356,6 +356,35 @@ function withOverlays(model, style) {
   const grid = model.paths.filter(q => q.sec === "grid"), rest = model.paths.filter(q => q.sec !== "grid");
   return Object.assign({}, model, { paths: grid.concat(extra, rest), legend, clip: { x: A.x0, y: A.y0, w: A.xLen, h: A.yLen } });
 }
+// ---------------------------------------------------------------- extra lines
+// Lines that the page draws over a diagram, in the units of its axes
+// (style.extras: [{pts: [[x, y], …], dash, col, width, text}]): the two sides
+// of a proton condition, its helplines and its pH (spana.js). They are drawn
+// on top of the curves, inside the axes, in the colour of pen col + 1 and
+// width times as wide as a curve; a point that is not a number breaks the
+// line. A line with a text is named in the legend under the diagram.
+function withExtras(model, style) {
+  const list = style.extras || [];
+  if (!list.length || !model.axis) return model;
+  const A = model.axis, extra = [], legend = (model.legend || []).slice();
+  const X = v => A.x0 + (v - A.xLow) / (A.xHigh - A.xLow) * A.xLen;
+  const Y = v => A.y0 + (v - A.yLow) / (A.yHigh - A.yLow) * A.yLen;
+  const w = Math.max(WIDTHS[1], 1.5) * style.lineScale;
+  // (a point far outside the axes is drawn at one axis length from them, where the clip hides it)
+  const lowY = A.y0 - A.yLen, highY = A.y0 + 2 * A.yLen;
+  for (const e of list) {
+    const d = [];
+    let up = true;
+    for (const [x, y] of e.pts || []) {
+      if (!isFinite(x) || !isFinite(y)) { up = true; continue; }
+      d.push([X(x), Math.max(lowY, Math.min(highY, Y(y))), up ? 1 : 0]);
+      up = false;
+    }
+    if (d.length > 1) extra.push({ col: e.col || 0, pen: 1, label: -1, sec: "extra", strong: true, dash: e.dash || null, width: w * (e.width || 1), d });
+    if (e.text) legend.push({ dash: e.dash || null, text: legendCut(e.text, 120), col: e.col || 0, width: e.width || 1 });
+  }
+  return Object.assign({}, model, { paths: model.paths.concat(extra), legend, clip: model.clip || { x: A.x0, y: A.y0, w: A.xLen, h: A.yLen } });
+}
 // The width of the diagram (style.xScale): all positions are moved along X;
 // the lettering keeps its shape (the strokes of a label move with the label).
 function withWidth(model, style) {
@@ -437,7 +466,7 @@ function steadyFrame(model, style, F) {
 function plotModel(plt, style) {
   let model = parsePlt(plt);
   if (!model) return null;
-  model = withWidth(withOverlays(withAxes(withHeading(headingOrder(model), style), style), style), style);
+  model = withWidth(withExtras(withOverlays(withAxes(withHeading(headingOrder(model), style), style), style), style), style);
   const F = plotFrame(model, style);
   if (style.steady) steadyFrame(model, style, F);
   // the labels of the kept diagrams' legend, under the frame
@@ -445,7 +474,7 @@ function plotModel(plt, style) {
     const font = PLOT_FONTS[style.font] || PLOT_FONTS.sans, measure = measureText(font.css);
     const h = 0.8 * model.axis.size * 100 * style.textScale, size = h * 1.4, rowH = 2.1 * h;
     const x1 = model.axis.x0, x2 = x1 + 170, tx = x2 + 30;
-    model.legendRows = model.legend.map((g, i) => ({ dash: g.dash, text: legendPlain(g.text), runs: legendRuns(g.text, size, h), x1, x2, tx, y: F.y - (i + 0.9) * rowH, size, h }));
+    model.legendRows = model.legend.map((g, i) => ({ dash: g.dash, col: g.col || 0, width: g.width || 1, text: legendPlain(g.text), runs: legendRuns(g.text, size, h), x1, x2, tx, y: F.y - (i + 0.9) * rowH, size, h }));
     const wide = Math.max(...model.legendRows.map(r => tx + r.runs.reduce((a, q) => a + (measure ? measure(q.text, q.size) : q.text.length * q.size * 0.55), 0))) + 10;
     const block = model.legend.length * rowH + 0.5 * rowH;
     F.y -= block; F.h += block;
@@ -466,10 +495,10 @@ function pltToSvg(plt, style) {
   const pal = plotPalette(style), bg = plotBackground(style), font = PLOT_FONTS[style.font];
   const F = model.frame, vbY = -(F.y + F.h);
   const n = v => +v.toFixed(1);
-  const colour = q => q.color ? (bg === "#000000" ? "#555555" : q.color) : q.dash ? mixColor(pal[q.col], bg, 0.3) : pal[q.col];
+  const colour = q => q.color ? (bg === "#000000" ? "#555555" : q.color) : q.dash && !q.strong ? mixColor(pal[q.col], bg, 0.3) : pal[q.col];
   const body = model.paths.filter(q => !font || q.label < 0)
     .map(q => `<path d="${q.d.map(([x, y, mv]) => `${mv ? "M" : "L"}${n(x)} ${n(-y)}`).join("")}" stroke="${colour(q)}" stroke-width="${+pathWidth(q, style).toFixed(2)}"` +
-              (q.dash ? ` stroke-dasharray="${q.dash.join(" ")}" stroke-linecap="butt" clip-path="url(#eqclip)"` : "") + `/>`).join("\n");
+              (q.dash ? ` stroke-dasharray="${q.dash.join(" ")}" stroke-linecap="butt"` : "") + (q.dash || q.strong ? ` clip-path="url(#eqclip)"` : "") + `/>`).join("\n");
   let texts = "";
   if (font) {
     const measure = measureText(font.css);
@@ -489,7 +518,7 @@ function pltToSvg(plt, style) {
   const legendSpans = runs => { let rise = 0; return runs.map(q => { const dy = -(q.rise - rise); rise = q.rise; return `<tspan font-size="${q.size.toFixed(1)}"${dy ? ` dy="${dy.toFixed(1)}"` : ""}>${escXml(q.text)}</tspan>`; }).join(""); };
   if (model.legendRows) {
     legend = `<g class="legend" font-family='${model.legendFont.css}'>` + model.legendRows.map(r =>
-      `<path d="M${n(r.x1)} ${n(-r.y)}L${n(r.x2)} ${n(-r.y)}" fill="none" stroke="${pal[0]}" stroke-width="${+(Math.max(WIDTHS[1], 1.5) * style.lineScale).toFixed(2)}"${r.dash ? ` stroke-dasharray="${r.dash.join(" ")}"` : ""}/>` +
+      `<path d="M${n(r.x1)} ${n(-r.y)}L${n(r.x2)} ${n(-r.y)}" fill="none" stroke="${pal[r.col]}" stroke-width="${+(Math.max(WIDTHS[1], 1.5) * style.lineScale * r.width).toFixed(2)}"${r.dash ? ` stroke-dasharray="${r.dash.join(" ")}"` : ""}/>` +
       `<text x="${n(r.tx)}" y="${n(-r.y + 0.36 * r.size)}" font-size="${r.size.toFixed(1)}" fill="${pal[0]}" stroke="none" xml:space="preserve">${legendSpans(r.runs)}</text>`).join("") + `</g>`;
   }
   const clip = model.clip ? `<defs><clipPath id="eqclip"><rect x="${n(model.clip.x)}" y="${n(-(model.clip.y + model.clip.h))}" width="${n(model.clip.w)}" height="${n(model.clip.h)}"/></clipPath></defs>` : "";
@@ -512,7 +541,7 @@ function pltToPdf(plt, style) {
   const F = model.frame, k = 72 / 254;                        // plot unit (0.1 mm) in points
   const X = x => ((x - F.x) * k).toFixed(2), Y = y => ((y - F.y) * k).toFixed(2);
   const rgb = hex => [1, 3, 5].map(i => (parseInt(hex.substr(i, 2), 16) / 255).toFixed(3)).join(" ");
-  const colour = q => q.color ? (bg === "#000000" ? "#555555" : q.color) : q.dash ? mixColor(pal[q.col], bg, 0.3) : pal[q.col];
+  const colour = q => q.color ? (bg === "#000000" ? "#555555" : q.color) : q.dash && !q.strong ? mixColor(pal[q.col], bg, 0.3) : pal[q.col];
   const dashOf = d => d ? `[${d.map(v => (v * k).toFixed(2)).join(" ")}] 0 d` : "[] 0 d";
   const W = F.w * k, H = F.h * k;
   const ops = ["1 J 1 j"];
@@ -523,14 +552,17 @@ function pltToPdf(plt, style) {
   };
   const shown = model.paths.filter(q => !font || q.label < 0);
   // the kept diagrams: broken lines, inside the axes
-  const kept = shown.filter(q => q.dash);
-  if (kept.length && model.clip) {
+  // (and, on top of the diagram, the extra lines of the page: withExtras)
+  const inAxes = list => {
+    if (!list.length || !model.clip) return;
     const c = model.clip;
     ops.push(`q 0 J ${X(c.x)} ${Y(c.y)} ${(c.w * k).toFixed(2)} ${(c.h * k).toFixed(2)} re W n`);
-    for (const q of kept) { ops.push(dashOf(q.dash)); line(q); }
+    for (const q of list) { ops.push(dashOf(q.dash)); line(q); }
     ops.push("Q");
-  }
-  for (const q of shown) if (!q.dash) line(q);
+  };
+  inAxes(shown.filter(q => q.dash && !q.strong));
+  for (const q of shown) if (!q.dash && !q.strong) line(q);
+  inAxes(shown.filter(q => q.strong));
   const text = (c, s, x0, y0, colourHex, runs) => {
     const parts = [`BT ${rgb(colourHex)} rg ${c.toFixed(4)} ${s.toFixed(4)} ${(-s).toFixed(4)} ${c.toFixed(4)} ${X(x0)} ${Y(y0)} Tm`];
     for (const r of runs) {
@@ -551,7 +583,7 @@ function pltToPdf(plt, style) {
   }
   if (model.legendRows) {
     for (const r of model.legendRows) {
-      ops.push(`q 0 J ${dashOf(r.dash)} ${rgb(pal[0])} RG ${(Math.max(WIDTHS[1], 1.5) * style.lineScale * k).toFixed(3)} w ${X(r.x1)} ${Y(r.y)} m ${X(r.x2)} ${Y(r.y)} l S Q`);
+      ops.push(`q 0 J ${dashOf(r.dash)} ${rgb(pal[r.col])} RG ${(Math.max(WIDTHS[1], 1.5) * style.lineScale * r.width * k).toFixed(3)} w ${X(r.x1)} ${Y(r.y)} m ${X(r.x2)} ${Y(r.y)} l S Q`);
       text(1, 0, r.tx, r.y - 0.36 * r.size, pal[0], r.runs);
     }
   }

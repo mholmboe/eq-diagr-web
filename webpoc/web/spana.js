@@ -91,6 +91,7 @@
     }
     document.documentElement.classList.remove("plotonly");
     overlays = []; holding = false; frameMemo = {}; kOrder = []; hidden = new Set();
+    prot = { on: false, added: {}, zero: {}, adds: [], cut: 1 };
     $("temp").value = "";                         // (set to the temperature of this file by reload)
     if (linked.size) dropLinkOptions(true);       // (the options of a link belonged to the file it brought)
     fileName = name.replace(/\.(dat|txt)$/i, "") || "diagram";
@@ -106,7 +107,7 @@
     savedDat = dat; setDirty(false);
     await loadTicks();
     // no diagram yet for this file
-    last = null; lastRun = null; $("readout").hidden = true; drawKept(); drawTcorr(null);
+    last = null; lastRun = null; $("readout").hidden = true; drawKept(); drawTcorr(null); drawProtResult();
     ["dlSvg", "dlPng", "dlPdf", "dlEps", "dlPlt", "dlCsv", "copyImg", "fullBtn"].forEach(id => $(id).disabled = true);
     $("plot").innerHTML = `<div class="empty">Click <b>Plot the diagram</b> to draw the diagram of this file.</div>`;
     zoom.base = ""; applyZoom();                 // (the diagram of another file starts whole)
@@ -141,7 +142,7 @@
     $("csv").textContent = ""; showLog("");
     ["dlSvg", "dlPng", "dlPdf", "dlEps", "dlPlt", "copyImg", "fullBtn"].forEach(id => $(id).disabled = false);
     ["dlCsv", "dlDat", "editDat2", "saveMy"].forEach(id => $(id).disabled = true);
-    showPlot(); updateStale(); updateMake();
+    drawProt(); showPlot(); updateStale(); updateMake();
     status("ok", `Plot file ${name}: the drawing only, without its data file.`);
     return true;
   }
@@ -625,6 +626,7 @@
     if (HAS_Y(pt)) { $("yLowCell").append($("yLow")); $("yHighCell").append($("yHigh")); }
     redrawing = false;
     checkConcs();
+    drawProt();
   }
   // Live mode: a slider under each fixed value. pH, pe, Eh, log P and log
   // activity move between the limits of the quantity; a total concentration
@@ -892,7 +894,7 @@
   }
 
   // ---------------------------------------------------------------- temperature correction
-  // "Temperature correction: log K at this temperature" (Options, advanced
+  // "Temperature correction: log K at this temperature (beta)" (Options, advanced
   // mode; also set by a link): the diagram is made with the constants of the
   // data file changed to the temperature of the Options. The shifts come from
   // the eq-diagr database, which has an enthalpy and often a heat capacity for
@@ -989,6 +991,8 @@
     const ext = tableExt(), outputs = [`${base}.plt`].concat(t === 0 ? [] : [`${base}.${ext}`]);
     lastRun = runSignature();
     const snap = snapshot();
+    // (the system as it is calculated, for the proton condition of this diagram)
+    const pcSys = protDiagram() ? protSystem() : null;
     // Hold: the diagram shown stays in the drawing under the new one (not for
     // the runs of live mode, which would fill the drawing while a slider moves)
     const dropped = holding && !quiet && holdShown() === "dropped";
@@ -1005,7 +1009,7 @@
     const ms = Math.round(performance.now() - t0), info = r.info || {};
     lastMs = ms;
     last = { name: outName(), plt: r.files[`${base}.plt`] || "", csv: r.files[`${base}.${ext}`] || "", ext, snap, tcorr: corr.info,
-             hidden: new Set(program === "sed" ? hiddenNow() : []) };
+             hidden: new Set(program === "sed" ? hiddenNow() : []), pcSys };
     drawTcorr(corr.info);
     $("dlCsvExt").textContent = "." + ext;
     showLog(r.log || r.error);
@@ -1214,11 +1218,200 @@
   function showPlot() {
     drawKept();
     const plot = $("plot");
-    if (!last || !last.plt) { plot.innerHTML = `<div class="empty">No diagram was made; see the messages below.</div>`; $("readout").hidden = true; applyZoom(); return; }
+    if (!last || !last.plt) { plot.innerHTML = `<div class="empty">No diagram was made; see the messages below.</div>`; $("readout").hidden = true; applyZoom(); drawProtResult(); return; }
+    last.pc = protNow();                       // (its lines are part of the drawing: currentStyle)
     plot.innerHTML = pltToSvg(last.plt, currentStyle()) || `<div class="empty">The plot file is empty.</div>`;
     setupReadout();
     applyZoom();
+    drawProtResult();
   }
+
+  // ---------------------------------------------------------------- proton condition
+  // The panel "Proton condition (beta)" (protcond.js has the calculation). In a
+  // diagram of logarithmic concentrations with pH on the X-axis, the table of
+  // results has the concentration of every species at every pH. The condition
+  // is written from the coefficients of the data file, relative to a zero
+  // level; its two sides are added up along the table and drawn over the
+  // diagram with broken lines, with a helpline for each constant and a
+  // vertical line at the pH where the sides are equal, and the result is
+  // written under the diagram, with the reduced condition. For each component
+  // the user says as what species it was added (its total concentration is
+  // the one of the table of concentrations) and may choose another zero level;
+  // known additions (a strong acid or base, an alkalinity) are constants.
+  // The settings belong to the file of the tab and are not saved with it; the
+  // diagram is not calculated again when they change.
+  // Both this panel and the temperature correction are marked "(beta)" in their
+  // labels: new features of the browser version, without a desktop counterpart
+  // to compare with, and not yet used in a course.
+  let prot = { on: false, added: {}, zero: {}, adds: [], cut: 1 };
+  const protSystem = () => model && form ? ProtCond.system(model, form.concs) : null;
+  // the diagram the condition is read in
+  const protDiagram = () => !!model && form.plotType === 3 && isProton(model.components[form.compX].name) && form.concs[form.compX].hur === 5;
+  // the texts of a condition: under the diagram (HTML) and in the legend of the drawing (names marked)
+  const PROT_HTML = { species: n => `[${nameHtml(n)}]`, constant: t => t.species ? `C(${nameHtml(t.species)})` : esc(t.label) };
+  const PROT_LEGEND = { species: n => `[${NM(n)}]`, constant: t => t.species ? `C(${NM(t.species)})` : t.label };
+
+  // The condition of the diagram shown: null when it is not asked for, {ok: false, why}
+  // when it cannot be given, or the result of ProtCond.evaluate.
+  function protNow() {
+    if (!prot.on || !model || !last || !last.plt) return null;
+    if (!last.pcSys) return { ok: false, why: "type" };
+    if (!last.pcSys.ok) return { ok: false, why: last.pcSys.why };
+    const T = last.ext === "csv" ? ProtCond.table(last.csv) : null;
+    if (!T) return { ok: false, why: "notable" };
+    return ProtCond.evaluate(last.pcSys, { added: prot.added, zero: prot.zero, adds: prot.adds, cut: prot.cut / 100 }, T);
+  }
+  // the lines of the drawing (diagram.js withExtras), in the units of the axes
+  function protExtras(r) {
+    const lg = v => v > 0 ? Math.log10(v) : NaN;
+    // (a long side is cut in the legend, after whole terms)
+    const side = terms => { let n = terms.length; while (n > 1 && unmarked(ProtCond.write(terms.slice(0, n), PROT_LEGEND)).length > 95) n--; return ProtCond.write(terms.slice(0, n), PROT_LEGEND) + (n < terms.length ? " + …" : ""); };
+    const out = [
+      { pts: r.x.map((x, p) => [x, lg(r.L[p])]), dash: [36, 14], col: 1, width: 1.7, text: "left side: " + side(r.left) },
+      { pts: r.x.map((x, p) => [x, lg(r.R[p])]), dash: [10, 10], col: 3, width: 1.7, text: "right side: " + side(r.right) }];
+    const x0 = r.x[0], x1 = r.x[r.x.length - 1];
+    for (const k of r.consts)
+      out.push({ pts: [[x0, lg(k.value)], [x1, lg(k.value)]], dash: [5, 9], col: 8, width: 1.2, text: `helpline: ${ProtCond.coefText(k.coef)}${PROT_LEGEND.constant(k)} = ${num(+k.value.toPrecision(3))}` });
+    if (r.pH !== null) out.push({ pts: [[r.pH, -1000], [r.pH, 1000]], dash: [30, 10, 6, 10], col: 0, width: 1, text: `pH ${r.pH.toFixed(2)}: the two sides are equal` });
+    return out;
+  }
+
+  let protDrawing = false;      // (a field that is replaced fires its pending "change", as in drawConcs)
+  function drawProt() {
+    const panel = $("protPanel"), sys = protSystem();
+    panel.hidden = !sys || sys.why === "noH";
+    if (panel.hidden) { drawProtResult(); return; }
+    $("protBody").hidden = !sys.ok;
+    $("protNote").textContent = sys.ok
+      ? "The balance of H⁺ relative to a zero level: the species with more protons than the zero level are on the left side, those with fewer on the right. The two sides, and the pH where they are equal, are drawn in the diagram."
+      : "Not for a system with e⁻ as a component: with redox reactions, the protons of a solution are not given by its acids and bases alone.";
+    if (!sys.ok) { drawProtResult(); return; }
+    $("protOn").checked = prot.on;
+    $("protSetupBox").hidden = protDiagram();
+    const lv = ProtCond.levels(sys, prot);
+    const opts = (list, value) => list.map(n => `<option value="${esc(n)}"${n === value ? " selected" : ""}>${esc(n)}</option>`).join("");
+    const rows = sys.comps.map((c, q) => {
+      if (c.water) return "";
+      const ch = ProtCond.choices(sys, q), name = `<td class="name">${esc(c.name)}</td>`;
+      if (c.fixed) return `<tr>${name}<td class="note" colspan="2">fixed activity: the component is its own zero level</td></tr>`;
+      if (c.total === null) return `<tr>${name}<td class="note" colspan="2">needs a total concentration or a fixed activity</td></tr>`;
+      if (ch.added.length < 2 && ch.zero.length < 2) return "";          // (a component without other species: nothing to choose)
+      return `<tr>${name}<td><select data-padded="${esc(c.name)}" aria-label="${esc(c.name)} was added as">${opts(ch.added, lv.added[q])}</select></td>` +
+             `<td><select data-pzero="${esc(c.name)}" aria-label="Zero level of ${esc(c.name)}">${opts(ch.zero, lv.zero[q])}</select></td></tr>`;
+    }).join("");
+    protDrawing = true;
+    $("protTable").innerHTML = rows ? `<tr><th>Component</th><th title="The species that was dissolved: its concentration is the total concentration of the component, in the table of concentrations">Added as</th>` +
+      `<th title="The species the protons are counted from. With another one than the species added, the condition gets a constant, which is drawn as a helpline.">Zero level</th></tr>` + rows : "";
+    $("protAdds").innerHTML = !prot.adds.length ? "" : `<tr><th>Kind</th><th>Name in the condition</th><th>Concentration</th><th></th></tr>` + prot.adds.map((a, k) =>
+      `<tr><td><select data-pkind="${k}" aria-label="Kind of addition">${Object.entries(ProtCond.KINDS).map(([id, K]) => `<option value="${id}"${id === a.kind ? " selected" : ""}>${K.text}</option>`).join("")}</select></td>` +
+      `<td><input type="text" class="txt" data-pname="${k}" value="${esc(a.name || "")}" placeholder="${esc(ProtCond.KINDS[a.kind].label)}" spellcheck="false" aria-label="Name in the condition"></td>` +
+      `<td><input type="number" step="any" min="0" data-pc="${k}" value="${isFinite(a.c) && a.c !== "" && a.c !== null ? num(+a.c) : ""}" aria-label="Concentration"></td>` +
+      `<td><button type="button" class="mv" data-prm="${k}" title="Remove this addition" aria-label="Remove">×</button></td></tr>`).join("");
+    protDrawing = false;
+    $("protCut").value = prot.cut;
+    drawProtResult();
+  }
+
+  // the result under the diagram
+  function drawProtResult() {
+    const box = $("protRes"), sys = protSystem();
+    box.hidden = !prot.on || !sys || !sys.ok;
+    if (box.hidden) { box.innerHTML = ""; return; }
+    const r = last && last.plt ? last.pc : null;
+    const WHY = {
+      type: "the diagram shown is not one of logarithmic concentrations with pH on the X-axis. Set it up in the panel Proton condition (beta), and plot it.",
+      notable: "it needs the table of results, written as a csv file with commas (Options, Table of results).",
+      varied: "every component but H⁺ needs a total concentration or a fixed activity.",
+      basis: "these zero-level species do not stand for one component each: choose another zero level.",
+      table: "the table of results lacks a species of the condition."
+    };
+    if (!r) { box.innerHTML = `<p class="dim">Proton condition: plot the diagram to see it.</p>`; return; }
+    if (!r.ok) { box.innerHTML = `<p class="dim">Proton condition: ${WHY[r.why] || "it cannot be written for this diagram."}</p>`; return; }
+    const eq = (l, rt) => `${ProtCond.write(l, PROT_HTML)} = ${ProtCond.write(rt, PROT_HTML)}`;
+    const sci = v => { if (!(v > 0)) return "0"; const [m, e] = v.toExponential(2).split("e"); return `${m}·10<sup>${String(+e).replace("-", "−")}</sup>`; };
+    const pct = +(r.reduced.cut * 100).toPrecision(3);
+    let html = `<p>Proton condition</p><p class="eq" id="protEq">${eq(r.left, r.right)}</p>`;
+    if (r.pH === null) {
+      html += `<p class="dim">${r.none === "empty" ? "One side of the condition has no terms on this axis, so it gives no pH."
+        : `The two sides are not equal anywhere on the axis: the ${r.none} side is the larger one throughout, so the pH is ${r.none === "left" ? "above" : "below"} the range. Widen the pH range of the X-axis.`}</p>`;
+      box.innerHTML = html; return;
+    }
+    html += `<p><span class="ph" id="protPH">pH ${r.pH.toFixed(2)}</span> <span class="dim">where the two sides are equal</span></p>`;
+    const all = r.left.concat(r.right), dropped = all.filter(t => !t.kept).length;
+    // (the difference of the two values as they are written)
+    const diff = r.reduced.pH === null ? 0 : +(+r.reduced.pH.toFixed(2) - +r.pH.toFixed(2)).toFixed(2);
+    if (!dropped) html += `<p class="dim" id="protRed">No term is below ${pct} % of the largest one: the condition is not reduced at this limit.</p>`;
+    else html += `<p id="protRed">Reduced, without the ${dropped === 1 ? "term" : dropped + " terms"} below ${pct} % of the largest one: <span class="eq">${eq(r.reduced.left, r.reduced.right)}</span>` +
+      (r.reduced.pH === null ? `<span class="dim">${r.reduced.none === "constants" ? ", which has no species left and so gives no pH: lower the limit, or choose another zero level." : ", which is not met anywhere on the axis."}</span>`
+        : `, which gives <span class="ph">pH ${r.reduced.pH.toFixed(2)}</span>${diff ? ` <span class="dim">(${diff > 0 ? "+" : "−"}${Math.abs(diff).toFixed(2)})</span>` : ""}.`) + `</p>`;
+    const top = Math.max(...all.map(t => t.value));
+    const row = (sideName, t) => `<tr${t.kept ? "" : ' class="out"'}><td>${sideName}</td><td>${ProtCond.write([t], PROT_HTML)}</td><td class="num">${sci(t.value)}</td>` +
+      `<td class="num">${t.value >= top ? "100" : (100 * t.value / top).toPrecision(2)} %</td><td>${t.kept ? "" : "left out"}</td></tr>`;
+    const sorted = l => l.slice().sort((a, b) => b.value - a.value);
+    html += `<details id="protTerms"><summary>The terms at pH ${r.pH.toFixed(2)}</summary><table><tr><th>Side</th><th>Term</th><th>mol/kg</th><th>of the largest</th><th></th></tr>` +
+      sorted(r.left).map(t => row("left", t)).join("") + sorted(r.right).map(t => row("right", t)).join("") + `</table></details>`;
+    const open = !!(box.querySelector("details") && box.querySelector("details").open);
+    box.innerHTML = html;
+    box.querySelector("details").open = open;
+  }
+  // A setting of the panel changed: the diagram shown is drawn again, with the
+  // lines of the condition. tables: the tables of the panel are written again
+  // (after a choice in a list, which changes the other lists); a field that
+  // was typed in stays, with the focus where the Tab key has put it.
+  function protChanged(tables) {
+    if (tables) {
+      const a = document.activeElement, key = a && $("protPanel").contains(a) ? Object.entries(a.dataset)[0] : null;
+      drawProt();
+      const again = key && $("protPanel").querySelector(`[data-${key[0]}="${String(key[1]).replace(/["\\]/g, "\\$&")}"]`);
+      if (again) again.focus();
+    } else drawProtResult();
+    if (last && last.plt) showPlot();
+  }
+  $("protPanel").addEventListener("change", e => {
+    const el = e.target, d = el.dataset;
+    if (protDrawing) return;
+    if (el.id === "protOn") prot.on = el.checked;
+    else if (el.id === "protCut") { const v = parseFloat(el.value); prot.cut = isFinite(v) && v >= 0 ? Math.min(100, v) : 1; }
+    else if (d.padded !== undefined) prot.added[d.padded] = el.value;
+    else if (d.pzero !== undefined) prot.zero[d.pzero] = el.value;
+    else if (d.pkind !== undefined) prot.adds[+d.pkind].kind = el.value;
+    else if (d.pname !== undefined) prot.adds[+d.pname].name = el.value;
+    else if (d.pc !== undefined) prot.adds[+d.pc].c = parseFloat(el.value);
+    else return;
+    // (a zero level that is the species added is not a choice: it follows the species added)
+    const sys = protSystem();
+    if (sys && sys.ok) {
+      const lv = ProtCond.levels(sys, { added: prot.added });
+      sys.comps.forEach((c, q) => { if (prot.zero[c.name] === lv.added[q]) delete prot.zero[c.name]; });
+    }
+    protChanged(d.padded !== undefined || d.pzero !== undefined || d.pkind !== undefined);
+  });
+  $("protPanel").addEventListener("click", e => {
+    const k = e.target.dataset.prm;
+    if (k !== undefined) { prot.adds.splice(+k, 1); protChanged(true); }
+  });
+  $("protAdd").addEventListener("click", () => {
+    prot.adds.push({ kind: "acid", name: "", c: NaN });
+    if (!prot.on) prot.on = true;
+    protChanged(true);
+    const f = $("protAdds").querySelector(`[data-pc="${prot.adds.length - 1}"]`);
+    if (f) f.focus();
+  });
+  // the diagram of the condition: logarithmic concentrations, pH on the X-axis, and the condition shown
+  $("protSetup").addEventListener("click", () => {
+    if (!model || busy) return;
+    const iH = model.components.findIndex(c => isProton(c.name)), old = form.compX, t0 = form.plotType;
+    if (iH < 0) return;
+    if (t0 === 0 && form.compY >= 0 && form.compY !== iH) makeFixed(form.compY);
+    form.plotType = 3;
+    if (t0 !== 3) [form.yLow, form.yHigh] = Y_DEFAULT[3];
+    form.compX = iH;
+    if (old !== iH) makeFixed(old);
+    if (form.concs[iH].hur !== 5) changeType(iH, 5);
+    prot.on = true;
+    drawDiagramForm(); drawConcs(); checkDirty();
+    make();
+  });
 
   // ---------------------------------------------------------------- zoom
   // The diagram on the screen can be magnified, to read values off it more
@@ -1678,6 +1871,8 @@
       st.overlayNow = nowLabel();
     }
     if (adv()) { st.xStep = parseFloat($("tickX").value) || 0; st.yStep = parseFloat($("tickY").value) || 0; }
+    // the two sides of the proton condition, its helplines and its pH
+    if (last && last.pc && last.pc.ok) st.extras = protExtras(last.pc);
     return st;
   }
   const tickKey = () => "ticks:" + (stored || fileName + ".dat");

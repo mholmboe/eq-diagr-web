@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The proton condition</title>
+<link rel="stylesheet" href="1_.css">
+<link rel="stylesheet" href="1_web.css">
+</head>
+<body>
+<div class="crumb"><a href="0_Index.htm"><img src="images/thco35_s.gif" width="32" height="32" alt="Chem.Eq.Diagr"></a>
+<span><a href="S_0_Main.htm">SPANA</a> / <a href="S_Making_Diagrams.htm">Making a diagram</a></span></div>
+
+<h3>The proton condition</h3>
+
+<p>The proton condition of a solution is the mass balance of H<sup>+</sup> written relative to a <i>zero level</i>:
+one species for each component other than H<sup>+</sup>, and water. A species with more protons than the zero level
+is written on the left side, with the number of protons it has in excess, and a species with fewer protons on the
+right side. For a solution of NaHCO<sub>3</sub>, counted from HCO<sub>3</sub><sup>&minus;</sup> and
+H<sub>2</sub>O:</p>
+
+<p style="margin-left:2em">[H<sup>+</sup>] + [H<sub>2</sub>CO<sub>3</sub>] = [OH<sup>&minus;</sup>] + [CO<sub>3</sub><sup>2&minus;</sup>]</p>
+
+<p>In a <a href="SP_Diagr_Log.htm">logarithmic diagram</a> with pH on the X-axis each term is a curve, and the pH of
+the solution is where the two sides are equal. The panel <span class="ui">Proton condition (beta)</span> of a diagram tab
+writes the condition for the chemical system of the tab, draws its two sides in the diagram, gives the pH, and
+reduces the condition to its largest terms. It works for any number of acids and bases in the same system, for
+solutions open to a gas, and for systems in which solids precipitate.</p>
+<p>The panel is marked <i>(beta)</i>: it is new in version 0.3.6, the desktop programs have nothing to compare it
+with, and it has not yet been used in a course. Check a result that matters, for example against a diagram of
+calculated pH, and report what looks wrong.</p>
+
+<h4 id="Use">How to use it</h4>
+<ol class="steps">
+<li>Open the panel <span class="ui">Proton condition (beta)</span>, under the table of concentrations. It is there for
+every chemical system with H<sup>+</sup> among its components.</li>
+<li>The condition is read in a diagram of logarithmic concentrations with pH on the X-axis. If the diagram of the
+tab is another one, <span class="ui">Set up that diagram</span> changes the type and the X-axis and plots it. The
+total concentrations of the other components are those of the table of concentrations.</li>
+<li>Tick <span class="ui">Show the proton condition in the diagram</span>.</li>
+<li>For each component, choose under <span class="ui">Added as</span> the species that was dissolved:
+HCO<sub>3</sub><sup>&minus;</sup> for NaHCO<sub>3</sub>, NH<sub>4</sub><sup>+</sup> for an ammonium salt,
+H<sub>3</sub>PO<sub>4</sub> for the acid. Until you choose, the component itself is taken.</li>
+<li>Give the known additions, if there are any (<a href="#Help">below</a>).</li>
+</ol>
+<p>The diagram is not calculated again when these settings change; only the lines of the condition are drawn
+again.</p>
+
+<h4 id="Result">What is shown</h4>
+<p>In the diagram the left side is drawn with a line of long dashes, the right side with a line of short dashes,
+each helpline with a dotted line, and the pH with a vertical line of dashes and dots (red, blue, grey and black in
+the eq-diagr colours). A legend under the diagram names them. The lines
+are part of the SVG, PNG and PDF files and of the image copied to the clipboard; the PostScript and plot files have
+the diagram of the program without them.</p>
+<p>Under the diagram the program writes:</p>
+<ul>
+<li>the condition, with the terms in the order of the data file;</li>
+<li>the pH where its two sides are equal;</li>
+<li>the reduced condition: the terms that are at least a given share of the largest term at that pH (1 % unless you
+give another limit in the panel), and the pH that the reduced condition alone gives, with its difference from the
+pH of the full condition;</li>
+<li>under <span class="ui">The terms at pH&hellip;</span>, each term with its value and its share of the largest
+one.</li>
+</ul>
+<p>When the two sides are not equal anywhere on the X-axis, the program says on which side of the axis the pH lies;
+widen the pH range and plot the diagram again.</p>
+
+<h4 id="Zero">Another zero level</h4>
+<p>The list <span class="ui">Zero level</span> of a component has every species with that component: another
+protonation state, a complex, a solid. Until you choose, the zero level is the species that was added, which gives
+the condition without constants. With another zero level the condition gets a constant: the total concentration of
+the component times the number of protons that the species added has relative to the new level. The program works
+it out, with its side and its factor. For 0.01 M NaHCO<sub>3</sub>:</p>
+<table class="opts">
+<tr><th>Zero level</th><th>Proton condition</th></tr>
+<tr><td>HCO<sub>3</sub><sup>&minus;</sup> (as added)</td><td>[H<sup>+</sup>] + [H<sub>2</sub>CO<sub>3</sub>] = [OH<sup>&minus;</sup>] + [CO<sub>3</sub><sup>2&minus;</sup>]</td></tr>
+<tr><td>H<sub>2</sub>CO<sub>3</sub></td><td>[H<sup>+</sup>] + C(HCO<sub>3</sub><sup>&minus;</sup>) = [OH<sup>&minus;</sup>] + [HCO<sub>3</sub><sup>&minus;</sup>] + 2 [CO<sub>3</sub><sup>2&minus;</sup>]</td></tr>
+<tr><td>CO<sub>3</sub><sup>2&minus;</sup></td><td>[H<sup>+</sup>] + [HCO<sub>3</sub><sup>&minus;</sup>] + 2 [H<sub>2</sub>CO<sub>3</sub>] = [OH<sup>&minus;</sup>] + C(HCO<sub>3</sub><sup>&minus;</sup>)</td></tr>
+</table>
+<p>C(HCO<sub>3</sub><sup>&minus;</sup>) is the concentration added as HCO<sub>3</sub><sup>&minus;</sup>, here 0.01.
+The three conditions differ by a multiple of the mass balance of carbonate, so they give the same pH. Their reduced
+forms are not the same, since other terms are large or small in each; the species added usually gives the shortest
+one. The zero-level species must stand for one component each: a complex of two components can be the zero level of
+one of them, and the program says so when a choice cannot be used.</p>
+
+<h4 id="Help">Known additions and helplines</h4>
+<p>A constant of the condition is a horizontal line in the logarithmic diagram, at the logarithm of its value: a
+helpline. The sum of a side follows the helpline where the constant is its largest term. Besides the constants of
+another zero level, <span class="ui">Add a known addition</span> gives a constant of your own, with a
+concentration and, if you like, a name to write in the condition:</p>
+<table class="opts">
+<tr><th>Kind</th><th>Side</th><th>Example</th></tr>
+<tr><td>Strong acid</td><td>right</td><td>[H<sup>+</sup>] = [OH<sup>&minus;</sup>] + C(acid), for HCl in water</td></tr>
+<tr><td>Strong base</td><td>left</td><td>[H<sup>+</sup>] + C(base) = [OH<sup>&minus;</sup>], for NaOH in water</td></tr>
+<tr><td>Alkalinity</td><td>left</td><td>[H<sup>+</sup>] + Alk = [OH<sup>&minus;</sup>] + [HCO<sub>3</sub><sup>&minus;</sup>] + 2 [CO<sub>3</sub><sup>2&minus;</sup>]</td></tr>
+<tr><td>Other, left or right side</td><td>as chosen</td><td>any other known amount of protons taken from, or given to, the solution</td></tr>
+</table>
+<p>An alkalinity is defined relative to a zero level, for carbonate H<sub>2</sub>CO<sub>3</sub> (or
+CO<sub>2</sub>(g)) and H<sub>2</sub>O. Choose that zero level when you give an alkalinity; counted from another
+species the same number means another solution.</p>
+<p>A buffer made of two salts of the same acid, such as NaH<sub>2</sub>PO<sub>4</sub> and
+Na<sub>2</sub>HPO<sub>4</sub>, is given as the total concentration of phosphate added as
+H<sub>2</sub>PO<sub>4</sub><sup>&minus;</sup>, with the concentration of the second salt as a strong base (each
+HPO<sub>4</sub><sup>2&minus;</sup> has one proton less than H<sub>2</sub>PO<sub>4</sub><sup>&minus;</sup>).</p>
+
+<h4 id="Gas">Gases and solids</h4>
+<p>A component with a fixed activity, such as CO<sub>2</sub>(g) at a given partial pressure, is its own zero level:
+how much of it dissolves is not known beforehand, so no other level gives a constant. Water open to
+CO<sub>2</sub>(g), with 0.001 M NH<sub>3</sub>, has</p>
+<p style="margin-left:2em">[H<sup>+</sup>] + [NH<sub>4</sub><sup>+</sup>] = [OH<sup>&minus;</sup>] + [HCO<sub>3</sub><sup>&minus;</sup>] + 2 [CO<sub>3</sub><sup>2&minus;</sup>]</p>
+<p>If the carbonate of the data file is the component CO<sub>3</sub><sup>2&minus;</sup> with a total
+concentration, exchange it for CO<sub>2</sub>(g) under <span class="ui">Chemical system</span> and give its
+log <i>P</i> in the table of concentrations.</p>
+<p>A gas that the data file has as a reaction product (CO<sub>2</sub>(g) formed from
+CO<sub>3</sub><sup>2&minus;</sup>, as the database search gives it) is not part of the solution: the programs
+calculate its pressure but leave it out of the mass balances, so it is not a term of the condition and cannot be
+chosen as a zero level. A solid that precipitates is a term of the condition as any other species, with the amount
+of it formed per kg of water.</p>
+
+<h4 id="How">How the pH is found</h4>
+<p>The program adds up the two sides at each point of the table of results of the diagram and finds where they are
+equal, between two points. The table has five digits, which is too few when the condition is a small difference of
+large terms: 0.01 M NH<sub>3</sub> with 0.01 M of a strong acid, counted from NH<sub>3</sub>, has
+[NH<sub>4</sub><sup>+</sup>] and C(acid) differing by 2.4&middot;10<sup>&minus;6</sup>. The pH is therefore found
+with the zero level at the species that predominate in the solution, where only the minor species are left in the
+condition; every zero level gives the same pH, so the result holds for the one you chose. In the tests the pH
+agrees within 0.003 with a single equilibrium calculation of the same solution (the program EC, with a tolerance of
+10<sup>&minus;9</sup>), with and without activity coefficients.</p>
+<p>The pH of the <i>reduced</i> condition is found from its own terms, as you would read it in the diagram. With a
+zero level far from the composition of the solution, the reduced condition may consist of constants alone, and then
+gives no pH; the program says so.</p>
+
+<h4 id="Limits">Limits</h4>
+<ul>
+<li>Not for a system with e<sup>&minus;</sup> as a component: with redox reactions, the protons of a solution are
+not given by its acids and bases alone.</li>
+<li>The settings of the panel belong to the diagram tab. They are not written to the data file, and are not part of
+a link to the diagram.</li>
+<li>In advanced mode the table of results must be written, as a csv file with commas (the settings the program
+starts with).</li>
+<li>With activity coefficients, the terms are concentrations, as in the diagram, and the pH is
+&minus;log {H<sup>+</sup>}, as on the X-axis.</li>
+</ul>
+</body>
+</html>

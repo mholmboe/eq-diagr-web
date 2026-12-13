@@ -55039,7 +55039,7 @@ var main;
                     continue;
                 }
                 var$13 = jur_Matcher_group(var$6, 2);
-                if (!(var$13.$replace1($rt_s(1636), $rt_s(124))).$isEmpty())
+                if (!(((var$13.$replace1($rt_s(1636), $rt_s(124))).$replace1($rt_s(131), $rt_s(124))).$replace1($rt_s(1958), $rt_s(124))).$isEmpty())
                     $rt_throw(jl_IllegalArgumentException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(3049))).$append1(var$13)).$append1($rt_s(3050))).$append0(var$9)).$append1($rt_s(3051))).$toString()));
                 var$14 = jur_Matcher_group(var$6, 4) === null ? 6 : jl_Integer_parseInt((jur_Matcher_group(var$6, 4)).$substring0(1));
                 var$3 = var$5.data;
@@ -55049,8 +55049,14 @@ var main;
                     ju_Locale_$callClinit();
                     var$16 = var$16.$toUpperCase2(ju_Locale_ROOT);
                 }
+                if (!var$16.$startsWith($rt_s(1636)) && !(isNaN(var$15) ? 1 : 0)) {
+                    if (var$13.$contains($rt_s(1958)))
+                        var$16 = (((jl_StringBuilder__init_()).$append1($rt_s(1958))).$append1(var$16)).$toString();
+                    else if (var$13.$contains($rt_s(131)))
+                        var$16 = (((jl_StringBuilder__init_()).$append1($rt_s(131))).$append1(var$16)).$toString();
+                }
                 var$3[var$8] = var$16;
-                (((var$4.$append0(37)).$append1(var$13)).$append1(jur_Matcher_group(var$6, 3) === null ? $rt_s(124) : jur_Matcher_group(var$6, 3))).$append0(115);
+                (((var$4.$append0(37)).$append1(!var$13.$contains($rt_s(1636)) ? $rt_s(124) : $rt_s(1636))).$append1(jur_Matcher_group(var$6, 3) === null ? $rt_s(124) : jur_Matcher_group(var$6, 3))).$append0(115);
                 var$8 = var$10;
             }
             var$4.$append1(var$2.$substring0(var$7));

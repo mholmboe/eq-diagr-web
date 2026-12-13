@@ -80,6 +80,11 @@ a range. A type with other units starts from a default value.</p>
 The data file keeps pH, pe, Eh and log&nbsp;<i>P</i> as log activities, as in the desktop programs, so files can be
 exchanged with them.</p>
 
+<h4 id="Proton">Proton condition</h4>
+<p>For a system with H<sup>+</sup> among its components, the panel <span class="ui">Proton condition (beta)</span> writes
+the proton condition of the solution, draws its two sides and its helplines in a logarithmic diagram with pH on the
+X-axis, and gives the pH and the reduced condition. See <a href="S_Proton_Condition.htm">the proton condition</a>.</p>
+
 <h4 id="Parameters">Options</h4>
 <p>In normal mode:</p>
 <table class="opts">
@@ -107,7 +112,7 @@ diagram but the text above it. (The programs write concentrations as molar, for 
 45&nbsp;&deg;C, and as molal otherwise.) For a diagram at another temperature, search the database at that
 temperature, which needs a database with enthalpy data such as the eq-diagr database; see
 <a href="DB_Temperature.htm">temperature</a>. Or tick the temperature correction below.</td></tr>
-<tr id="TCorr"><td><b>Temperature correction: log&nbsp;<i>K</i> at this temperature</b></td><td>when ticked, the diagram is made
+<tr id="TCorr"><td><b>Temperature correction: log&nbsp;<i>K</i> at this temperature (beta)</b></td><td>when ticked, the diagram is made
 with the constants of the data file changed to the temperature above. For each reaction the change of
 log&nbsp;<i>K</i> from the temperature of the file is taken from the eq-diagr database, which has the enthalpy and
 often the heat capacity of the reaction: the van't Hoff equation, with a constant heat capacity where the database
@@ -163,6 +168,9 @@ messages</span>.</td></tr>
 </table>
 
 <h4 id="TCorrHow">How the temperature correction is calculated</h4>
+<p>The option is marked <i>(beta)</i>: the desktop programs have no such correction to compare it with (they need a
+new database search at the temperature), and it has not yet been used in a course. Check a result that matters
+against a search at that temperature.</p>
 <p>The <a href="#TCorr">temperature correction</a> takes its values from the database search (the desktop DATABASE)
 and the eq-diagr database, which holds log&nbsp;<i>K</i> at 25&nbsp;&deg;C and, where they are known, the enthalpy
 &Delta;<i>H</i>&deg; and the heat capacity &Delta;<i>C</i><sub>p</sub>&deg; of the reaction. From these the
