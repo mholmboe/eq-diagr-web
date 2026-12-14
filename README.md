@@ -112,6 +112,7 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 - **Colours** of the program: as the computer, light, dark, or "original" after the desktop programs. The borders between the panels can be dragged.
 - **What if:** with Hold on, up to six earlier diagrams stay in the drawing with broken lines, named by what differs; in live mode the concentrations, the log *K* values, the ionic strength and the temperature have sliders.
 - **Temperature correction (beta)** (advanced mode): the diagram can be made with the log *K* of the data file changed to another temperature, with the enthalpy and heat capacity data of the eq-diagr database (the van't Hoff equation with a constant heat capacity). A marked line says that the correction is on and names the reactions it could not correct. See "The temperature correction" below.
+- **The range of the activity models:** the programs calculate activity coefficients at any ionic strength without a message. The app tells when a diagram goes beyond the range that the help of the programs gives for the model (about 0.1 mol/kg for the Davies equation, 0.2 for the simplified HKF model, 25 °C for the SIT model): a warning before the run for a fixed ionic strength, and for a calculated one a note under the diagram that says where along the X-axis the limit is passed and what the highest value is.
 - **Proton condition (beta):** for a system with H⁺, a panel of the diagram tab writes the proton condition of the solution, with the species each component was added as, a zero level of your choice and known additions (a strong acid or base, an alkalinity). In a logarithmic diagram with pH on the X-axis it draws the two sides, a helpline for each constant and the pH where the sides are equal, and it gives the reduced condition with the pH that follows from it. Several acids and bases, gases at a fixed pressure and solids are handled; systems with e⁻ are not. See "The proton condition" in the help.
 - **pKa or log K:** the constants of the reactions are shown as the accumulated log *K* of the data file or as the stepwise pKa or pKb of each acid, and can be changed in either form.
 - **Phones:** the elements as large buttons, explanations on tap, and the diagram in full screen.
@@ -179,7 +180,7 @@ npm install && npm run install-browsers
 npm run test:ui
 ```
 
-52 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
+53 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
 
 ## Documentation
 

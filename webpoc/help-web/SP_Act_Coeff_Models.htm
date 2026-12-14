@@ -45,6 +45,31 @@ This is the default method in the <i>normal</i> program level of SPANA.</li>
 <p>A comparison of some experimental data with the models listed above
 may be found <a href="SP_log_gamma.htm"><b>here.</b></a></p>
 
+<a name="Range"></a>
+<h4>The range of the models, and what the program says</h4>
+<p>The <a href="SP_log_gamma.htm">comparison with measured activity coefficients</a> ends with these limits:</p>
+<ul>
+<li>the <b>Davies</b> equation should be used up to an ionic strength of about 0.1&nbsp;mol/kg;</li>
+<li>the <b>simplified HKF</b> model, the default, should be adequate up to about 0.2&nbsp;mol/kg, over a wide range
+of temperatures;</li>
+<li>the <b>SIT</b> model has coefficients fitted at 25&deg;C, and should not be used at other temperatures.</li>
+</ul>
+<p>SED and PREDOM calculate beyond these limits without a message. The web app tells when a diagram goes beyond
+them; the diagram is made all the same.</p>
+<ul>
+<li>A <b>fixed ionic strength</b> above the limit of the model gives a warning under the table of concentrations,
+and a note under the diagram made with it.</li>
+<li>The <b>SIT model at another temperature</b> than 25&deg;C does the same.</li>
+<li>With a <b>calculated ionic strength</b> (&minus;1) the note comes after the diagram is made, and says where
+along the X-axis the ionic strength is above the limit and what its highest value is: for example
+"from pH 0.00 to 0.84 and from pH 13.11 to 14.00; the highest is 1.49 mol/kg, at pH 14.00" for a
+diagram from pH 0 to 14, where the solution is 1&nbsp;M in H<sup>+</sup> or OH<sup>&minus;</sup> at the ends.
+The values are those of the table of results of SED. PREDOM writes no table, so for a predominance diagram the
+note can only say that the ionic strength is calculated and what the limit is.</li>
+</ul>
+<p>Without an ionic strength no model is used and nothing is said, also where the concentrations are high: the
+diagram is then that of an ideal solution throughout.</p>
+
 <a name="Diagrams"></a>
 <h4>Examples on the ionic strength effect on diagrams</h4>
 <p>May be found <a href="SP_Act_Coeff_Diagrams.htm"><b>here.</b></a></p>

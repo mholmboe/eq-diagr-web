@@ -1701,6 +1701,88 @@ const STEPS = [
     await t.page.click('#tabs .tab:has(.t:text-is("not sent")) .x');
     await t.page.waitForFunction(() => !document.querySelector("dialog[open]") && ![...document.querySelectorAll("#tabs .tab .t")].some(e => /not sent/.test(e.textContent)));
   }],
+  ["an ionic strength above the range of the activity model is told: before the run when it is fixed, and where along the axis when it is calculated", async t => {
+    // a logarithmic diagram from pH 0 to 14, where the solution is 1 M at both ends
+    const dat = [" 3, 4, 0, 0,   /t= 25", "H+", "CO3 2-", "NH3", "HCO3- , 10.329  1 1 0", "H2CO3 , 16.681  2 1 0", "NH4+ , 9.25  1 0 1", "OH- , -14  -1 0 0",
+                 "LC,-9, 1, H+,", "LAV, 0 -14, T, 0.01, T, 0.01", ""].join("\n");
+    const wasAdv = await t.page.evaluate(() => document.documentElement.classList.contains("adv"));
+    await t.mode(false);
+    await t.page.setInputFiles("#openDat", { name: "range.dat", mimeType: "text/plain", buffer: Buffer.from(dat) });
+    await t.page.waitForFunction(() => document.querySelector("#tabs .tab.active .t").textContent.includes("range"));
+    const sp = await t.spana();
+    await sp.waitForFunction(() => !document.getElementById("make").disabled);
+    await sp.evaluate(() => { document.querySelectorAll("details.panel").forEach(d => { d.open = true; }); });
+    const set = async (id, v) => { await sp.fill(id, v); await sp.dispatchEvent(id, "change"); };
+    const plot = async () => {
+      await sp.click("#make");
+      await sp.waitForFunction(() => document.getElementById("staleBadge").hidden && !document.getElementById("make").disabled && !document.getElementById("plot").classList.contains("stale") &&
+        !!document.querySelector("#plot svg") && /equilibrium calculations/.test(document.getElementById("status").textContent), null, { timeout: 60000 });
+    };
+    const note = () => sp.$eval("#actNote", e => e.hidden ? "" : e.textContent), warn = () => sp.textContent("#concWarn");
+    // without an ionic strength there is no model, and nothing is said
+    await plot();
+    assert.equal(await note(), "");
+    assert.equal(await warn(), "");
+    // a fixed ionic strength above the range of the model of normal mode: a warning before the run, a note under the diagram
+    await set("#ionic", "0.5");
+    assert.equal(await warn(), "An ionic strength of 0.5 mol/kg is above the range of the simplified HKF model, about 0.2 mol/kg: the activity coefficients are uncertain.");
+    assert.ok(!(await sp.$eval("#make", b => b.disabled)), "a warning: the diagram can be made");
+    await plot();
+    assert.equal(await note(), "This diagram was made with an ionic strength of 0.5 mol/kg, above the range of the simplified HKF model (about 0.2 mol/kg): its activity coefficients are uncertain.");
+    // within the range: nothing
+    await set("#ionic", "0.15");
+    assert.equal(await warn(), "");
+    await plot();
+    assert.equal(await note(), "");
+    // calculated at each point: where it is above the range, from the table of results
+    await set("#ionic", "-1");
+    assert.equal(await warn(), "");
+    await plot();
+    const m = /^The calculated ionic strength is above the range of the simplified HKF model, about 0\.2 mol\/kg, from pH 0\.00 to (0\.\d\d) and from pH (1[23]\.\d\d) to 14\.00; the highest is (\d\.\d+) mol\/kg, at pH (0\.00|14\.00)\. The diagram is uncertain there\.$/.exec(await note());
+    assert.ok(m, await note());
+    assert.ok(+m[1] > 0.6 && +m[1] < 1.1 && +m[2] > 12.8 && +m[2] < 13.4 && +m[3] > 1 && +m[3] < 2, m.slice(1).join(" "));
+    // (the values are those of the table: the first point above 0.2 from the right end is the one named)
+    const fromTable = await sp.$eval("#csv", c => {
+      const ls = c.textContent.split(/\r?\n/), k = ls.findIndex(l => /first column contains/.test(l));
+      const names = [...ls[k + 1].matchAll(/"([^"]*)"/g)].map(x => x[1].trim()), col = names.indexOf("I (molal)");
+      const rows = ls.slice(k + 2).map(l => l.split(",").map(v => v.trim()).filter(v => v !== "").map(Number)).filter(r => r.length === names.length);
+      const above = rows.filter(r => r[col] > 0.2 && r[0] > 7);
+      return [rows.length, above[0][0].toFixed(2), Math.max(...rows.map(r => r[col]))];
+    });
+    assert.equal(fromTable[0], 301);
+    assert.equal(fromTable[1], m[2], "the stretch at the basic end begins at the first point of the table above the limit");
+    assert.ok(Math.abs(fromTable[2] - +m[3]) < 0.006, `${fromTable[2]} ${m[3]}`);
+    // a narrower axis, inside the range: nothing
+    await set('#concTable [data-low="0"]', "3"); await set('#concTable [data-high="0"]', "11");
+    await plot();
+    assert.equal(await note(), "");
+    // advanced mode: the Davies equation has a lower limit, and the SIT model is for 25 °C
+    await t.mode(true);
+    await sp.evaluate(() => { document.querySelectorAll("details.panel").forEach(d => { d.open = true; }); });
+    await sp.selectOption("#model", "0");
+    await set("#ionic", "0.15");
+    assert.equal(await warn(), "An ionic strength of 0.15 mol/kg is above the range of the Davies equation, about 0.1 mol/kg: the activity coefficients are uncertain.");
+    await sp.selectOption("#model", "1");
+    await set("#ionic", "-1");
+    assert.equal(await warn(), "");
+    await set("#temp", "60");
+    assert.equal(await warn(), "The coefficients of the SIT model are for 25 °C: at 60 °C the activity coefficients are uncertain.");
+    await plot();
+    assert.equal(await note(), "This diagram was made with the SIT model at 60 °C; its coefficients are for 25 °C, so the activity coefficients are uncertain.");
+    await set("#temp", "25");
+    assert.equal(await warn(), "");
+    // a predominance diagram has no table: the note can only say that the ionic strength is calculated
+    await sp.selectOption("#model", "");
+    await sp.selectOption("#ptype", "0");
+    await sp.waitForFunction(() => !document.getElementById("make").disabled);
+    await plot();
+    assert.equal(await note(), "The ionic strength is calculated at each point. Where it is above about 0.2 mol/kg, the range of the simplified HKF model, the diagram is uncertain; the program can tell where only for a diagram of SED with its table of results.");
+    await t.shot("27-activity-model-range");
+    await t.mode(wasAdv);
+    // (the file was saved in this browser by the plots, so the tab closes without a question)
+    await t.page.click('#tabs .tab:has(.t:text-is("range")) .x');
+    await t.page.waitForFunction(() => !document.querySelector("dialog[open]") && ![...document.querySelectorAll("#tabs .tab .t")].some(e => /range/.test(e.textContent)));
+  }],
   ["the proton condition: its diagram, the species added, the zero level, a known addition and the reduced condition", async t => {
     // 0.01 M NH4HCO3, in a file with a fraction diagram
     const dat = [" 3, 4, 0, 0,   /t= 25", "H+", "CO3 2-", "NH3", "HCO3- , 10.329  1 1 0", "H2CO3 , 16.681  2 1 0", "NH4+ , 9.25  1 0 1", "OH- , -14  -1 0 0",

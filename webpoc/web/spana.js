@@ -107,7 +107,7 @@
     savedDat = dat; setDirty(false);
     await loadTicks();
     // no diagram yet for this file
-    last = null; lastRun = null; $("readout").hidden = true; drawKept(); drawTcorr(null); drawProtResult();
+    last = null; lastRun = null; $("readout").hidden = true; drawKept(); drawTcorr(null); drawProtResult(); drawActNote();
     ["dlSvg", "dlPng", "dlPdf", "dlEps", "dlPlt", "dlCsv", "copyImg", "fullBtn"].forEach(id => $(id).disabled = true);
     $("plot").innerHTML = `<div class="empty">Click <b>Plot the diagram</b> to draw the diagram of this file.</div>`;
     zoom.base = ""; applyZoom();                 // (the diagram of another file starts whole)
@@ -773,6 +773,10 @@
     // SED and Predom refuse the SIT model with a fixed ionic strength: said here, before the run
     if (used("model") && $("model").value === "1" && ionic > 0)
       e.push("With the SIT model the ionic strength must be calculated at each point: give -1 as the ionic strength, or choose another model for the activity coefficients.");
+    // the range of the model for the activity coefficients (see "the range of the activity models" below)
+    const am = actModel();
+    if (ionic > 0 && ACT_LIMIT[am] && ionic > ACT_LIMIT[am]) w.push(actFixedText(ionic, am));
+    if (am === "1" && ionic === -1 && Math.abs(runTemp() - 25) > 0.5) w.push(actSitText(runTemp()));
     if (t === 0 && form.compX === form.compY) e.push("The X- and Y-axis components must differ.");
     if (t === 0 && form.compMain < 0) e.push("Choose the main component.");
     if (t === 1 && form.compY < 0) e.push("Choose the component whose fractions are shown.");
@@ -991,6 +995,8 @@
     const ext = tableExt(), outputs = [`${base}.plt`].concat(t === 0 ? [] : [`${base}.${ext}`]);
     lastRun = runSignature();
     const snap = snapshot();
+    // (what the note on the range of the activity model needs of the settings of this run)
+    const actRun = actSettings();
     // (the system as it is calculated, for the proton condition of this diagram)
     const pcSys = protDiagram() ? protSystem() : null;
     // Hold: the diagram shown stays in the drawing under the new one (not for
@@ -1011,6 +1017,7 @@
     last = { name: outName(), plt: r.files[`${base}.plt`] || "", csv: r.files[`${base}.${ext}`] || "", ext, snap, tcorr: corr.info,
              hidden: new Set(program === "sed" ? hiddenNow() : []), pcSys };
     drawTcorr(corr.info);
+    last.act = r.ok && last.plt && !/Activity coefficient cal\w+ will not be performed/i.test(r.log || "") ? actNote(actRun, program, last.csv, ext) : "";
     $("dlCsvExt").textContent = "." + ext;
     showLog(r.log || r.error);
     $("csv").textContent = last.csv;
@@ -1218,12 +1225,77 @@
   function showPlot() {
     drawKept();
     const plot = $("plot");
-    if (!last || !last.plt) { plot.innerHTML = `<div class="empty">No diagram was made; see the messages below.</div>`; $("readout").hidden = true; applyZoom(); drawProtResult(); return; }
+    if (!last || !last.plt) { plot.innerHTML = `<div class="empty">No diagram was made; see the messages below.</div>`; $("readout").hidden = true; applyZoom(); drawProtResult(); drawActNote(); return; }
+    drawActNote();
     last.pc = protNow();                       // (its lines are part of the drawing: currentStyle)
     plot.innerHTML = pltToSvg(last.plt, currentStyle()) || `<div class="empty">The plot file is empty.</div>`;
     setupReadout();
     applyZoom();
     drawProtResult();
+  }
+
+  // ---------------------------------------------------------------- the range of the activity models
+  // The models for the activity coefficients hold up to an ionic strength
+  // that the help of the programs gives ("Comparisons between calculated and
+  // measured mean ionic activity coefficients"): the Davies equation to about
+  // 0.1 mol/kg and the simplified HKF model, the default, to about 0.2; the
+  // SIT model has coefficients for 25 °C only. The programs calculate beyond
+  // these limits without a word. Here a fixed ionic strength above the limit,
+  // and the SIT model at another temperature, give a warning under the table
+  // of concentrations before the run, and a note under the diagram made with
+  // them. With a calculated ionic strength (-1) the note is written after
+  // the run, from the column "I (molal)" of the table of results of SED: where
+  // along the X-axis the ionic strength is above the limit, and its highest
+  // value. Predom writes no table, so for its diagrams the note can only say
+  // that the ionic strength is calculated.
+  const ACT_LIMIT = { "": 0.2, "0": 0.1, "2": 0.2 };
+  const ACT_NAME = { "": "simplified HKF model", "0": "Davies equation", "1": "SIT model", "2": "simplified HKF model" };
+  const actModel = () => used("model") ? $("model").value : "";
+  const actFixedText = (ionic, am) => `An ionic strength of ${num(ionic)} mol/kg is above the range of the ${ACT_NAME[am]}, about ${ACT_LIMIT[am]} mol/kg: the activity coefficients are uncertain.`;
+  const actSitText = t => `The coefficients of the SIT model are for 25 °C: at ${num(t)} °C the activity coefficients are uncertain.`;
+  // the settings of a run that the note needs; the X-axis as the table of SED gives it
+  // (pH, pe, a log activity, a log total or a total; pe becomes Eh when the axis shows Eh)
+  function actSettings() {
+    const i = form.compX, n = model.components[i].name.trim(), h = form.concs[i].hur;
+    const x = h === 5 ? (isProton(n) ? { name: "pH" } : isElectron(n) ? (form.Eh ? { name: "Eh", k: fEh(), unit: " V" } : { name: "pe" }) : isGas(n) ? { name: `log P(${n})` } : { name: `log {${n}}` })
+      : h === 3 ? { name: `log [${n}]TOT` } : { name: `[${n}]TOT`, total: true };
+    return { ionic: used("ionic") ? parseFloat($("ionic").value) : NaN, model: actModel(), t: runTemp(), x };
+  }
+  // the ionic strength at each point of the table of results: {x, I}, or null without the column
+  function ionicAlong(csv) {
+    const lines = String(csv || "").split(/\r?\n/), k = lines.findIndex(l => /first column contains the X-axis values/.test(l));
+    if (k < 0) return null;
+    const names = [...(lines[k + 1] || "").matchAll(/"([^"]*)"/g)].map(m => m[1].trim()), col = names.indexOf("I (molal)");
+    if (col < 1) return null;
+    const rows = lines.slice(k + 2).map(l => l.split(",").map(v => v.trim()).filter(v => v !== "").map(Number)).filter(r => r.length === names.length && isFinite(r[0]) && isFinite(r[col]));
+    return rows.length ? { x: rows.map(r => r[0]), I: rows.map(r => r[col]) } : null;
+  }
+  // the note under a diagram made with the settings s ("" for none)
+  function actNote(s, program, csv, ext) {
+    const lim = ACT_LIMIT[s.model], name = ACT_NAME[s.model];
+    if (!(s.ionic > 0 || s.ionic === -1)) return "";
+    if (s.ionic > 0) return lim && s.ionic > lim ? `This diagram was made with an ionic strength of ${num(s.ionic)} mol/kg, above the range of the ${name} (about ${lim} mol/kg): its activity coefficients are uncertain.` : "";
+    if (!lim) return s.model === "1" && Math.abs(s.t - 25) > 0.5 ? `This diagram was made with the SIT model at ${num(s.t)} °C; its coefficients are for 25 °C, so the activity coefficients are uncertain.` : "";
+    const T = program === "sed" && ext === "csv" ? ionicAlong(csv) : null;
+    if (!T) return `The ionic strength is calculated at each point. Where it is above about ${lim} mol/kg, the range of the ${name}, the diagram is uncertain; the program can tell where only for a diagram of SED with its table of results.`;
+    // the stretches of the X-axis above the limit
+    const runs = [];
+    let a = -1, top = 0;
+    T.I.forEach((v, p) => {
+      if (v > T.I[top]) top = p;
+      if (v > lim) { if (a < 0) a = p; } else if (a >= 0) { runs.push([a, p - 1]); a = -1; }
+    });
+    if (a >= 0) runs.push([a, T.I.length - 1]);
+    if (!runs.length) return "";
+    const fx = v => { v *= s.x.k || 1; return (s.x.total ? String(num(+v.toPrecision(3))) : v.toFixed(2)).replace("-", "−") + (s.x.unit || ""); };
+    const part = ([p, q]) => p === q ? `at ${s.x.name} ${fx(T.x[p])}` : `from ${s.x.name} ${fx(T.x[p])} to ${fx(T.x[q])}`;
+    const where = runs.length === 1 && runs[0][0] === 0 && runs[0][1] === T.I.length - 1 ? "over the whole X-axis"
+      : runs.slice(0, 3).map(part).join(runs.length === 2 ? " and " : ", ") + (runs.length > 3 ? " and elsewhere" : "");
+    return `The calculated ionic strength is above the range of the ${name}, about ${lim} mol/kg, ${where}; the highest is ${num(+T.I[top].toPrecision(3))} mol/kg, at ${s.x.name} ${fx(T.x[top])}. The diagram is uncertain there.`;
+  }
+  function drawActNote() {
+    const box = $("actNote"), text = last && last.plt && last.act ? last.act : "";
+    box.hidden = !text; box.textContent = text;
   }
 
   // ---------------------------------------------------------------- proton condition
@@ -2047,7 +2119,7 @@
   $("rev").addEventListener("change", () => { if (model) drawConcs(); });
   $("ionic").addEventListener("change", () => { if (model) checkConcs(); });
   $("model").addEventListener("change", () => { if (model) checkConcs(); });
-  $("temp").addEventListener("change", () => { if (model && form.Eh) drawConcs(); });
+  $("temp").addEventListener("change", () => { if (model && form.Eh) drawConcs(); else if (model) checkConcs(); });
   $("concTable").addEventListener("change", e => {
     const el = e.target, i = +(el.dataset.hur || el.dataset.low || el.dataset.high);
     if (redrawing || el.dataset.slide !== undefined) return;   // a field being replaced fires its pending "change" (Chrome)

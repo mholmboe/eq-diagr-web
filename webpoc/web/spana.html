@@ -169,6 +169,8 @@
   /* the diagrams kept for comparison: a line sample, what differs, rename and remove */
   #kept { margin: var(--space-3) var(--space-2) 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; }
   #kept[hidden] { display: none; }
+  .actnote { margin: var(--space-3) var(--space-2) 0; color: var(--warn); }
+  .actnote[hidden] { display: none; }
   /* the proton condition under the diagram, and its panel in the settings */
   .protres { margin: var(--space-3) var(--space-2) 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font-size: var(--text-sm); }
   .protres[hidden] { display: none; }
@@ -428,6 +430,8 @@
       <p id="status"></p>
       <div class="paper" id="plot"><div class="empty">Open a data file, or make one with the database search.</div></div>
       <p id="readout" class="note" hidden aria-live="off"></p>
+      <!-- the ionic strength of the diagram shown is above the range of its activity model (spana.js actNote) -->
+      <p id="actNote" class="note actnote" role="note" hidden></p>
       <div id="kept" class="note" hidden></div>
       <!-- the proton condition of the diagram shown (spana.js drawProtResult) -->
       <div id="protRes" class="protres" hidden></div>
