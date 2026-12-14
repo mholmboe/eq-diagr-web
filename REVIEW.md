@@ -828,6 +828,8 @@ Not done, and limits: systems with e- have no condition (the panel says so); the
 
 Tried locally by the user, who asked for it to be published as version 0.3.6 with the panel named "Proton condition (beta)" and the option of the Options named "Temperature correction: log K at this temperature (beta)". Both labels, the help and the README say so; the help page of the proton condition explains the mark.
 
+After a first use (2026-12-14) the user asked for thinner lines: the two sides were 1.7 times and the helplines 1.2 times as wide as the line of the pH, and they covered the curves of the species near them. All are now as wide as the line of the pH (version 0.3.8); the dash patterns and the colours tell them apart.
+
 ## A note when the ionic strength is beyond the range of the activity model (2026-12-13)
 
 The user asked whether the program should say when a range goes outside what the models hold for, with the Davies equation as the example, and then asked for it to be built. Neither SED nor Predom, nor the app until now, said anything.

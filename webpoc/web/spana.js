@@ -1339,11 +1339,11 @@
     // (a long side is cut in the legend, after whole terms)
     const side = terms => { let n = terms.length; while (n > 1 && unmarked(ProtCond.write(terms.slice(0, n), PROT_LEGEND)).length > 95) n--; return ProtCond.write(terms.slice(0, n), PROT_LEGEND) + (n < terms.length ? " + …" : ""); };
     const out = [
-      { pts: r.x.map((x, p) => [x, lg(r.L[p])]), dash: [36, 14], col: 1, width: 1.7, text: "left side: " + side(r.left) },
-      { pts: r.x.map((x, p) => [x, lg(r.R[p])]), dash: [10, 10], col: 3, width: 1.7, text: "right side: " + side(r.right) }];
+      { pts: r.x.map((x, p) => [x, lg(r.L[p])]), dash: [36, 14], col: 1, width: 1, text: "left side: " + side(r.left) },
+      { pts: r.x.map((x, p) => [x, lg(r.R[p])]), dash: [10, 10], col: 3, width: 1, text: "right side: " + side(r.right) }];
     const x0 = r.x[0], x1 = r.x[r.x.length - 1];
     for (const k of r.consts)
-      out.push({ pts: [[x0, lg(k.value)], [x1, lg(k.value)]], dash: [5, 9], col: 8, width: 1.2, text: `helpline: ${ProtCond.coefText(k.coef)}${PROT_LEGEND.constant(k)} = ${num(+k.value.toPrecision(3))}` });
+      out.push({ pts: [[x0, lg(k.value)], [x1, lg(k.value)]], dash: [5, 9], col: 8, width: 1, text: `helpline: ${ProtCond.coefText(k.coef)}${PROT_LEGEND.constant(k)} = ${num(+k.value.toPrecision(3))}` });
     if (r.pH !== null) out.push({ pts: [[r.pH, -1000], [r.pH, 1000]], dash: [30, 10, 6, 10], col: 0, width: 1, text: `pH ${r.pH.toFixed(2)}: the two sides are equal` });
     return out;
   }
