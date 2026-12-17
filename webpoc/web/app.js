@@ -13,7 +13,7 @@
   // The version of the web app (that of the release on GitHub), and the
   // repository where the source is and where problems are reported. Without a
   // repository the Help menu cannot report a problem.
-  const VERSION = "0.3.8", REPO = "https://github.com/mholmboe/eq-diagr-web";
+  const VERSION = "0.3.9", REPO = "https://github.com/mholmboe/eq-diagr-web";
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -530,6 +530,7 @@
     ] },
     { label: "Help", items: [
       { label: "Help contents", act: () => help() },
+      { label: "A tour of the interface (video)", act: () => help("help/Tut_Tour.htm") },
       { label: "Make your first diagram", act: () => help("help/Tut_Make_1st_Diag.htm") },
       { label: "Tutorials", act: () => help("help/Tut_0_Tutorials.htm") },
       { label: "Example diagrams…", act: showExamples },
