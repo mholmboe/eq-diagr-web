@@ -458,6 +458,50 @@ const STEPS = [
     await h.press("#q", "Escape");
     await h.waitForFunction(() => document.getElementById("results").hidden && !document.getElementById("toc").hidden && document.getElementById("q").value === "");
   }],
+  ["the tour: a movie in the help, not downloaded before it is started, with subtitles and a list of times", async t => {
+    const media = [], seen = r => { if (/\/media\//.test(r.url())) media.push(r.url().split("/").pop().split("?")[0]); };
+    t.page.on("request", seen);
+    await t.menu("Help", "A tour of the interface (video)");
+    const h = await t.frame("help.html");
+    const topic = await (await h.$("iframe[name=topic]")).contentFrame();
+    await topic.waitForFunction(() => document.title === "A tour of the interface (video)");
+    assert.equal(await h.$eval('#toc a[href="help/Tut_Tour.htm"]', a => a.textContent), "A tour of the interface (video)", "the contents have the page");
+    const v = await topic.$eval("#tour", v => ({
+      controls: v.controls, preload: v.getAttribute("preload"), poster: v.getAttribute("poster"),
+      src: v.querySelector("source").getAttribute("src"), type: v.querySelector("source").type,
+      track: (t => [t.kind, t.srclang, t.label, t.getAttribute("src"), t.default])(v.querySelector("track")),
+      wide: v.clientWidth, high: v.clientHeight, room: document.body.clientWidth }));
+    assert.deepEqual([v.controls, v.preload, v.poster, v.src, v.type], [true, "none", "../media/Eq-Diagr-Tour.jpg", "../media/Eq-Diagr-Tour.mp4", "video/mp4"]);
+    assert.deepEqual(v.track, ["subtitles", "en", "English", "../media/Eq-Diagr-Tour.vtt", false]);
+    assert.ok(v.wide > 300 && v.wide <= v.room && Math.abs(v.wide / v.high - 16 / 9) < 0.02, `the movie fits the page, 16:9 (${v.wide} x ${v.high} in ${v.room})`);
+    // the picture is shown at once; the movie is not asked for before it is started
+    for (let i = 0; i < 100 && !media.includes("Eq-Diagr-Tour.jpg"); i++) await t.page.waitForTimeout(50);
+    await t.page.waitForTimeout(300);
+    assert.deepEqual([...new Set(media)], ["Eq-Diagr-Tour.jpg"]);
+    t.page.off("request", seen);
+    // the files are there: the movie (a part of it, as a player asks for), and the subtitles
+    const got = await topic.evaluate(async () => {
+      const r = await fetch("../media/Eq-Diagr-Tour.mp4", { headers: { Range: "bytes=4-7" } });
+      const vtt = await (await fetch("../media/Eq-Diagr-Tour.vtt")).text();
+      const starts = [...vtt.matchAll(/^(\d\d):(\d\d)\.\d{3} --> (\d\d):(\d\d)\.\d{3}$/gm)].map(m => [60 * m[1] + +m[2], 60 * m[3] + +m[4]]);
+      return { status: r.status, range: r.headers.get("Content-Range"), box: new TextDecoder().decode(await r.arrayBuffer()), head: vtt.slice(0, 6), starts };
+    });
+    assert.deepEqual([got.status, got.box, got.head], [206, "ftyp", "WEBVTT"]);
+    const size = +/^bytes 4-7\/(\d+)$/.exec(got.range)[1], end = got.starts[got.starts.length - 1][1];
+    assert.ok(size > 1e6 && got.starts.length > 20 && end > 60, `${size} bytes, ${got.starts.length} subtitles until ${end} s`);
+    // the list of times: written as the second it leads to, in order, and where a sentence of the subtitles starts
+    const times = await topic.$$eval("a[data-t]", a => a.map(x => [x.textContent, +x.dataset.t]));
+    assert.ok(times.length >= 8 && times[0][1] === 0);
+    times.forEach(([text, s], i) => {
+      assert.equal(text, `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`);
+      assert.ok(i === 0 || s > times[i - 1][1], "in order");
+      assert.ok(s < end && got.starts.some(c => Math.abs(c[0] - s) <= 1), `${text} is where a subtitle starts`);
+    });
+    // a time does not leave the page (whether the movie then plays depends on what the browser can decode)
+    await topic.click('a[data-t="90"]');
+    await t.page.waitForTimeout(200);
+    assert.deepEqual(await topic.evaluate(() => { document.getElementById("tour").pause(); return [document.title, location.hash]; }), ["A tour of the interface (video)", ""]);
+  }],
   ["the examples dialog lists the 17 examples; the About box opens", async t => {
     // the visit counter of the hosted app is off on this computer
     assert.equal(await t.page.$$eval('script[src*="gc.zgo.at"], script[data-goatcounter]', x => x.length), 0);

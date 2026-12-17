@@ -50,7 +50,8 @@ TOC_TEXT = {
 DROP = {"S_Batch_htm"}
 # pages of the web app that the desktop help has no entry for: put in the
 # contents after the entry named, {target: [(text, page in help-web/)]}
-EXTRA = {"DB_Working_with_htm": [("Manual input of constants", "DB_By_Hand.htm")],
+EXTRA = {"0_Index_htm": [("A tour of the interface (video)", "Tut_Tour.htm")],
+         "DB_Working_with_htm": [("Manual input of constants", "DB_By_Hand.htm")],
          "S_Making_Diagrams_htm": [("The proton condition", "S_Proton_Condition.htm")]}
 
 urls = {}

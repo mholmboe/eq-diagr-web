@@ -8,6 +8,10 @@ The app is written for teaching. Normal mode shows what a student needs to go fr
 
 The app is at https://mholmboe.github.io/eq-diagr-web/ and needs no installation.
 
+A movie of five minutes goes through the app with one question, when copper metal dissolves and when an oxide is stable: from the periodic table to an Eh-pH diagram, and on to the other types of diagram, the live mode, the proton condition and the effect of the ionic strength. Click the picture to see it, with subtitles and a list of what it shows; in the app it is under **Help > A tour of the interface (video)**.
+
+[![A tour of the interface: the first picture of the movie, with a play mark](docs/tour.jpg)](https://mholmboe.github.io/eq-diagr-web/help/Tut_Tour.htm)
+
 ## Sharing with a class
 
 A link can hand students the app with a given database, a chemical system with its diagram, or both. No account and no server is involved: the link itself holds what is shared.
@@ -119,7 +123,7 @@ Then open http://127.0.0.1:8765/app.html. Any static file server works, since `w
 - **Plot files and images:** a plot file (`.plt`) opens on its own; the diagram is copied to the clipboard as an image; the PNG size is chosen in the diagram style.
 - **Data file as text** (advanced mode): the open data file can be edited in a text box and is read again by the programs, with their error messages.
 - **Database tools** (advanced mode): statistics and checks, conversion, merging, adding data, references, and all database files saved as one session file.
-- **Help**: the help system of the desktop programs with a search field, and with the pages on using the programs rewritten for the browser (`webpoc/help-web/`).
+- **Help**: the help system of the desktop programs with a search field, and with the pages on using the programs rewritten for the browser (`webpoc/help-web/`). A movie of five minutes tours the app (**Help > A tour of the interface (video)**); it is downloaded only when it is started.
 
 ## The temperature correction
 
@@ -142,7 +146,7 @@ The app does not evaluate the equation itself. It searches the eq-diagr database
 
 | Path | Content |
 |---|---|
-| `webpoc/web/` | everything that is served: `index.html` (opens the app), `app.html` (the app window), the tab pages, `engine.js` (TeaVM output, committed), data, examples and help |
+| `webpoc/web/` | everything that is served: `index.html` (opens the app), `app.html` (the app window), the tab pages, `engine.js` (TeaVM output, committed), data, examples, help, and the movie of the tour with its subtitles (`media/`) |
 | `webpoc/src/`, `webpoc/src-db/`, `webpoc/adapters/` | the Java bridge between the eq-diagr sources and the browser |
 | `webpoc/build-web.sh` | rebuilds `engine.js`; needs the eq-diagr sources with the patches in `patches/` and the TeaVM 0.14.1 jars (both git-ignored) |
 | `webpoc/help-web/`, `webpoc/make_help.py` | help pages for the web app, and the script that overlays them on the upstream help |
@@ -180,7 +184,7 @@ npm install && npm run install-browsers
 npm run test:ui
 ```
 
-53 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
+54 steps of the main flow in Chromium, WebKit and Firefox with Playwright (the test starts its own server; Chromium is Playwright's, or the installed Chrome where that is missing). `npm run screenshots` retakes the pictures in `review/`.
 
 ## Documentation
 

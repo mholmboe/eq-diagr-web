@@ -1,0 +1,197 @@
+WEBVTT
+
+00:00.460 --> 00:04.487
+When does copper metal dissolve, and
+when does an oxide become stable?
+
+00:04.587 --> 00:11.196
+Let's use that question to explore Eq-Diagr,
+from the periodic table to an equilibrium map.
+
+00:11.846 --> 00:18.071
+The file list is on the left. Tabs across the
+top keep your chemical systems and diagrams open.
+
+00:18.171 --> 00:23.692
+Under View, choose Normal mode for a simpler
+layout, or Advanced mode for all the controls.
+
+00:23.792 --> 00:29.547
+Under File, you can open a data file, try a
+worked example, or start a new chemical system.
+
+00:30.197 --> 00:37.211
+The Database menu lets you choose a collection of
+reactions. We'll use the standard Eq-Diagr database.
+
+00:37.311 --> 00:41.104
+To look up a single component,
+choose Data for a single component.
+
+00:41.204 --> 00:47.279
+Select copper two plus and click Search.
+This database lists it in 118 reactions.
+
+00:47.929 --> 00:53.492
+Back in Chemical system, the periodic table
+lets us build a smaller set for our question.
+
+00:53.592 --> 01:00.286
+Click copper. Under Available for copper, choose
+the divalent ion. Hydrogen ion is already selected.
+
+01:00.386 --> 01:05.011
+Keep all solids so that copper oxides
+can appear. Click Search reactions.
+
+01:05.111 --> 01:11.101
+This search finds nine species. Each row gives
+a formula, a log K value and a reference.
+
+01:11.751 --> 01:17.506
+How do we let copper change oxidation state? Add
+the electron using the button next to hydrogen.
+
+01:17.606 --> 01:22.508
+Search again. Now the list has twenty-two
+species, including copper one plus.
+
+01:22.608 --> 01:28.939
+Copper two plus can accept one electron to form
+copper one plus, or two to form metallic copper.
+
+01:29.589 --> 01:34.534
+Click Create a diagram. The new tab puts
+settings on the left and the plot on the right.
+
+01:34.634 --> 01:37.701
+Under Type, select
+Predominance area diagram.
+
+01:37.801 --> 01:45.306
+Use hydrogen ion for the horizontal axis, the electron
+for the vertical axis, and copper as the main component.
+
+01:45.406 --> 01:50.201
+Tick Show Eh instead of pe to
+display redox potential in volts.
+
+01:50.301 --> 01:57.422
+Here pH runs from one to twelve. The total copper
+concentration stays at ten micromoles per kilogram.
+
+01:58.072 --> 02:03.209
+Click Plot the diagram. Each region is
+labelled with the predominant form of copper.
+
+02:03.309 --> 02:08.275
+Under Options, raising Steps from fifty
+to two hundred gives smoother boundaries.
+
+02:08.375 --> 02:14.813
+Follow a vertical path at pH eight. Start low,
+under reducing conditions, with copper metal.
+
+02:14.913 --> 02:20.967
+As the potential rises, we enter the copper one
+oxide region, then the copper two oxide region.
+
+02:21.067 --> 02:24.497
+The green dashed lines mark
+the stability limits of water.
+
+02:25.147 --> 02:29.964
+Which plot should you choose? Open the examples
+under File to compare different questions.
+
+02:30.064 --> 02:36.331
+Logarithmic concentrations show how much of each
+species is present, even at very low levels.
+
+02:36.431 --> 02:43.381
+Fractions show how a component is divided among
+species. Here, we follow phosphate as pH rises.
+
+02:44.031 --> 02:51.706
+For solubility, try example eight. The brown curve shows
+how much calcite dissolves as we add carbon dioxide.
+
+02:51.806 --> 03:00.612
+In example thirteen, calculated pH gives a titration curve.
+Watch the steep rise as added base neutralizes acetic acid.
+
+03:00.712 --> 03:08.131
+Example six calculates Eh as oxygen is added. Here
+the potential is a result, instead of an axis we set.
+
+03:08.781 --> 03:15.048
+Now open example three, fixed carbon dioxide
+pressure. Plot the diagram and turn on Live.
+
+03:15.148 --> 03:21.266
+The slider changes gas pressure and recalculates
+the curves. But which pH describes this water?
+
+03:21.916 --> 03:26.477
+Expand Proton condition and check Show
+the proton condition in the diagram.
+
+03:26.577 --> 03:34.039
+The red dashes show hydrogen ions. The blue dots
+combine hydroxide, bicarbonate and twice the carbonate.
+
+03:34.139 --> 03:39.361
+Where these two sides balance, the
+vertical line gives a pH of 5.66.
+
+03:39.461 --> 03:46.006
+Expand the terms below the graph. Hydrogen ions
+and bicarbonate make up almost the entire balance.
+
+03:46.106 --> 03:53.269
+Increase log pressure by one. That means ten
+times the gas pressure, and the pH falls to 5.16.
+
+03:53.919 --> 04:00.570
+Finally, how does ionic strength change a prediction?
+Let's return to phosphate and focus on the middle crossing.
+
+04:00.670 --> 04:07.513
+Set the range from pH five to nine. Here the total
+phosphate is one tenth of a millimole per kilogram.
+
+04:07.613 --> 04:14.115
+Under Options, choose Davies for the activity
+coefficients. Start with ionic strength set to zero.
+
+04:14.765 --> 04:18.003
+Plot once, click Hold above
+the graph, and turn on Live.
+
+04:18.103 --> 04:26.312
+Now raise ionic strength to 0.05 moles per kilogram.
+The dashed curves preserve the original calculation.
+
+04:26.412 --> 04:31.229
+The species have different charges, so the
+activity correction affects them differently.
+
+04:31.329 --> 04:39.239
+The equal split shifts from about pH 7.21 to
+6.95. Point at the crossing to check the values.
+
+04:39.339 --> 04:45.478
+You can also enter minus one to calculate ionic
+strength from the ions in the model at each point.
+
+04:46.128 --> 04:52.907
+Use Style to adjust the labels and lines. Export a
+figure, or download the numerical results as a table.
+
+04:53.007 --> 04:56.714
+Under File, copy a link to share
+the diagram and its settings.
+
+04:56.814 --> 05:02.783
+Try changing one input at a time. Hold the
+original plot so you can see exactly what changed.

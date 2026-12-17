@@ -11,3 +11,6 @@ table.opts { border-collapse: collapse; margin-top: 8pt; }
 table.opts td, table.opts th { border-top: 1px solid #ddd; padding: 4px 8px; vertical-align: top; text-align: left; }
 table.opts th { font-family: SansSerif, Arial, Helvetica, sans-serif; font-size: 92%; }
 .adv { font-size: 85%; color: #666; }
+/* the movie of the tour (Tut_Tour.htm): as wide as the page up to 960 px */
+video.tour { display: block; width: 100%; max-width: 960px; height: auto; aspect-ratio: 16 / 9; margin: 10px 0; background: #000; }
+table.tourtimes td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }

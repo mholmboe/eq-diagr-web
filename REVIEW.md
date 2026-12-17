@@ -841,3 +841,15 @@ Three cases. A fixed ionic strength above the limit gives a warning under the ta
 Limits. Predom writes no table, so for a predominance diagram with a calculated ionic strength the note says only that the ionic strength is calculated and what the limit of the model is; telling where would need the ionic strength of each point from PredomCalc, a change of the engine that was not made. The same sentence is used when the table of SED is switched off in advanced mode. No limit of ionic strength is given for the SIT model, since the help of the programs states none. The note is on the page only: it is not drawn in the diagram or in the exported files.
 
 Checked in a trial and in a new UI step: no ionic strength, 0.5 and 0.15 with the default model, −1 on an axis from pH 0 to 14 (above 0.2 mol/kg from pH 0.00 to 0.84 and from 13.11 to 14.00, highest 1.49 mol/kg; the step compares the stretch and the highest value with the table), the same on pH 3 to 11 (nothing), the Davies limit, the SIT model at 60 °C, and a predominance diagram.
+
+## A movie that tours the app (2026-12-17)
+
+The user made a movie of five minutes, "Eq-Diagr | A tour of the interface" (1920 x 1080, H.264 and AAC, 18.6 MB, with English subtitles), and asked whether it could be shown in the README or in the help of the app.
+
+In the app it is a help page, `Tut_Tour.htm`, second in the contents and in the Help menu ("A tour of the interface (video)"). The movie, its subtitles and the picture shown before it starts are in `webpoc/web/media/`. The page asks for the movie only when it is started, so the app loads as before; the subtitles were written out of the movie as a WebVTT file, since browsers do not show a subtitle track inside an mp4. A list of eleven times under the movie starts it at that point, and puts what the movie shows into the search of the help.
+
+GitHub does not play a movie that lies in the repository inside a README, so the README has a picture of the first frame with a play mark, which links to the help page on the site. A player inside the README needs the file to be uploaded through the web editor of GitHub (limit 10 MB without a paid plan); the user has a 720p version of 8.4 MB for that.
+
+The local server did not answer requests for a part of a file, which Safari needs to play a movie at all and every browser to jump ahead; `serve.py` now does, as GitHub Pages does.
+
+Checked: from the Help menu in Chrome on the local server the movie is not asked for before it is started, a click on 3:22 starts it there (1920 x 1080, 307 s), and the 49 subtitles load. A new UI step checks the page, that only the picture is loaded at first, that the server gives a part of the movie, and that each time of the list is where a subtitle starts; it does not play the movie, since Playwright's Chromium cannot decode H.264. Open: the page says that the movie shows version 0.3.8, which is taken from its date, and the repository grows by 19 MB with every version of the movie.

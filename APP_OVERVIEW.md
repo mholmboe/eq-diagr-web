@@ -31,7 +31,7 @@ Typical workflow (screenshots `review/01`–`05`):
 | Worker / client | `webpoc/web/engine-worker.js` (Web Worker), `webpoc/web/engine-client.js` (`EqDiagrEngine`, promise API, serial queue, `stop()` restarts the worker) | |
 | Persistence | IndexedDB (`webpoc/web/store.js`, DB `eq-diagr-web`, stores `files`, `databases`, `settings`) and `localStorage` (mode, sidebar, colour theme, diagram style, search options, saved calculation options, the way constants are shown, the manual input form) | browser only |
 | Build | `webpoc/build-web.sh` (bash, python3, perl, javac `--release 8`, TeaVM CLI) | needs JDK ≥ 11 (used: OpenJDK 11.0.24) |
-| Dev server | `webpoc/serve.py` (Python `http.server` with `Cache-Control: no-cache`) on 127.0.0.1:8765 | |
+| Dev server | `webpoc/serve.py` (Python `http.server` with `Cache-Control: no-cache` and requests for a part of a file, which the movie of the tour needs) on 127.0.0.1:8765 | |
 | Tests | Node (used: v25.9); `playwright-core` 1.52.0 for the UI test (`package.json`); Java for reference runs | §8 |
 
 **Run (development):** `python3 webpoc/serve.py 8765`, then open `http://127.0.0.1:8765/app.html`. Any static file server works; the pages need HTTP (not `file://`) for the Worker and `fetch`.
@@ -62,7 +62,7 @@ Dependencies that matter: TeaVM (Java→JS; its class library lacks `%e/%g` form
 ├── eq-diagr/                      (git-ignored) upstream checkout, branch calc-split
 └── webpoc/                        the web app and its build
     ├── build-web.sh               full engine build (see §2)
-    ├── serve.py                   no-cache static dev server
+    ├── serve.py                   no-cache static dev server, with Range requests
     ├── make_help.py               builds web/help.html + web/help/ from upstream help, overlays help-web/
     ├── make_overview_appendix.py  writes section 10 of this document again from the files it quotes
     ├── make_examples.py, make_testdata.py, make_webclass.py, patch_*.py   build helpers
@@ -70,7 +70,7 @@ Dependencies that matter: TeaVM (Java→JS; its class library lacks `%e/%g` form
     ├── src/webec/                 engine bridge (WebEngine, DedupLog for the SED/Predom log, DatModel, SysEdit, Json, Fmt, FloatMath, awt/swing stand-ins)
     ├── src-db/                    database search + maintenance bridge (DbOps, DbMaint, DbTools, WebSearchResults)
     ├── src-nodb/                  stub DbOps when the upstream has no window-free DBSearch
-    ├── help-web/                  38 help pages written/patched for the web app (37 take the place of upstream pages, DB_By_Hand.htm is new) + 1_web.css
+    ├── help-web/                  40 help pages written/patched for the web app (37 take the place of upstream pages; DB_By_Hand.htm, S_Proton_Condition.htm and Tut_Tour.htm are new) + 1_web.css
     ├── tests/                     test-engine.js, test-examples.js, ui-test.js, node-engine.js; case folders db/ sed/ predom/ plot/ mod/ maint/ sysedit/ haltafall/ chess/ byhand/ chemtext/
     ├── teavm-lib/                 (git-ignored) TeaVM 0.14.1 jars
     └── web/                       everything that is served
@@ -79,7 +79,8 @@ Dependencies that matter: TeaVM (Java→JS; its class library lacks `%e/%g` form
         ├── database.html/.js      Chemical system tab (DATABASE): periodic table, search, result, make .dat
         ├── spana.html/.js         diagram tab (SPANA): chemical system edits, diagram settings, run, export
         ├── maintenance.html/.js   Database tools tab (DataMaintenance, AddShowReferences), advanced mode
-        ├── help.html, help/       help viewer (generated) and its 241 files (131 pages, their images and style sheets, and search.json for the search field)
+        ├── help.html, help/       help viewer (generated) and its 243 files (133 pages, their images and style sheets, and search.json for the search field)
+        ├── media/                 the movie of the tour (Eq-Diagr-Tour.mp4, 19 MB), its subtitles (.vtt) and the picture shown before it starts (.jpg)
         ├── diagram.js             parsePlt(), withAxes(), pltToSvg() and pltToPdf(): plot file (.plt) → SVG or PDF in the diagram style, with the axes redrawn by the page; download helpers
         ├── chemtext.js            label formatting of the desktop Spana (chemF: charges, sub- and superscripts), ported from Java
         ├── theme.css              theme tokens (colours, spacing, text, fonts) for the light, dark and original themes, and base styles
@@ -183,7 +184,7 @@ Menus are **hard-coded** in one array, `MENUS` in `webpoc/web/app.js` (verbatim 
 | View > File list | both | `toggleSidebar` (`localStorage eqdiagr.sidebar`) | — |
 | View > Colours: As the computer / Light / Dark / Original | both | `EqTheme.set(name)` (theme.js; `localStorage eqdiagr.theme`; sets `data-theme` on `<html>` of the window and of every view) | — |
 | View > Program messages | tab | page `messages` command (opens `<details id=logDetails>`) | — |
-| Help > Help contents / Make your first diagram / Tutorials / Example diagrams… | both | `help(path)` → help.html `EqView.openTopic` | — |
+| Help > Help contents / A tour of the interface (video) / Make your first diagram / Tutorials / Example diagrams… | both | `help(path)` → help.html `EqView.openTopic` | — |
 | Help > Format of the data files, Pages for testing | advanced | help / `window.open("tools.html")` | — |
 | Help > About Eq-Diagr | both | `#about.showModal()` | — |
 
@@ -290,7 +291,7 @@ File I/O: user files enter through `<input type=file>`, by a drop on the window,
 - `node webpoc/tests/test-examples.js` — the 17 bundled examples; each plot made in the browser engine (after a read/write round trip and after rebuilding settings from scratch) must equal the plot made by the desktop `jars/SED.jar` / `Predom.jar` (needs Java and the git-ignored `jars/`; without them the plots kept in `webpoc/tests/examples-ref/` are the reference, as in the workflow). 17/17 pass.
 - `./test-cli.sh` — desktop `jars/EC.jar` vs upstream references (earlier phase).
 - `webpoc/web/ec-tests.html` — EC tests in the browser.
-- `npm run test:ui` (`webpoc/tests/ui-test.js`) — 53 steps of the main flow with assertions in Chromium, WebKit 18.4 and Firefox 137, each with empty storage: start state, menus, search and primary button, the details of a reaction, temperature validation, search to diagram, stale plot, blocking errors and type defaults, advanced mode, database statistics, a session file and a database file added to those in use, help and its search, examples and About, Pourbaix example, diagram style and PDF download, axis grid and a per-diagram tick step, no label cut off (17 examples × 3 fonts at 150 %, and once with ticks outside, minor ticks, grid and box), the readout and cross-hair on the diagram, the zoom of the diagram (buttons, wheel, drag, double click, finer readout), held diagrams (the Hold toggle, broken lines, legend, PDF), live mode with a slider and the idle save, a log K slider with its mark and reset, the constants shown as stepwise pKa or pKb with a step changed alone, the sliders of the ionic strength and the temperature, and the saves that leave a changed log K out, the tables of held diagrams in the .csv file, the text editor of the data file (read error, discard question, apply), the clipboard copy with the PNG size and a plot file opened on its own, save question on close, a CHESS database (.tdb) converted on loading and searched, manual input of a chemical system (pKa values, stepwise constants, a solubility product, a wrong value, a changed name, the diagram plotted), manual input with redox (E° of Fe 3+/Fe 2+, Fe(OH)2(s) entered from Fe 2+, the predominance diagram against Eh and pH), the rest of the manual input form (pKb, pKw, water off, temperature, a warning, the download, the question on an existing file, the text database handed to the Chemical system tab, Start again, the page on its own), a KTH sulfate search, a dropped data file with the species readout and the print layout, a link to a diagram, a link with the options of the calculation and the database (opened in normal mode, dropped, and with values that must be refused), the temperature correction of log K (off, on, the note and the constants used, a link, off again), the SIT model (refused in the form with a fixed ionic strength, its coefficients read with a calculated one), deleting unticked reactions with the diagram name, the table switch and the saved defaults, the style options (own colours, white on black, width, the PDF and PostScript page), a data file of the user's own (in the Windows encoding, with the ending .txt, dropped, one that is no data file, and opened on the diagram page on its own), the range of the activity models (the warning for a fixed ionic strength, the note with the stretches of the axis for a calculated one, the Davies limit, the SIT model at 60 °C, a predominance diagram), the proton condition (its diagram set up, the species added, another zero level with its helpline, a known addition, the reduced condition, the SVG and PDF files), the colour themes, the dragged borders of the panels and the file list, phone layout (file drawer, elements as large buttons, an explanation on tap, the diagram in full screen and in landscape). 44/44 pass in all three. `npm run screenshots` runs it in Chromium and saves `review/`. Not covered: merging, the add-data editor, the references tool, and the question on an existing file name of the Chemical system tab (the same question is tested for the manual input form).
+- `npm run test:ui` (`webpoc/tests/ui-test.js`) — 54 steps of the main flow with assertions in Chromium, WebKit 18.4 and Firefox 137, each with empty storage: start state, menus, search and primary button, the details of a reaction, temperature validation, search to diagram, stale plot, blocking errors and type defaults, advanced mode, database statistics, a session file and a database file added to those in use, help, its search and the movie of the tour, examples and About, Pourbaix example, diagram style and PDF download, axis grid and a per-diagram tick step, no label cut off (17 examples × 3 fonts at 150 %, and once with ticks outside, minor ticks, grid and box), the readout and cross-hair on the diagram, the zoom of the diagram (buttons, wheel, drag, double click, finer readout), held diagrams (the Hold toggle, broken lines, legend, PDF), live mode with a slider and the idle save, a log K slider with its mark and reset, the constants shown as stepwise pKa or pKb with a step changed alone, the sliders of the ionic strength and the temperature, and the saves that leave a changed log K out, the tables of held diagrams in the .csv file, the text editor of the data file (read error, discard question, apply), the clipboard copy with the PNG size and a plot file opened on its own, save question on close, a CHESS database (.tdb) converted on loading and searched, manual input of a chemical system (pKa values, stepwise constants, a solubility product, a wrong value, a changed name, the diagram plotted), manual input with redox (E° of Fe 3+/Fe 2+, Fe(OH)2(s) entered from Fe 2+, the predominance diagram against Eh and pH), the rest of the manual input form (pKb, pKw, water off, temperature, a warning, the download, the question on an existing file, the text database handed to the Chemical system tab, Start again, the page on its own), a KTH sulfate search, a dropped data file with the species readout and the print layout, a link to a diagram, a link with the options of the calculation and the database (opened in normal mode, dropped, and with values that must be refused), the temperature correction of log K (off, on, the note and the constants used, a link, off again), the SIT model (refused in the form with a fixed ionic strength, its coefficients read with a calculated one), deleting unticked reactions with the diagram name, the table switch and the saved defaults, the style options (own colours, white on black, width, the PDF and PostScript page), a data file of the user's own (in the Windows encoding, with the ending .txt, dropped, one that is no data file, and opened on the diagram page on its own), the range of the activity models (the warning for a fixed ionic strength, the note with the stretches of the axis for a calculated one, the Davies limit, the SIT model at 60 °C, a predominance diagram), the proton condition (its diagram set up, the species added, another zero level with its helpline, a known addition, the reduced condition, the SVG and PDF files), the colour themes, the dragged borders of the panels and the file list, phone layout (file drawer, elements as large buttons, an explanation on tap, the diagram in full screen and in landscape). 44/44 pass in all three. `npm run screenshots` runs it in Chromium and saves `review/`. Not covered: merging, the add-data editor, the references tool, and the question on an existing file name of the Chemical system tab (the same question is tested for the manual input form).
 
 ## 9. Known issues, tech debt, uncertainties
 
@@ -330,7 +331,7 @@ Code structure
 Tests and documentation
 - The UI test covers the main flow only (see §8); it needs `npm install` and `npm run install-browsers` (WebKit and Firefox, ~200 MB).
 - Browser coverage: the UI test passes in Chromium, WebKit 18.4 (Safari's engine) and Firefox 137; older Safari versions are untested (`<dialog>` needs Safari ≥ 15.4).
-- Help: 38 pages written or patched for the web app (`webpoc/help-web/`); the remaining 93 are upstream pages on chemistry and file formats, a few of which still refer to the desktop programs (the installation folder, Spana's ini file, command-line arguments); some images are desktop screenshots. Browsers may show cached old help pages after an update (dev server sends `no-cache`; a production host would need the same).
+- Help: 40 pages written or patched for the web app (`webpoc/help-web/`); the remaining 93 are upstream pages on chemistry and file formats, a few of which still refer to the desktop programs (the installation folder, Spana's ini file, command-line arguments); some images are desktop screenshots. Browsers may show cached old help pages after an update (dev server sends `no-cache`; a production host would need the same).
 
 Unsure
 - Performance on low-end classroom laptops/Chromebooks (typical SED run 50–100 ms, Predom 2,601 points ~50 ms on the development Mac).
@@ -341,7 +342,7 @@ Unsure
 
 Written by `webpoc/make_overview_appendix.py` from the files as they are; run it again after a change to them.
 
-### A. Menu configuration: `webpoc/web/app.js`, lines 460–542
+### A. Menu configuration: `webpoc/web/app.js`, lines 460–543
 
 ```js
   // an item: {label, cmd} runs a command of the active view; {label, act} runs
@@ -417,6 +418,7 @@ Written by `webpoc/make_overview_appendix.py` from the files as they are; run it
     ] },
     { label: "Help", items: [
       { label: "Help contents", act: () => help() },
+      { label: "A tour of the interface (video)", act: () => help("help/Tut_Tour.htm") },
       { label: "Make your first diagram", act: () => help("help/Tut_Make_1st_Diag.htm") },
       { label: "Tutorials", act: () => help("help/Tut_0_Tutorials.htm") },
       { label: "Example diagrams…", act: showExamples },
